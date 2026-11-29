@@ -1,0 +1,61 @@
+name: SDK OIDC smoke
+on:
+  push:
+    branches: [work/sdk-oidc-smoke-20261129]
+    paths: ['.github/workflows/sdk-oidc-smoke.yml']
+
+permissions: {}
+
+jobs:
+  oidc-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      id-token: write
+    steps:
+      - name: Check hosted runtime
+        run: |
+          node --version
+          npm --version
+          python3 --version
+      - name: Check inert OIDC identity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import time
+          import urllib.parse
+          import urllib.request
+
+          # No registry exchange or publish. Never print the token or its claims.
+          audience = "urn:cmdop:sdk-oidc-smoke"
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          sep = "&" if "?" in url else "?"
+          request = urllib.request.Request(
+              url + sep + urllib.parse.urlencode({"audience": audience}),
+              headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
+          )
+          with urllib.request.urlopen(request, timeout=15) as response:
+              token = json.load(response)["value"]
+          parts = token.split(".")
+          assert len(parts) == 3, "Unexpected token format"
+          payload = parts[1]
+          claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+          expected = {
+              "iss": "https://token.actions.githubusercontent.com",
+              "aud": audience,
+              "repository": "commandoperator/cmdop-sdk",
+              "ref": "refs/heads/work/sdk-oidc-smoke-20261129",
+              "event_name": "push",
+              "runner_environment": "github-hosted",
+              "workflow_ref": "commandoperator/cmdop-sdk/.github/workflows/sdk-oidc-smoke.yml@refs/heads/work/sdk-oidc-smoke-20261129",
+          }
+          for name, value in expected.items():
+              assert claims.get(name) == value, "Unexpected " + name
+          now = time.time()
+          assert now < claims["exp"] <= now + 900, "Unexpected token lifetime"
+          assert claims["iat"] <= now + 30, "Unexpected token issue time"
+          print("OIDC identity checks passed; no registry exchange or publication.")
+          PY
