@@ -1,0 +1,28 @@
+name: SDK admission smoke
+on:
+  push:
+    branches: [work/sdk-admission-smoke-20261129]
+    paths: ['.github/workflows/sdk-admission-smoke.yml']
+
+permissions: {}
+jobs:
+  test-admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Fetch exact review code
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init review
+          git -C review fetch --depth=1 https://github.com/commandoperator/cmdop-sdk.git "$GITHUB_SHA"
+          git -C review checkout --detach FETCH_HEAD
+          test "$(git -C review rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C review cat-file -p HEAD | sed -n "s/^parent //p")" = 'dc120f5d95d83db7d469e50930936afb468cb532'
+      - name: Verify synthetic admission and artifact rejection cases
+        run: |
+          cd review
+          python3 -m unittest discover -s tools/tests -p test_release_input.py -v
+          python3 -m unittest discover -s tools/tests -p test_sdk_admission.py -v
