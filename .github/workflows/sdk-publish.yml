@@ -1,0 +1,57 @@
+# Review-only until repository protections and registry delivery are qualified.
+name: SDK publish
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Admitted SDK version'
+        required: true
+        type: string
+      manifest_sha256:
+        description: 'Independently reviewed public manifest SHA-256'
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: sdk-publish
+  cancel-in-progress: false
+
+jobs:
+  admission-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SDK_VERSION: ${{ inputs.version }}
+      SDK_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Reject unqualified dispatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = commandoperator/cmdop-sdk
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF_TYPE" = tag
+          test "$GITHUB_REF_PROTECTED" = true
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$SDK_VERSION" =~ ^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          [[ "$SDK_MANIFEST_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$GITHUB_REF" = "refs/tags/sdk-input-v$SDK_VERSION"
+      - name: Review exact tag against trusted main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init input
+          git -C input remote add origin https://github.com/commandoperator/cmdop-sdk.git
+          git -C input fetch --no-tags origin             refs/heads/main:refs/remotes/origin/main             "$GITHUB_REF:$GITHUB_REF"
+          test "$(git -C input rev-parse "$GITHUB_REF")" = "$GITHUB_SHA"
+          git -C input checkout --detach "$GITHUB_SHA"
+          trusted=$(mktemp -d)
+          for script in verify-sdk-admission.py verify-release-input.py; do
+            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+          done
+          python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256"
+      - name: Review-only boundary
+        run: echo 'Registry publication is disabled in this workflow revision.'
