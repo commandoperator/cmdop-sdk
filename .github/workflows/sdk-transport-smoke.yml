@@ -1,0 +1,31 @@
+name: SDK byte transport smoke
+on:
+  push:
+    branches: [work/sdk-transport-smoke-20261129]
+    paths: ['.github/workflows/sdk-transport-smoke.yml']
+
+permissions: {}
+
+jobs:
+  verify-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SMOKE_MANIFEST_SHA256: f8912332ff67ecf4365ac1600bf6933cb3d43b119d3ad0e440464af006177fc1
+    steps:
+      - name: Fetch exact synthetic-input commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = commandoperator/cmdop-sdk
+          git init input
+          git -C input fetch --depth=1 https://github.com/commandoperator/cmdop-sdk.git "$GITHUB_SHA"
+          git -C input checkout --detach FETCH_HEAD
+          test "$(git -C input rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Verify transferred bytes and reject invalid input
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd input
+          python3 tools/verify-release-input.py release-input-smoke 0.0.0 "$SMOKE_MANIFEST_SHA256"
+          python3 -m unittest discover -s tools/tests -p test_release_input.py -v

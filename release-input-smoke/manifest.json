@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "version": "0.0.0",
+  "artifacts": [
+    {
+      "role": "npm",
+      "name": "cmdop-sdk-0.0.0.tgz",
+      "size": 61,
+      "sha256": "17f5fcc21982d731e5398112fceafb1ffa39ae24718bcc22496a9daac1ebc3e1"
+    },
+    {
+      "role": "wheel",
+      "name": "cmdop-0.0.0-py3-none-any.whl",
+      "size": 63,
+      "sha256": "9cfd3a2aa591653ec3387d9c89f4f9d40d04f1b5db604f16facc793b0390ee05"
+    },
+    {
+      "role": "sdist",
+      "name": "cmdop-0.0.0.tar.gz",
+      "size": 63,
+      "sha256": "f735391ec74d04ac8d1b56d9bb1377f5d5e29dbcddb449d330cfea8dcf28c9bc"
+    }
+  ]
+}
