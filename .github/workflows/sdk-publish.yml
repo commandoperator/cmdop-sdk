@@ -1,8 +1,14 @@
-# Review-only until repository protections and registry delivery are qualified.
+# Delivery remains disabled until protected admission and registry eligibility are qualified.
 name: SDK publish
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Verify input, qualify automatic environments, or publish admitted release'
+        required: true
+        default: verify
+        type: choice
+        options: [verify, qualify, publish]
       version:
         description: 'Admitted SDK version'
         required: true
@@ -24,6 +30,9 @@ jobs:
     env:
       SDK_VERSION: ${{ inputs.version }}
       SDK_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      SDK_MODE: ${{ inputs.mode }}
+      SDK_RELEASE_ENABLED: ${{ vars.SDK_RELEASE_ENABLED }}
+      SDK_NPM_DIRECT_ELIGIBLE: ${{ vars.SDK_NPM_DIRECT_ELIGIBLE }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - name: Reject unqualified dispatch
@@ -32,6 +41,8 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = commandoperator/cmdop-sdk
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_ACTOR" = commandoperator
+          test "$GITHUB_TRIGGERING_ACTOR" = commandoperator
           test "$GITHUB_REF_TYPE" = tag
           test "$GITHUB_REF_PROTECTED" = true
           test "$GITHUB_RUN_ATTEMPT" = 1
@@ -52,6 +63,148 @@ jobs:
           for script in verify-sdk-admission.py verify-release-input.py; do
             git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
           done
-          python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256"
-      - name: Review-only boundary
-        run: echo 'Registry publication is disabled in this workflow revision.'
+          python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
+      - name: Report admission only
+        run: echo 'Admission review has no registry credentials or send operation.'
+
+  qualify-environments:
+    needs: admission-review
+    if: ${{ inputs.mode == 'qualify' && inputs.version == '0.0.1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [sdk-npm, sdk-pypi]
+    environment: ${{ matrix.environment }}
+    permissions: {}
+    env:
+      SDK_VERSION: ${{ inputs.version }}
+      SDK_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      SDK_MODE: ${{ inputs.mode }}
+      SDK_RELEASE_ENABLED: ${{ vars.SDK_RELEASE_ENABLED }}
+      SDK_NPM_DIRECT_ELIGIBLE: ${{ vars.SDK_NPM_DIRECT_ELIGIBLE }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Review exact tag against trusted main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init input
+          git -C input remote add origin https://github.com/commandoperator/cmdop-sdk.git
+          git -C input fetch --no-tags origin             refs/heads/main:refs/remotes/origin/main             "$GITHUB_REF:$GITHUB_REF"
+          test "$(git -C input rev-parse "$GITHUB_REF")" = "$GITHUB_SHA"
+          git -C input checkout --detach "$GITHUB_SHA"
+          trusted=$(mktemp -d)
+          for script in verify-sdk-admission.py verify-release-input.py; do
+            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+          done
+          python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
+      - name: Confirm unattended environment entry
+        run: echo 'Synthetic qualification only; no OIDC credential or registry upload.'
+
+  npm-publish:
+    needs: admission-review
+    if: ${{ inputs.mode == 'publish' && vars.SDK_RELEASE_ENABLED == 'true' && vars.SDK_NPM_DIRECT_ELIGIBLE == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: sdk-npm
+    permissions:
+      id-token: write
+    env:
+      SDK_VERSION: ${{ inputs.version }}
+      SDK_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      SDK_MODE: ${{ inputs.mode }}
+      SDK_RELEASE_ENABLED: ${{ vars.SDK_RELEASE_ENABLED }}
+      SDK_NPM_DIRECT_ELIGIBLE: ${{ vars.SDK_NPM_DIRECT_ELIGIBLE }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Review exact tag against trusted main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init input
+          git -C input remote add origin https://github.com/commandoperator/cmdop-sdk.git
+          git -C input fetch --no-tags origin             refs/heads/main:refs/remotes/origin/main             "$GITHUB_REF:$GITHUB_REF"
+          test "$(git -C input rev-parse "$GITHUB_REF")" = "$GITHUB_SHA"
+          git -C input checkout --detach "$GITHUB_SHA"
+          trusted=$(mktemp -d)
+          for script in verify-sdk-admission.py verify-release-input.py; do
+            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+          done
+          python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
+      - name: Install reviewed Node runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+          check-latest: false
+      - name: Publish only the exact admitted npm archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = v24.22.3
+          test "$(npm --version)" = 11.19.1
+          test "$SDK_MODE" = publish
+          test "$SDK_RELEASE_ENABLED" = true
+          test "$SDK_NPM_DIRECT_ELIGIBLE" = true
+          test -z "${NODE_AUTH_TOKEN:-}"
+          test -z "${NPM_TOKEN:-}"
+          test -z "${NPM_CONFIG_OTP:-}"
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}"
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}"
+          archive="$GITHUB_WORKSPACE/input/release-input/cmdop-sdk-$SDK_VERSION.tgz"
+          config=$(mktemp -d)
+          touch "$config/user.npmrc" "$config/global.npmrc"
+          cd "$config"
+          npm publish "$archive" --access public --tag latest --ignore-scripts --fetch-retries=0 --provenance=false --registry=https://registry.npmjs.org/ --userconfig "$config/user.npmrc" --globalconfig "$config/global.npmrc"
+
+  pypi-publish:
+    needs: [admission-review, npm-publish]
+    if: ${{ inputs.mode == 'publish' && vars.SDK_RELEASE_ENABLED == 'true' && vars.SDK_NPM_DIRECT_ELIGIBLE == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment: sdk-pypi
+    permissions:
+      id-token: write
+    env:
+      SDK_VERSION: ${{ inputs.version }}
+      SDK_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      SDK_MODE: ${{ inputs.mode }}
+      SDK_RELEASE_ENABLED: ${{ vars.SDK_RELEASE_ENABLED }}
+      SDK_NPM_DIRECT_ELIGIBLE: ${{ vars.SDK_NPM_DIRECT_ELIGIBLE }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Review exact tag against trusted main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init input
+          git -C input remote add origin https://github.com/commandoperator/cmdop-sdk.git
+          git -C input fetch --no-tags origin             refs/heads/main:refs/remotes/origin/main             "$GITHUB_REF:$GITHUB_REF"
+          test "$(git -C input rev-parse "$GITHUB_REF")" = "$GITHUB_SHA"
+          git -C input checkout --detach "$GITHUB_SHA"
+          trusted=$(mktemp -d)
+          for script in verify-sdk-admission.py verify-release-input.py; do
+            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+          done
+          python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
+      - name: Select only the admitted Python distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SDK_MODE" = publish
+          test "$SDK_RELEASE_ENABLED" = true
+          test "$SDK_NPM_DIRECT_ELIGIBLE" = true
+          mkdir pypi-dist
+          for name in "cmdop-$SDK_VERSION-py3-none-any.whl" "cmdop-$SDK_VERSION.tar.gz"; do
+            cp -- "input/release-input/$name" "pypi-dist/$name"
+            cmp -s -- "input/release-input/$name" "pypi-dist/$name"
+          done
+      - name: Publish exact wheel and sdist using PyPI OIDC
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: pypi-dist/
+          skip-existing: false
+          verify-metadata: true
+          attestations: false
