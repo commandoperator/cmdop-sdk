@@ -58,6 +58,8 @@ class AdmissionTest(unittest.TestCase):
         self.env = {
             "GITHUB_REPOSITORY": ADMISSION.REPO,
             "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_ACTOR": "commandoperator",
+            "GITHUB_TRIGGERING_ACTOR": "commandoperator",
             "GITHUB_REF": TAG,
             "GITHUB_REF_TYPE": "tag",
             "GITHUB_REF_PROTECTED": "true",
@@ -83,6 +85,7 @@ class AdmissionTest(unittest.TestCase):
 
     def test_context_mismatch(self):
         bad = {"GITHUB_REPOSITORY": "other/repo", "GITHUB_EVENT_NAME": "push",
+               "GITHUB_ACTOR": "other", "GITHUB_TRIGGERING_ACTOR": "other",
                "GITHUB_REF": "refs/heads/main", "GITHUB_REF_TYPE": "branch",
                "GITHUB_REF_PROTECTED": "false", "GITHUB_RUN_ATTEMPT": "2",
                "GITHUB_WORKFLOW_REF": "other/workflow", "GITHUB_SHA": "invalid"}
@@ -95,6 +98,33 @@ class AdmissionTest(unittest.TestCase):
                         self.verify()
                 finally:
                     self.env[key] = old
+
+    def test_publish_is_disabled_by_default(self):
+        with self.assertRaises(ValueError):
+            ADMISSION.check_mode({}, "3.7.0", "publish")
+
+    def test_publish_requires_both_eligibility_flags(self):
+        for env in ({}, {"SDK_RELEASE_ENABLED": "true"}, {"SDK_NPM_DIRECT_ELIGIBLE": "true"}):
+            with self.subTest(env=env), self.assertRaises(ValueError):
+                ADMISSION.check_mode(env, "3.7.0", "publish")
+        ADMISSION.check_mode({"SDK_RELEASE_ENABLED": "true", "SDK_NPM_DIRECT_ELIGIBLE": "true"},
+                             "3.7.0", "publish")
+
+    def test_synthetic_versions_never_publish(self):
+        env = {"SDK_RELEASE_ENABLED": "true", "SDK_NPM_DIRECT_ELIGIBLE": "true"}
+        for version in ("0.0.0", "0.0.1", "0.9.9"):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                ADMISSION.check_mode(env, version, "publish")
+
+    def test_qualification_reserved_version(self):
+        ADMISSION.check_mode({}, "0.0.1", "qualify")
+        for version in ("0.0.0", "3.7.0"):
+            with self.assertRaises(ValueError):
+                ADMISSION.check_mode({}, version, "qualify")
+
+    def test_unknown_delivery_mode(self):
+        with self.assertRaises(ValueError):
+            ADMISSION.check_mode({}, "3.7.0", "stage")
 
     def test_changed_input_pin(self):
         self.pin = "0" * 64

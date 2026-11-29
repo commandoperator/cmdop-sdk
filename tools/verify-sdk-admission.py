@@ -1,4 +1,4 @@
-"""Review a protected SDK input tag; this command never authorizes registry sends."""
+"""Review an exact protected SDK input; no registry credentials or sends."""
 import argparse
 import importlib.util
 import os
@@ -32,6 +32,8 @@ def check_context(env, version):
     checks = {
         "GITHUB_REPOSITORY": REPO,
         "GITHUB_EVENT_NAME": "workflow_dispatch",
+        "GITHUB_ACTOR": "commandoperator",
+        "GITHUB_TRIGGERING_ACTOR": "commandoperator",
         "GITHUB_REF": tag,
         "GITHUB_REF_TYPE": "tag",
         "GITHUB_REF_PROTECTED": "true",
@@ -42,6 +44,18 @@ def check_context(env, version):
         require(env.get(name) == value, "Unqualified " + name)
     require(re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA", "")), "Invalid commit")
     return tag, env["GITHUB_SHA"]
+
+
+def check_mode(env, version, mode):
+    require(mode in ("verify", "qualify", "publish"), "Invalid delivery mode")
+    if mode == "qualify":
+        require(version == "0.0.1", "Qualification is reserved for synthetic 0.0.1")
+    if mode == "publish":
+        require(not version.startswith("0."), "Reserved smoke versions cannot publish")
+        require(env.get("SDK_RELEASE_ENABLED") == "true",
+                "Registry delivery has not been activated")
+        require(env.get("SDK_NPM_DIRECT_ELIGIBLE") == "true",
+                "npm direct-publish policy eligibility is not established")
 
 
 def check_tree(repo, version, env):
@@ -73,9 +87,10 @@ def check_tree(repo, version, env):
                 "Invalid input tree entry")
 
 
-def verify(repo, version, pin, env):
+def verify(repo, version, pin, env, mode="verify"):
     repo = Path(repo).resolve()
     check_tree(repo, version, env)
+    check_mode(env, version, mode)
     script = Path(__file__).with_name("verify-release-input.py")
     spec = importlib.util.spec_from_file_location("release_input", script)
     module = importlib.util.module_from_spec(spec)
@@ -88,13 +103,14 @@ def main():
     parser.add_argument("repo")
     parser.add_argument("version")
     parser.add_argument("manifest_sha256")
+    parser.add_argument("--mode", choices=("verify", "qualify", "publish"), default="verify")
     args = parser.parse_args()
     try:
-        verify(args.repo, args.version, args.manifest_sha256, os.environ)
+        verify(args.repo, args.version, args.manifest_sha256, os.environ, args.mode)
     except (ValueError, OSError, TypeError, KeyError, subprocess.CalledProcessError) as exc:
         print("SDK admission review refused: " + type(exc).__name__, file=sys.stderr)
         return 1
-    print("Protected input review passed; registry delivery disabled.")
+    print("Protected input review passed; this verifier does not publish.")
     return 0
 
 
