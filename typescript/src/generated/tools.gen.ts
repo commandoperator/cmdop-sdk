@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 cef76f12c6264508, cmdop 0.1.16) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `agent_cancel`. */
 export type AgentCancelArgs = {
@@ -52,6 +52,8 @@ export type AgentPromptOut = {
   agent: string;
   /** Why there is no answer, when `state` is `failed`. */
   error?: string | null;
+  /** The kind of failure, when the agent's own output names one. */
+  reason?: FailReason | null;
   /** Pass it back as `session` to continue. */
   session?: string | null;
   state: RunState;
@@ -344,7 +346,8 @@ export type FsSearchOut = {
 /** Arguments of `fs_stat`. */
 export type FsStatArgs = {
   /**
-   * Also return the file's SHA-256 (files up to 64 MiB). Pass it as `expect_sha256` to
+   * Also return the file's SHA-256: up to 64 MiB on program 0.1.16,
+   * or 256 MiB from program 0.1.18. Pass it as `expect_sha256` to
    * `fs_write` or `fs_edit` to refuse a write when the file changed in between.
    */
   hash?: boolean;
@@ -365,12 +368,169 @@ export type FsStatOut = {
   modified?: number | null;
   /** Resolved absolute path (symlinks followed). */
   path: string;
-  /** Lower-case hex, when `hash` was asked and the path is a file of at most 64 MiB. */
+  /**
+   * Lower-case hex when `hash` was asked: files up to 64 MiB on program 0.1.16,
+   * or 256 MiB from program 0.1.18.
+   */
   sha256?: string | null;
   /** Bytes; 0 for folders. */
   size: number;
   /** Whether the user the machine program runs as may write it. */
   writable: boolean;
+};
+
+/** Arguments of `fs_upload_abort`. Stop an unfinished upload and remove only its owned temporary data. */
+export type FsUploadAbortArgs = {
+  /** The id bound by `fs_upload_begin`, owned by this same authenticated caller. */
+  transfer: string;
+};
+
+/** What `fs_upload_abort` returns. */
+export type FsUploadAbortOut = {
+  /** Maximum decoded bytes in a chunk. */
+  chunk_max_bytes: number;
+  /** Fixed expiry as Unix seconds. */
+  expires_at: number;
+  /** Durable confirmed byte offset. Only continue from this value. */
+  offset: number;
+  /** Bound canonical absolute destination. */
+  path: string;
+  /** Present only after verified publication. */
+  receipt?: FsWriteOut | null;
+  /** Expected whole-file SHA-256; a committed receipt confirms verification. */
+  sha256: string;
+  /** Expected whole-file decoded bytes. */
+  size: number;
+  /** Current durable state. */
+  state: UploadState;
+  /** Client-generated upload id. */
+  transfer: string;
+};
+
+/** Arguments of `fs_upload_begin`. Reserve a new destination and bind the expected content to this caller. */
+export type FsUploadBeginArgs = {
+  /** Create missing parent folders. Default: false. */
+  mkdirs?: boolean;
+  /** Destination on the machine. Existing files are never replaced. */
+  path: string;
+  /** Expected whole-file SHA-256: 64 lowercase hexadecimal characters. */
+  sha256: string;
+  /** Exact decoded byte count, at most 268435456 (256 MiB). */
+  size: number;
+  /** Client-generated id: 32 lowercase hexadecimal characters. Reuse only for this upload. */
+  transfer: string;
+};
+
+/** What `fs_upload_begin` returns. */
+export type FsUploadBeginOut = {
+  /** Maximum decoded bytes in a chunk. */
+  chunk_max_bytes: number;
+  /** Fixed expiry as Unix seconds. */
+  expires_at: number;
+  /** Durable confirmed byte offset. Only continue from this value. */
+  offset: number;
+  /** Bound canonical absolute destination. */
+  path: string;
+  /** Present only after verified publication. */
+  receipt?: FsWriteOut | null;
+  /** Expected whole-file SHA-256; a committed receipt confirms verification. */
+  sha256: string;
+  /** Expected whole-file decoded bytes. */
+  size: number;
+  /** Current durable state. */
+  state: UploadState;
+  /** Client-generated upload id. */
+  transfer: string;
+};
+
+/** Arguments of `fs_upload_chunk`. Supply the next verified chunk, or reconcile an exact duplicate. */
+export type FsUploadChunkArgs = {
+  /** Base64-encoded bytes, at most 1048576 (1 MiB) decoded. Produce them in code, not by hand. */
+  data: string;
+  /** Start at the receiver-confirmed decoded byte offset. */
+  offset: number;
+  /** SHA-256 of these decoded bytes: 64 lowercase hexadecimal characters. */
+  sha256: string;
+  /** The id bound by `fs_upload_begin`, owned by this same authenticated caller. */
+  transfer: string;
+};
+
+/** What `fs_upload_chunk` returns. */
+export type FsUploadChunkOut = {
+  /** Maximum decoded bytes in a chunk. */
+  chunk_max_bytes: number;
+  /** Fixed expiry as Unix seconds. */
+  expires_at: number;
+  /** Durable confirmed byte offset. Only continue from this value. */
+  offset: number;
+  /** Bound canonical absolute destination. */
+  path: string;
+  /** Present only after verified publication. */
+  receipt?: FsWriteOut | null;
+  /** Expected whole-file SHA-256; a committed receipt confirms verification. */
+  sha256: string;
+  /** Expected whole-file decoded bytes. */
+  size: number;
+  /** Current durable state. */
+  state: UploadState;
+  /** Client-generated upload id. */
+  transfer: string;
+};
+
+/** Arguments of `fs_upload_commit`. Verify the complete file and publish it without replacing a destination. */
+export type FsUploadCommitArgs = {
+  /** The id bound by `fs_upload_begin`, owned by this same authenticated caller. */
+  transfer: string;
+};
+
+/** What `fs_upload_commit` returns. */
+export type FsUploadCommitOut = {
+  /** Maximum decoded bytes in a chunk. */
+  chunk_max_bytes: number;
+  /** Fixed expiry as Unix seconds. */
+  expires_at: number;
+  /** Durable confirmed byte offset. Only continue from this value. */
+  offset: number;
+  /** Bound canonical absolute destination. */
+  path: string;
+  /** Present only after verified publication. */
+  receipt?: FsWriteOut | null;
+  /** Expected whole-file SHA-256; a committed receipt confirms verification. */
+  sha256: string;
+  /** Expected whole-file decoded bytes. */
+  size: number;
+  /** Current durable state. */
+  state: UploadState;
+  /** Client-generated upload id. */
+  transfer: string;
+};
+
+/** Arguments of `fs_upload_status`. Inspect an owned upload's durable offset or terminal receipt. */
+export type FsUploadStatusArgs = {
+  /** The id bound by `fs_upload_begin`, owned by this same authenticated caller. */
+  transfer: string;
+};
+
+/** What `fs_upload_status` returns. */
+export type FsUploadStatusOut = {
+  /** Maximum decoded bytes in a chunk. */
+  chunk_max_bytes: number;
+  /** Fixed expiry as Unix seconds. */
+  expires_at: number;
+  /** Durable confirmed byte offset. Only continue from this value. */
+  offset: number;
+  /** Bound canonical absolute destination. */
+  path: string;
+  /** Present only after verified publication. */
+  receipt?: FsWriteOut | null;
+  /** Expected whole-file SHA-256; a committed receipt confirms verification. */
+  sha256: string;
+  /** Expected whole-file decoded bytes. */
+  size: number;
+  /** Current durable state. */
+  state: UploadState;
+  /** Client-generated upload id. */
+  transfer: string;
 };
 
 /** Arguments of `fs_write`. */
@@ -695,7 +855,14 @@ export type SysInfoArgs = Record<string, never>;
 export type SysInfoOut = {
   /** `aarch64`, `x86_64`. */
   arch: string;
+  /**
+   * The commit that program was built from, 12 hex digits. Absent from an older program and
+   * from a build made outside git.
+   */
+  commit?: string | null;
   cpus: number;
+  /** That build had changes not in `commit` (a developer's build). */
+  dirty?: boolean;
   /** Mounted file systems with their space, in bytes. */
   disks: Disk[];
   home?: string | null;
@@ -707,10 +874,38 @@ export type SysInfoOut = {
   os: string;
   /** OS release, for example `15.5` or `Ubuntu 24.04`. */
   os_version?: string | null;
+  /** The version of the cmdop program that answered, `0.1.18`. Absent from an older program. */
+  program?: string | null;
   /** Seconds since boot. */
   uptime: number;
   /** The user the machine program runs as. */
   user?: string | null;
+};
+
+/** Arguments of `sys_metrics`. One bounded read; no persistent sampling or caller-selected paths. */
+export type SysMetricsArgs = Record<string, never>;
+
+/** What `sys_metrics` returns. */
+export type SysMetricsOut = {
+  /** Unix milliseconds when the observation request completed. */
+  observed_at_ms: number;
+  /**
+   * Raw charged CPU-time delta and local quota, only for a qualified visible
+   * cgroup-v2 root. This is not a host percentage or effective ancestor entitlement.
+   */
+  visible_cgroup_cpu?: CgroupCpuObservation | null;
+  /**
+   * Current process's cgroup memory limits across the visible hierarchy, if known.
+   * Neither a host memory reading nor a guarantee of all hidden ancestor limits.
+   */
+  visible_cgroup_memory?: CgroupMemoryObservation | null;
+  /**
+   * CPU execution percentage across the visible system, not the caller's cgroup quota.
+   * Absent if a valid counter delta could not be established.
+   */
+  visible_system_cpu?: CpuObservation | null;
+  /** Visible system memory, as reported by the OS/library; not container entitlement. */
+  visible_system_memory?: MemoryObservation | null;
 };
 
 /** Arguments of `task_output`. */
@@ -870,6 +1065,8 @@ export type AgentRow = {
   protocol: Protocol;
   /** A run can be continued by passing back its `session`. */
   resume: boolean;
+  /** Its sign-in as the last run of it showed. */
+  sign_in?: SignIn;
   /** The most a prompt to it may do here. */
   tier: Tier;
 };
@@ -885,6 +1082,26 @@ export type AgentSession = {
 };
 
 export type Button = "left" | "right" | "middle";
+
+export type CgroupCpuObservation = {
+  interval_usec: number;
+  period_usec: number;
+  quota_usec: number;
+  usage_usec_delta: number;
+};
+
+export type CgroupMemoryObservation = {
+  /** Remaining charge headroom under the observed limits, not free/reclaimable RAM. */
+  headroom_bytes: number;
+  limit_bytes: number;
+};
+
+export type CpuObservation = {
+  /** Monotonic elapsed time between the two successful reads, in milliseconds. */
+  interval_ms: number;
+  /** Rounded 0–100 percentage spent executing, excluding idle, I/O wait and steal. */
+  percent: number;
+};
 
 export type Disk = {
   available: number;
@@ -942,6 +1159,12 @@ export type Entry = {
 export type EntryKind = "file" | "dir" | "symlink" | "other";
 
 /**
+ * Why a `failed` run has no answer, when the agent program said so in a field of its own
+ * output rather than only in words.
+ */
+export type FailReason = "signed_out";
+
+/**
  * How an image's pixels map to the screen. Coordinates an agent sends are pixels of the image
  * of the same `display`.
  */
@@ -970,6 +1193,11 @@ export type Image = {
 export type JournalKind = "call" | "task";
 
 export type KillSignal = "term" | "int" | "hup" | "kill";
+
+export type MemoryObservation = {
+  available_bytes: number;
+  total_bytes: number;
+};
 
 export type Modifier = ("shift" | "ctrl" | "alt") | "meta";
 
@@ -1053,6 +1281,9 @@ export type TypeMethod = "auto" | "keys" | "paste";
 
 export type UiAction = ("focus" | "toggle" | "expand" | "collapse") | "invoke" | "set_value" | "select_text";
 
+/** The durable stage of an upload, independent of an individual call. */
+export type UploadState = "uploading" | "committed" | "aborted" | "expired";
+
 export type WaitFor = ("element_gone" | "text_gone") | "element_appears" | "text_appears" | "window_appears" | "screen_stable";
 
 export type WindowInfo = {
@@ -1088,6 +1319,9 @@ export type DiskItem = {
 /** How the machine talks to an agent program (the manifest's `bridge.protocol`). */
 export type Protocol = "headless_json" | "acp" | "pty_only";
 
+/** The agent's sign-in as this machine last saw a run of it end. */
+export type SignIn = "ok" | "signed_out" | "unknown";
+
 /** What removing an item costs. */
 export type DiskClass = "cache" | "regenerable" | "feature" | "user-data" | "secret";
 
@@ -1108,6 +1342,11 @@ export interface ToolMap {
   fs_read: { args: FsReadArgs; out: FsReadOut };
   fs_search: { args: FsSearchArgs; out: FsSearchOut };
   fs_stat: { args: FsStatArgs; out: FsStatOut };
+  fs_upload_abort: { args: FsUploadAbortArgs; out: FsUploadAbortOut };
+  fs_upload_begin: { args: FsUploadBeginArgs; out: FsUploadBeginOut };
+  fs_upload_chunk: { args: FsUploadChunkArgs; out: FsUploadChunkOut };
+  fs_upload_commit: { args: FsUploadCommitArgs; out: FsUploadCommitOut };
+  fs_upload_status: { args: FsUploadStatusArgs; out: FsUploadStatusOut };
   fs_write: { args: FsWriteArgs; out: FsWriteOut };
   journal_search: { args: JournalSearchArgs; out: JournalSearchOut };
   key_press: { args: KeyPressArgs; out: KeyPressOut };
@@ -1121,6 +1360,7 @@ export interface ToolMap {
   screen_info: { args: ScreenInfoArgs; out: ScreenInfoOut };
   stage_show: { args: StageShowArgs; out: StageShowOut };
   sys_info: { args: SysInfoArgs; out: SysInfoOut };
+  sys_metrics: { args: SysMetricsArgs; out: SysMetricsOut };
   task_output: { args: TaskOutputArgs; out: TaskOutputOut };
   task_start: { args: TaskStartArgs; out: TaskStartOut };
   task_stop: { args: TaskStopArgs; out: TaskStopOut };
@@ -1150,6 +1390,11 @@ export const TOOLS = {
   fs_read: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. `truncated` means there is more: read on with offset. Paths holding keys and credentials are refused." },
   fs_search: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Find files under a folder by name pattern (`*`, `?`) and/or plain text inside them: paths, and with content the first matching line. Bounded by depth, match count and 20 s." },
   fs_stat: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Facts about a file or folder without reading it: kind, size, times, mode, writable, symlink target. hash=true adds its SHA-256 for expect_sha256. Paths holding keys and credentials are refused." },
+  fs_upload_abort: { risk: "write", added: "0.1.18", timeoutSecs: 60, description: "Stop your unfinished upload and clean its temporary bytes. A completed upload returns its receipt and keeps the destination file." },
+  fs_upload_begin: { risk: "write", added: "0.1.18", timeoutSecs: 60, description: "Begin a resumable create-only upload, up to 256 MiB. Bind a client-generated id, size and SHA-256; expires in 15 minutes. Use SDK upload helpers for bytes." },
+  fs_upload_chunk: { risk: "write", added: "0.1.18", timeoutSecs: 60, description: "Supply up to 1 MiB of verified file bytes at the confirmed offset. After an uncertain reply, inspect upload status before continuing; never guess or replay blindly." },
+  fs_upload_commit: { risk: "write", added: "0.1.18", timeoutSecs: 120, description: "Verify size and whole-file SHA-256, then create the destination without overwriting. A lost reply is reconciled through upload status; success includes a file receipt." },
+  fs_upload_status: { risk: "write", added: "0.1.18", timeoutSecs: 60, description: "Inspect your upload's durable offset or final receipt, including after a lost reply or machine restart. Requires the original caller and current write permission." },
   fs_write: { risk: "write", added: "0.0.1", timeoutSecs: 60, description: "Create a file or replace it whole, atomically; text or base64, up to 8 MiB. Replacing one needs expect_sha256, or the answer is hash_required. Paths holding keys and credentials are refused." },
   journal_search: { risk: "read", added: "0.0.2", timeoutSecs: 20, description: "What was done on one machine, kept on it: tool calls with their arguments as kept and task starts and ends, by author, tool, task, time and text. No output." },
   key_press: { risk: "control", added: "0.0.2", timeoutSecs: 20, description: "Press one key with optional modifiers, to the frontmost app. For text use `text_type`. Shortcuts: `key: \"s\", modifiers: [\"meta\"]`." },
@@ -1163,6 +1408,7 @@ export const TOOLS = {
   screen_info: { risk: "screen", added: "0.0.2", timeoutSecs: 10, description: "Displays with size and scale, the frontmost app, the cursor, screen lock, whether capture and input are granted and whether control is paused. Text only. Call it first in a session." },
   stage_show: { risk: "control", added: "0.1.16", timeoutSecs: 55, description: "Plays CMDOP's opening on the machine's screens, then shows your text and question as buttons. Waits up to 45 s for a pick; returns it and the machine's details." },
   sys_info: { risk: "read", added: "0.0.1", timeoutSecs: 15, description: "What the machine is: host name, OS and version, architecture, CPUs, memory, disks with free space, uptime, the user cmdop runs as and its home folder. Call it before choosing commands for a machine." },
+  sys_metrics: { risk: "read", added: "0.1.18", timeoutSecs: 10, description: "CPU and RAM sample on Linux/macOS. System values are not container limits; cgroup quota and memory headroom are separate. Missing fields are unavailable." },
   task_output: { risk: "read", added: "0.0.1", timeoutSecs: 10, description: "A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search." },
   task_start: { risk: "exec", added: "0.0.1", timeoutSecs: 10, description: "Start a command in a terminal on the machine; it keeps running after the call and the conversation end. Read it with task_output, end it with task_stop. For an exit code, use exec_run." },
   task_stop: { risk: "exec", added: "0.0.1", timeoutSecs: 10, description: "Stop a task: SIGTERM to its process group, SIGKILL after 5 seconds. The ending shows in tasks_list and history_search a moment later." },
@@ -1173,4 +1419,4 @@ export const TOOLS = {
   window_list: { risk: "screen", added: "0.0.2", timeoutSecs: 10, description: "Windows of the apps on screen, front to back: id, app, title, bounds in screen points, focus, whether visible, and whether `control` is allowed for the app." },
 } as const satisfies Record<ToolName, { risk: string; added: string; timeoutSecs: number; description: string }>;
 
-export const TOOL_NAMES = ["agent_cancel","agent_list","agent_prompt","agent_sessions","app_open","control_release","disk_clean","disk_usage","exec_run","fs_delete","fs_edit","fs_list","fs_read","fs_search","fs_stat","fs_write","journal_search","key_press","pointer_click","pointer_drag","pointer_move","pointer_scroll","proc_kill","proc_list","screen_capture","screen_info","stage_show","sys_info","task_output","task_start","task_stop","text_type","ui_act","ui_snapshot","ui_wait","window_list"] as const satisfies readonly ToolName[];
+export const TOOL_NAMES = ["agent_cancel","agent_list","agent_prompt","agent_sessions","app_open","control_release","disk_clean","disk_usage","exec_run","fs_delete","fs_edit","fs_list","fs_read","fs_search","fs_stat","fs_upload_abort","fs_upload_begin","fs_upload_chunk","fs_upload_commit","fs_upload_status","fs_write","journal_search","key_press","pointer_click","pointer_drag","pointer_move","pointer_scroll","proc_kill","proc_list","screen_capture","screen_info","stage_show","sys_info","sys_metrics","task_output","task_start","task_stop","text_type","ui_act","ui_snapshot","ui_wait","window_list"] as const satisfies readonly ToolName[];

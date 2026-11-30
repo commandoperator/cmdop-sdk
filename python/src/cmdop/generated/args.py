@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 cef76f12c6264508, cmdop 0.1.16) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -256,12 +256,96 @@ class FsSearchArgs(TypedDict):
 class FsStatArgs(TypedDict):
     hash: NotRequired[bool]
     """
-    Also return the file's SHA-256 (files up to 64 MiB). Pass it as `expect_sha256` to
+    Also return the file's SHA-256: up to 64 MiB on program 0.1.16,
+    or 256 MiB from program 0.1.18. Pass it as `expect_sha256` to
     `fs_write` or `fs_edit` to refuse a write when the file changed in between.
     """
     path: str
     """
     File or folder on the machine. Absolute, or relative to the user's home folder.
+    """
+
+
+class FsUploadAbortArgs(TypedDict):
+    """
+    Stop an unfinished upload and remove only its owned temporary data.
+    """
+
+    transfer: str
+    """
+    The id bound by `fs_upload_begin`, owned by this same authenticated caller.
+    """
+
+
+class FsUploadBeginArgs(TypedDict):
+    """
+    Reserve a new destination and bind the expected content to this caller.
+    """
+
+    mkdirs: NotRequired[bool]
+    """
+    Create missing parent folders. Default: false.
+    """
+    path: str
+    """
+    Destination on the machine. Existing files are never replaced.
+    """
+    sha256: str
+    """
+    Expected whole-file SHA-256: 64 lowercase hexadecimal characters.
+    """
+    size: int
+    """
+    Exact decoded byte count, at most 268435456 (256 MiB).
+    """
+    transfer: str
+    """
+    Client-generated id: 32 lowercase hexadecimal characters. Reuse only for this upload.
+    """
+
+
+class FsUploadChunkArgs(TypedDict):
+    """
+    Supply the next verified chunk, or reconcile an exact duplicate.
+    """
+
+    data: str
+    """
+    Base64-encoded bytes, at most 1048576 (1 MiB) decoded. Produce them in code, not by hand.
+    """
+    offset: int
+    """
+    Start at the receiver-confirmed decoded byte offset.
+    """
+    sha256: str
+    """
+    SHA-256 of these decoded bytes: 64 lowercase hexadecimal characters.
+    """
+    transfer: str
+    """
+    The id bound by `fs_upload_begin`, owned by this same authenticated caller.
+    """
+
+
+class FsUploadCommitArgs(TypedDict):
+    """
+    Verify the complete file and publish it without replacing a destination.
+    """
+
+    transfer: str
+    """
+    The id bound by `fs_upload_begin`, owned by this same authenticated caller.
+    """
+
+
+class FsUploadStatusArgs(TypedDict):
+    """
+    Inspect an owned upload's durable offset or terminal receipt.
+    """
+
+    transfer: str
+    """
+    The id bound by `fs_upload_begin`, owned by this same authenticated caller.
     """
 
 
@@ -585,6 +669,12 @@ class StageShowArgs(TypedDict):
 class SysInfoArgs(TypedDict):
     """
     No arguments.
+    """
+
+
+class SysMetricsArgs(TypedDict):
+    """
+    One bounded read; no persistent sampling or caller-selected paths.
     """
 
 

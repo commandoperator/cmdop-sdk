@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 cef76f12c6264508, cmdop 0.1.16) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -122,8 +122,9 @@ class ToolError(BaseModel):
     `timed_out`: No answer within the call's deadline: the caller's, or the tool's own time if shorter.
     `cancelled`: The caller stopped the call before it answered. The machine was told to stop it; what it
     had done by then stays done.
-    `too_large`: The call's arguments, or its result, are more than one message between the server and a
-    machine may hold (16 MiB). Nothing of that size is sent, and the machine stays online.
+    `too_large`: Arguments, a result, a file or a chunk exceed the operation's size limit. One message
+    between server and machine remains capped at 16 MiB; upload files and chunks have their
+    own bounds. Oversized data is refused; any earlier confirmed upload progress remains.
     `hash_required`: `fs_write` would replace an existing file and no `expect_sha256` came with it: get its
     SHA-256 with `fs_stat` and `hash=true` and pass it. Nothing was written.
     `failed`: The tool ran and failed.

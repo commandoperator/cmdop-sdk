@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 cef76f12c6264508, cmdop 0.1.16) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Every tool under its group (`box.fs.read` is `fs_read`), and the short forms of `gen/forms.json`. */
 
@@ -13,14 +13,14 @@ export const GROUPS = {
   control: { release: "control_release" },
   disk: { clean: "disk_clean", usage: "disk_usage" },
   exec: { run: "exec_run" },
-  fs: { delete: "fs_delete", edit: "fs_edit", list: "fs_list", read: "fs_read", search: "fs_search", stat: "fs_stat", write: "fs_write" },
+  fs: { delete: "fs_delete", edit: "fs_edit", list: "fs_list", read: "fs_read", search: "fs_search", stat: "fs_stat", upload_abort: "fs_upload_abort", upload_begin: "fs_upload_begin", upload_chunk: "fs_upload_chunk", upload_commit: "fs_upload_commit", upload_status: "fs_upload_status", write: "fs_write" },
   journal: { search: "journal_search" },
   key: { press: "key_press" },
   pointer: { click: "pointer_click", drag: "pointer_drag", move: "pointer_move", scroll: "pointer_scroll" },
   proc: { kill: "proc_kill", list: "proc_list" },
   screen: { capture: "screen_capture", info: "screen_info" },
   stage: { show: "stage_show" },
-  sys: { info: "sys_info" },
+  sys: { info: "sys_info", metrics: "sys_metrics" },
   task: { output: "task_output", start: "task_start", stop: "task_stop" },
   text: { type: "text_type" },
   ui: { act: "ui_act", snapshot: "ui_snapshot", wait: "ui_wait" },

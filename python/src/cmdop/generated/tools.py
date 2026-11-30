@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 cef76f12c6264508, cmdop 0.1.16) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
 """Every machine tool as a method, on `Machine` and `AsyncMachine`. The clients implement `_tool`."""
 
 from __future__ import annotations
@@ -41,6 +41,11 @@ TOOLS: dict[str, ToolInfo] = {
     "fs_read": ToolInfo("read", "0.0.1", 30),
     "fs_search": ToolInfo("read", "0.0.1", 30),
     "fs_stat": ToolInfo("read", "0.0.1", 30),
+    "fs_upload_abort": ToolInfo("write", "0.1.18", 60),
+    "fs_upload_begin": ToolInfo("write", "0.1.18", 60),
+    "fs_upload_chunk": ToolInfo("write", "0.1.18", 60),
+    "fs_upload_commit": ToolInfo("write", "0.1.18", 120),
+    "fs_upload_status": ToolInfo("write", "0.1.18", 60),
     "fs_write": ToolInfo("write", "0.0.1", 60),
     "journal_search": ToolInfo("read", "0.0.2", 20),
     "key_press": ToolInfo("control", "0.0.2", 20),
@@ -54,6 +59,7 @@ TOOLS: dict[str, ToolInfo] = {
     "screen_info": ToolInfo("screen", "0.0.2", 10),
     "stage_show": ToolInfo("control", "0.1.16", 55),
     "sys_info": ToolInfo("read", "0.0.1", 15),
+    "sys_metrics": ToolInfo("read", "0.1.18", 10),
     "task_output": ToolInfo("read", "0.0.1", 10),
     "task_start": ToolInfo("exec", "0.0.1", 10),
     "task_stop": ToolInfo("exec", "0.0.1", 10),
@@ -70,14 +76,14 @@ GROUPS: dict[str, dict[str, str]] = {
     "control": {"release": "control_release"},
     "disk": {"clean": "disk_clean", "usage": "disk_usage"},
     "exec": {"run": "exec_run"},
-    "fs": {"delete": "fs_delete", "edit": "fs_edit", "list": "fs_list", "read": "fs_read", "search": "fs_search", "stat": "fs_stat", "write": "fs_write"},
+    "fs": {"delete": "fs_delete", "edit": "fs_edit", "list": "fs_list", "read": "fs_read", "search": "fs_search", "stat": "fs_stat", "upload_abort": "fs_upload_abort", "upload_begin": "fs_upload_begin", "upload_chunk": "fs_upload_chunk", "upload_commit": "fs_upload_commit", "upload_status": "fs_upload_status", "write": "fs_write"},
     "journal": {"search": "journal_search"},
     "key": {"press": "key_press"},
     "pointer": {"click": "pointer_click", "drag": "pointer_drag", "move": "pointer_move", "scroll": "pointer_scroll"},
     "proc": {"kill": "proc_kill", "list": "proc_list"},
     "screen": {"capture": "screen_capture", "info": "screen_info"},
     "stage": {"show": "stage_show"},
-    "sys": {"info": "sys_info"},
+    "sys": {"info": "sys_info", "metrics": "sys_metrics"},
     "task": {"output": "task_output", "start": "task_start", "stop": "task_stop"},
     "text": {"type": "text_type"},
     "ui": {"act": "ui_act", "snapshot": "ui_snapshot", "wait": "ui_wait"},
@@ -190,6 +196,26 @@ class FsGroup:
         """`fs_stat`."""
         return self._tools.fs_stat(deadline=deadline, **args)
 
+    def upload_abort(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadAbortArgs]) -> m.FsUploadAbortOut:
+        """`fs_upload_abort`."""
+        return self._tools.fs_upload_abort(deadline=deadline, **args)
+
+    def upload_begin(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadBeginArgs]) -> m.FsUploadBeginOut:
+        """`fs_upload_begin`."""
+        return self._tools.fs_upload_begin(deadline=deadline, **args)
+
+    def upload_chunk(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadChunkArgs]) -> m.FsUploadChunkOut:
+        """`fs_upload_chunk`."""
+        return self._tools.fs_upload_chunk(deadline=deadline, **args)
+
+    def upload_commit(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadCommitArgs]) -> m.FsUploadCommitOut:
+        """`fs_upload_commit`."""
+        return self._tools.fs_upload_commit(deadline=deadline, **args)
+
+    def upload_status(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadStatusArgs]) -> m.FsUploadStatusOut:
+        """`fs_upload_status`."""
+        return self._tools.fs_upload_status(deadline=deadline, **args)
+
     def write(self, *, deadline: float | None = None, **args: Unpack[a.FsWriteArgs]) -> m.FsWriteOut:
         """`fs_write`."""
         return self._tools.fs_write(deadline=deadline, **args)
@@ -290,6 +316,10 @@ class SysGroup:
     def info(self, *, deadline: float | None = None, **args: Unpack[a.SysInfoArgs]) -> m.SysInfoOut:
         """`sys_info`."""
         return self._tools.sys_info(deadline=deadline, **args)
+
+    def metrics(self, *, deadline: float | None = None, **args: Unpack[a.SysMetricsArgs]) -> m.SysMetricsOut:
+        """`sys_metrics`."""
+        return self._tools.sys_metrics(deadline=deadline, **args)
 
 
 class TaskGroup:
@@ -453,6 +483,26 @@ class AsyncFsGroup:
         """`fs_stat`."""
         return await self._tools.fs_stat(deadline=deadline, **args)
 
+    async def upload_abort(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadAbortArgs]) -> m.FsUploadAbortOut:
+        """`fs_upload_abort`."""
+        return await self._tools.fs_upload_abort(deadline=deadline, **args)
+
+    async def upload_begin(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadBeginArgs]) -> m.FsUploadBeginOut:
+        """`fs_upload_begin`."""
+        return await self._tools.fs_upload_begin(deadline=deadline, **args)
+
+    async def upload_chunk(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadChunkArgs]) -> m.FsUploadChunkOut:
+        """`fs_upload_chunk`."""
+        return await self._tools.fs_upload_chunk(deadline=deadline, **args)
+
+    async def upload_commit(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadCommitArgs]) -> m.FsUploadCommitOut:
+        """`fs_upload_commit`."""
+        return await self._tools.fs_upload_commit(deadline=deadline, **args)
+
+    async def upload_status(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadStatusArgs]) -> m.FsUploadStatusOut:
+        """`fs_upload_status`."""
+        return await self._tools.fs_upload_status(deadline=deadline, **args)
+
     async def write(self, *, deadline: float | None = None, **args: Unpack[a.FsWriteArgs]) -> m.FsWriteOut:
         """`fs_write`."""
         return await self._tools.fs_write(deadline=deadline, **args)
@@ -553,6 +603,10 @@ class AsyncSysGroup:
     async def info(self, *, deadline: float | None = None, **args: Unpack[a.SysInfoArgs]) -> m.SysInfoOut:
         """`sys_info`."""
         return await self._tools.sys_info(deadline=deadline, **args)
+
+    async def metrics(self, *, deadline: float | None = None, **args: Unpack[a.SysMetricsArgs]) -> m.SysMetricsOut:
+        """`sys_metrics`."""
+        return await self._tools.sys_metrics(deadline=deadline, **args)
 
 
 class AsyncTaskGroup:
@@ -809,6 +863,36 @@ class Tools:
         Risk: read. Waits up to 30 s."""
         return self._tool("fs_stat", dict(args), m.FsStatOut, deadline)
 
+    def fs_upload_abort(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadAbortArgs]) -> m.FsUploadAbortOut:
+        """Stop your unfinished upload and clean its temporary bytes. A completed upload returns its receipt and keeps the destination file.
+
+        Risk: write. Waits up to 60 s."""
+        return self._tool("fs_upload_abort", dict(args), m.FsUploadAbortOut, deadline)
+
+    def fs_upload_begin(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadBeginArgs]) -> m.FsUploadBeginOut:
+        """Begin a resumable create-only upload, up to 256 MiB. Bind a client-generated id, size and SHA-256; expires in 15 minutes. Use SDK upload helpers for bytes.
+
+        Risk: write. Waits up to 60 s."""
+        return self._tool("fs_upload_begin", dict(args), m.FsUploadBeginOut, deadline)
+
+    def fs_upload_chunk(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadChunkArgs]) -> m.FsUploadChunkOut:
+        """Supply up to 1 MiB of verified file bytes at the confirmed offset. After an uncertain reply, inspect upload status before continuing; never guess or replay blindly.
+
+        Risk: write. Waits up to 60 s."""
+        return self._tool("fs_upload_chunk", dict(args), m.FsUploadChunkOut, deadline)
+
+    def fs_upload_commit(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadCommitArgs]) -> m.FsUploadCommitOut:
+        """Verify size and whole-file SHA-256, then create the destination without overwriting. A lost reply is reconciled through upload status; success includes a file receipt.
+
+        Risk: write. Waits up to 120 s."""
+        return self._tool("fs_upload_commit", dict(args), m.FsUploadCommitOut, deadline)
+
+    def fs_upload_status(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadStatusArgs]) -> m.FsUploadStatusOut:
+        """Inspect your upload's durable offset or final receipt, including after a lost reply or machine restart. Requires the original caller and current write permission.
+
+        Risk: write. Waits up to 60 s."""
+        return self._tool("fs_upload_status", dict(args), m.FsUploadStatusOut, deadline)
+
     def fs_write(self, *, deadline: float | None = None, **args: Unpack[a.FsWriteArgs]) -> m.FsWriteOut:
         """Create a file or replace it whole, atomically; text or base64, up to 8 MiB. Replacing one needs expect_sha256, or the answer is hash_required. Paths holding keys and credentials are refused.
 
@@ -886,6 +970,12 @@ class Tools:
 
         Risk: read. Waits up to 15 s."""
         return self._tool("sys_info", dict(args), m.SysInfoOut, deadline)
+
+    def sys_metrics(self, *, deadline: float | None = None, **args: Unpack[a.SysMetricsArgs]) -> m.SysMetricsOut:
+        """CPU and RAM sample on Linux/macOS. System values are not container limits; cgroup quota and memory headroom are separate. Missing fields are unavailable.
+
+        Risk: read. Waits up to 10 s."""
+        return self._tool("sys_metrics", dict(args), m.SysMetricsOut, deadline)
 
     def task_output(self, *, deadline: float | None = None, **args: Unpack[a.TaskOutputArgs]) -> m.TaskOutputOut:
         """A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search.
@@ -1130,6 +1220,36 @@ class AsyncTools:
         Risk: read. Waits up to 30 s."""
         return await self._tool("fs_stat", dict(args), m.FsStatOut, deadline)
 
+    async def fs_upload_abort(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadAbortArgs]) -> m.FsUploadAbortOut:
+        """Stop your unfinished upload and clean its temporary bytes. A completed upload returns its receipt and keeps the destination file.
+
+        Risk: write. Waits up to 60 s."""
+        return await self._tool("fs_upload_abort", dict(args), m.FsUploadAbortOut, deadline)
+
+    async def fs_upload_begin(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadBeginArgs]) -> m.FsUploadBeginOut:
+        """Begin a resumable create-only upload, up to 256 MiB. Bind a client-generated id, size and SHA-256; expires in 15 minutes. Use SDK upload helpers for bytes.
+
+        Risk: write. Waits up to 60 s."""
+        return await self._tool("fs_upload_begin", dict(args), m.FsUploadBeginOut, deadline)
+
+    async def fs_upload_chunk(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadChunkArgs]) -> m.FsUploadChunkOut:
+        """Supply up to 1 MiB of verified file bytes at the confirmed offset. After an uncertain reply, inspect upload status before continuing; never guess or replay blindly.
+
+        Risk: write. Waits up to 60 s."""
+        return await self._tool("fs_upload_chunk", dict(args), m.FsUploadChunkOut, deadline)
+
+    async def fs_upload_commit(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadCommitArgs]) -> m.FsUploadCommitOut:
+        """Verify size and whole-file SHA-256, then create the destination without overwriting. A lost reply is reconciled through upload status; success includes a file receipt.
+
+        Risk: write. Waits up to 120 s."""
+        return await self._tool("fs_upload_commit", dict(args), m.FsUploadCommitOut, deadline)
+
+    async def fs_upload_status(self, *, deadline: float | None = None, **args: Unpack[a.FsUploadStatusArgs]) -> m.FsUploadStatusOut:
+        """Inspect your upload's durable offset or final receipt, including after a lost reply or machine restart. Requires the original caller and current write permission.
+
+        Risk: write. Waits up to 60 s."""
+        return await self._tool("fs_upload_status", dict(args), m.FsUploadStatusOut, deadline)
+
     async def fs_write(self, *, deadline: float | None = None, **args: Unpack[a.FsWriteArgs]) -> m.FsWriteOut:
         """Create a file or replace it whole, atomically; text or base64, up to 8 MiB. Replacing one needs expect_sha256, or the answer is hash_required. Paths holding keys and credentials are refused.
 
@@ -1207,6 +1327,12 @@ class AsyncTools:
 
         Risk: read. Waits up to 15 s."""
         return await self._tool("sys_info", dict(args), m.SysInfoOut, deadline)
+
+    async def sys_metrics(self, *, deadline: float | None = None, **args: Unpack[a.SysMetricsArgs]) -> m.SysMetricsOut:
+        """CPU and RAM sample on Linux/macOS. System values are not container limits; cgroup quota and memory headroom are separate. Missing fields are unavailable.
+
+        Risk: read. Waits up to 10 s."""
+        return await self._tool("sys_metrics", dict(args), m.SysMetricsOut, deadline)
 
     async def task_output(self, *, deadline: float | None = None, **args: Unpack[a.TaskOutputArgs]) -> m.TaskOutputOut:
         """A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search.

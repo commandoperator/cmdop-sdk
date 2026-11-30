@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 cef76f12c6264508, cmdop 0.1.16) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -24,6 +24,10 @@ class AgentPromptOut(BaseModel):
     error: str | None = None
     """
     Why there is no answer, when `state` is `failed`.
+    """
+    reason: Literal["signed_out"] | None = None
+    """
+    The kind of failure, when the agent's own output names one.
     """
     session: str | None = None
     """
@@ -383,7 +387,8 @@ class FsStatOut(BaseModel):
     """
     sha256: str | None = None
     """
-    Lower-case hex, when `hash` was asked and the path is a file of at most 64 MiB.
+    Lower-case hex when `hash` was asked: files up to 64 MiB on program 0.1.16,
+    or 256 MiB from program 0.1.18.
     """
     size: int = Field(..., ge=0)
     """
@@ -411,6 +416,231 @@ class FsWriteOut(BaseModel):
     size: int = Field(..., ge=0)
     """
     Bytes written.
+    """
+
+
+class FsUploadAbortOut(BaseModel):
+    """
+    Progress or a terminal receipt, without file bytes or source credentials.
+    """
+
+    chunk_max_bytes: int = Field(..., ge=0)
+    """
+    Maximum decoded bytes in a chunk.
+    """
+    expires_at: int = Field(..., ge=0)
+    """
+    Fixed expiry as Unix seconds.
+    """
+    offset: int = Field(..., ge=0)
+    """
+    Durable confirmed byte offset. Only continue from this value.
+    """
+    path: str
+    """
+    Bound canonical absolute destination.
+    """
+    receipt: FsWriteOut | None = None
+    """
+    Present only after verified publication.
+    """
+    sha256: str
+    """
+    Expected whole-file SHA-256; a committed receipt confirms verification.
+    """
+    size: int = Field(..., ge=0)
+    """
+    Expected whole-file decoded bytes.
+    """
+    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+        ..., title="UploadState"
+    )
+    """
+    Current durable state.
+    """
+    transfer: str
+    """
+    Client-generated upload id.
+    """
+
+
+class FsUploadBeginOut(BaseModel):
+    """
+    Progress or a terminal receipt, without file bytes or source credentials.
+    """
+
+    chunk_max_bytes: int = Field(..., ge=0)
+    """
+    Maximum decoded bytes in a chunk.
+    """
+    expires_at: int = Field(..., ge=0)
+    """
+    Fixed expiry as Unix seconds.
+    """
+    offset: int = Field(..., ge=0)
+    """
+    Durable confirmed byte offset. Only continue from this value.
+    """
+    path: str
+    """
+    Bound canonical absolute destination.
+    """
+    receipt: FsWriteOut | None = None
+    """
+    Present only after verified publication.
+    """
+    sha256: str
+    """
+    Expected whole-file SHA-256; a committed receipt confirms verification.
+    """
+    size: int = Field(..., ge=0)
+    """
+    Expected whole-file decoded bytes.
+    """
+    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+        ..., title="UploadState"
+    )
+    """
+    Current durable state.
+    """
+    transfer: str
+    """
+    Client-generated upload id.
+    """
+
+
+class FsUploadChunkOut(BaseModel):
+    """
+    Progress or a terminal receipt, without file bytes or source credentials.
+    """
+
+    chunk_max_bytes: int = Field(..., ge=0)
+    """
+    Maximum decoded bytes in a chunk.
+    """
+    expires_at: int = Field(..., ge=0)
+    """
+    Fixed expiry as Unix seconds.
+    """
+    offset: int = Field(..., ge=0)
+    """
+    Durable confirmed byte offset. Only continue from this value.
+    """
+    path: str
+    """
+    Bound canonical absolute destination.
+    """
+    receipt: FsWriteOut | None = None
+    """
+    Present only after verified publication.
+    """
+    sha256: str
+    """
+    Expected whole-file SHA-256; a committed receipt confirms verification.
+    """
+    size: int = Field(..., ge=0)
+    """
+    Expected whole-file decoded bytes.
+    """
+    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+        ..., title="UploadState"
+    )
+    """
+    Current durable state.
+    """
+    transfer: str
+    """
+    Client-generated upload id.
+    """
+
+
+class FsUploadCommitOut(BaseModel):
+    """
+    Progress or a terminal receipt, without file bytes or source credentials.
+    """
+
+    chunk_max_bytes: int = Field(..., ge=0)
+    """
+    Maximum decoded bytes in a chunk.
+    """
+    expires_at: int = Field(..., ge=0)
+    """
+    Fixed expiry as Unix seconds.
+    """
+    offset: int = Field(..., ge=0)
+    """
+    Durable confirmed byte offset. Only continue from this value.
+    """
+    path: str
+    """
+    Bound canonical absolute destination.
+    """
+    receipt: FsWriteOut | None = None
+    """
+    Present only after verified publication.
+    """
+    sha256: str
+    """
+    Expected whole-file SHA-256; a committed receipt confirms verification.
+    """
+    size: int = Field(..., ge=0)
+    """
+    Expected whole-file decoded bytes.
+    """
+    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+        ..., title="UploadState"
+    )
+    """
+    Current durable state.
+    """
+    transfer: str
+    """
+    Client-generated upload id.
+    """
+
+
+class FsUploadStatusOut(BaseModel):
+    """
+    Progress or a terminal receipt, without file bytes or source credentials.
+    """
+
+    chunk_max_bytes: int = Field(..., ge=0)
+    """
+    Maximum decoded bytes in a chunk.
+    """
+    expires_at: int = Field(..., ge=0)
+    """
+    Fixed expiry as Unix seconds.
+    """
+    offset: int = Field(..., ge=0)
+    """
+    Durable confirmed byte offset. Only continue from this value.
+    """
+    path: str
+    """
+    Bound canonical absolute destination.
+    """
+    receipt: FsWriteOut | None = None
+    """
+    Present only after verified publication.
+    """
+    sha256: str
+    """
+    Expected whole-file SHA-256; a committed receipt confirms verification.
+    """
+    size: int = Field(..., ge=0)
+    """
+    Expected whole-file decoded bytes.
+    """
+    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+        ..., title="UploadState"
+    )
+    """
+    Current durable state.
+    """
+    transfer: str
+    """
+    Client-generated upload id.
     """
 
 
@@ -647,7 +877,16 @@ class SysInfoOut(BaseModel):
     """
     `aarch64`, `x86_64`.
     """
+    commit: str | None = None
+    """
+    The commit that program was built from, 12 hex digits. Absent from an older program and
+    from a build made outside git.
+    """
     cpus: int = Field(..., ge=0)
+    dirty: bool | None = None
+    """
+    That build had changes not in `commit` (a developer's build).
+    """
     disks: list[Disk]
     """
     Mounted file systems with their space, in bytes.
@@ -664,6 +903,10 @@ class SysInfoOut(BaseModel):
     os_version: str | None = None
     """
     OS release, for example `15.5` or `Ubuntu 24.04`.
+    """
+    program: str | None = None
+    """
+    The version of the cmdop program that answered, `0.1.18`. Absent from an older program.
     """
     uptime: int = Field(..., ge=0)
     """
@@ -689,6 +932,63 @@ class StageShowOut(BaseModel):
     )
     """
     How the stage ended.
+    """
+
+
+class CgroupCpuObservation(BaseModel):
+    interval_usec: int = Field(..., ge=0)
+    period_usec: int = Field(..., ge=0)
+    quota_usec: int = Field(..., ge=0)
+    usage_usec_delta: int = Field(..., ge=0)
+
+
+class CgroupMemoryObservation(BaseModel):
+    headroom_bytes: int = Field(..., ge=0)
+    """
+    Remaining charge headroom under the observed limits, not free/reclaimable RAM.
+    """
+    limit_bytes: int = Field(..., ge=0)
+
+
+class CpuObservation(BaseModel):
+    interval_ms: int = Field(..., ge=0)
+    """
+    Monotonic elapsed time between the two successful reads, in milliseconds.
+    """
+    percent: int = Field(..., ge=0, le=255)
+    """
+    Rounded 0–100 percentage spent executing, excluding idle, I/O wait and steal.
+    """
+
+
+class MemoryObservation(BaseModel):
+    available_bytes: int = Field(..., ge=0)
+    total_bytes: int = Field(..., ge=0)
+
+
+class SysMetricsOut(BaseModel):
+    observed_at_ms: int = Field(..., ge=0)
+    """
+    Unix milliseconds when the observation request completed.
+    """
+    visible_cgroup_cpu: CgroupCpuObservation | None = None
+    """
+    Raw charged CPU-time delta and local quota, only for a qualified visible
+    cgroup-v2 root. This is not a host percentage or effective ancestor entitlement.
+    """
+    visible_cgroup_memory: CgroupMemoryObservation | None = None
+    """
+    Current process's cgroup memory limits across the visible hierarchy, if known.
+    Neither a host memory reading nor a guarantee of all hidden ancestor limits.
+    """
+    visible_system_cpu: CpuObservation | None = None
+    """
+    CPU execution percentage across the visible system, not the caller's cgroup quota.
+    Absent if a valid counter delta could not be established.
+    """
+    visible_system_memory: MemoryObservation | None = None
+    """
+    Visible system memory, as reported by the OS/library; not container entitlement.
     """
 
 
@@ -841,6 +1141,12 @@ class AgentRow(BaseModel):
     resume: bool
     """
     A run can be continued by passing back its `session`.
+    """
+    sign_in: Literal["ok", "signed_out", "unknown"] | None = Field(
+        "unknown", title="SignIn"
+    )
+    """
+    Its sign-in as the last run of it showed.
     """
     tier: Literal["text_only", "read_only"] = Field(..., title="Tier")
     """

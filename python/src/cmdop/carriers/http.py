@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator, Iterator
-from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 import httpx
 
 from .._errors import CarrierError
+from .._version import __version__
 from ._carrier import Json, is_answer
 
 # Room for the server to answer after the call's own time ran out, and the longest tool time (exec_run, 620 s).
@@ -21,16 +21,9 @@ SLACK_SECS = 10.0
 LONGEST_SECS = 620.0
 
 
-def _client() -> str:
-    """Which SDK and version make the calls, as `python/<version>`. The server keeps `python` and a semver only,
-    never this text. A copy that is not installed as a package says `python`."""
-    try:
-        return f"python/{version('cmdop')}"
-    except PackageNotFoundError:
-        return "python"
-
-
-CLIENT = _client()
+# Which SDK and version make the calls, as `python/<version>`. The server keeps `python` and a semver only, never
+# this text. A copy that is not installed as a package says `python`.
+CLIENT = f"python/{__version__}" if __version__ else "python"
 
 
 def _headers(token: str) -> dict[str, str]:
