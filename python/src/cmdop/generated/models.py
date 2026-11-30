@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2da8acbfcb79ee4f, cmdop 0.1.21) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -157,20 +157,22 @@ class ControlReleaseOut(BaseModel):
 class DiskCleaned(BaseModel):
     files: int = Field(..., ge=0)
     """
-    Files removed: caches deleted, sessions moved to the Trash.
+    Files removed: caches deleted, sessions moved to the Trash, the files of removed worktrees.
     """
     freed_bytes: int = Field(..., ge=0)
     left: str | None = None
     """
-    Why the whole target was left, when it was: its program is running.
+    Why the whole target was left, when it was: its program is running, or the open files
+    could not be checked.
     """
     skipped: int = Field(..., ge=0)
     """
-    Files left because they changed since the count, or could not be removed.
+    Files left because they changed since the count, a program holds them open, or they could
+    not be removed; a worktree git refused to remove counts as one.
     """
     target: str
     """
-    `agent:<id>` or `cache:<id>`.
+    `agent:<id>`, `cache:<id>` or `worktrees:<id>`.
     """
 
 
@@ -226,7 +228,7 @@ class DiskTarget(BaseModel):
     """
     target: str
     """
-    `agent:<id>` or `cache:<id>`.
+    `agent:<id>`, `cache:<id>` or `worktrees:<id>`.
     """
 
 

@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2da8acbfcb79ee4f, cmdop 0.1.21) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ class DiskCleanArgs(TypedDict):
     """
     targets: NotRequired[list[str]]
     """
-    As in `disk_usage`: `agent:<id>` or `cache:<id>`. Absent: every one known.
+    As in `disk_usage`: `agent:<id>`, `cache:<id>` or `worktrees:<id>`. Absent: every one known.
     """
 
 
@@ -114,7 +114,8 @@ class DiskUsageArgs(TypedDict):
     targets: NotRequired[list[str]]
     """
     `agent:<id>` for one agent's own files (`agent:claude-code`), `cache:<id>` for a developer
-    cache no agent owns (`cache:cargo`, `cache:npm`, `cache:pnpm`). Absent: every one known.
+    cache no agent owns (`cache:cargo`, `cache:npm`, `cache:pnpm`), `worktrees:<id>` for the git
+    worktrees an agent left in its projects (`worktrees:claude-code`). Absent: every one known.
     """
 
 

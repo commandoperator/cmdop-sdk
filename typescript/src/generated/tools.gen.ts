@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 292222b7ac86de94, cmdop 0.1.18) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 2da8acbfcb79ee4f, cmdop 0.1.21) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `agent_cancel`. */
 export type AgentCancelArgs = {
@@ -119,7 +119,7 @@ export type DiskCleanArgs = {
    * age.
    */
   older_than_days?: number | null;
-  /** As in `disk_usage`: `agent:<id>` or `cache:<id>`. Absent: every one known. */
+  /** As in `disk_usage`: `agent:<id>`, `cache:<id>` or `worktrees:<id>`. Absent: every one known. */
   targets?: string[] | null;
 };
 
@@ -142,7 +142,8 @@ export type DiskUsageArgs = {
   older_than_days?: number | null;
   /**
    * `agent:<id>` for one agent's own files (`agent:claude-code`), `cache:<id>` for a developer
-   * cache no agent owns (`cache:cargo`, `cache:npm`, `cache:pnpm`). Absent: every one known.
+   * cache no agent owns (`cache:cargo`, `cache:npm`, `cache:pnpm`), `worktrees:<id>` for the git
+   * worktrees an agent left in its projects (`worktrees:claude-code`). Absent: every one known.
    */
   targets?: string[] | null;
 };
@@ -1110,14 +1111,20 @@ export type Disk = {
 };
 
 export type DiskCleaned = {
-  /** Files removed: caches deleted, sessions moved to the Trash. */
+  /** Files removed: caches deleted, sessions moved to the Trash, the files of removed worktrees. */
   files: number;
   freed_bytes: number;
-  /** Why the whole target was left, when it was: its program is running. */
+  /**
+   * Why the whole target was left, when it was: its program is running, or the open files
+   * could not be checked.
+   */
   left?: string | null;
-  /** Files left because they changed since the count, or could not be removed. */
+  /**
+   * Files left because they changed since the count, a program holds them open, or they could
+   * not be removed; a worktree git refused to remove counts as one.
+   */
   skipped: number;
-  /** `agent:<id>` or `cache:<id>`. */
+  /** `agent:<id>`, `cache:<id>` or `worktrees:<id>`. */
   target: string;
 };
 
@@ -1128,7 +1135,7 @@ export type DiskTarget = {
   items: DiskItem[];
   /** The agent's or the tool's name. */
   label: string;
-  /** `agent:<id>` or `cache:<id>`. */
+  /** `agent:<id>`, `cache:<id>` or `worktrees:<id>`. */
   target: string;
 };
 
