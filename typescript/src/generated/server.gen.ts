@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 2da8acbfcb79ee4f, cmdop 0.1.21) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `docs_read`. */
 export type DocsReadArgs = {
@@ -142,6 +142,11 @@ export type MachineRow = {
   dirty: boolean;
   epoch: number;
   id: string;
+  /**
+   * What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`), as it said
+   * on its last link. Left out when it did not say: an older program, or it could not tell.
+   */
+  kind?: MachineKind | null;
   /** The name its owner gave it on the page; null when none, and `name` is `own_name`. */
   label?: string | null;
   /** Unix seconds of the last message from the machine. */
@@ -261,6 +266,9 @@ export type DockRunView = {
   /** Unix milliseconds. */
   started: number;
 };
+
+/** The kind of computer a machine runs on. */
+export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server";
 
 /**
  * Whether a machine can take a call now, the one answer the page, the app, MCP, the SDK and the

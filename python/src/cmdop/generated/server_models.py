@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2da8acbfcb79ee4f, cmdop 0.1.21) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -200,6 +200,11 @@ class MachineRow(BaseModel):
     """
     epoch: int = Field(..., ge=0)
     id: str
+    kind: Literal["laptop", "desktop", "container", "vm", "server"] | None = None
+    """
+    What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`), as it said
+    on its last link. Left out when it did not say: an older program, or it could not tell.
+    """
     label: str | None = None
     """
     The name its owner gave it on the page; null when none, and `name` is `own_name`.
