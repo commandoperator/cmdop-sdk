@@ -28,6 +28,9 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(ids["long-command"]["effects"], ["exec"])
         with self.assertRaisesRegex(CatalogError, "opt_in_required"):
             select(self.data, "long-command", {"CMDOP_MACHINE": "fixture"})
+        self.assertEqual(ids["fs-share"]["effects"], ["write"])
+        with self.assertRaisesRegex(CatalogError, "opt_in_required"):
+            select(self.data, "fs-share", {"CMDOP_MACHINE": "fixture"})
 
     def test_existing_pairs_resolve_and_only_reads_are_default(self):
         self.assertIn("local-mcp", {row["id"] for row in self.data["examples"]})
