@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 b3559937cabc371b, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -97,6 +97,36 @@ class Activity(BaseModel):
     tasks: int = Field(..., ge=0)
     """
     Tasks started on the machine since `since`.
+    """
+
+
+class LinkView(BaseModel):
+    """
+    One measurement of a machine's link, as the server last received it.
+    """
+
+    at: int = Field(..., ge=0)
+    """
+    Unix seconds when the server received it.
+    """
+    grade: Literal["measuring", "good", "fair", "poor", "unknown"] = Field(
+        ..., title="Grade"
+    )
+    """
+    `measuring`, `good`, `fair` or `poor`; the machine worsens it at once and improves it only
+    after it held.
+    """
+    jitter_ms: int = Field(..., ge=0)
+    """
+    How much the round trip varies, milliseconds.
+    """
+    loss_pct: int = Field(..., ge=0, le=255)
+    """
+    Share of the machine's last 20 pings that got no answer in time, 0–100.
+    """
+    rtt_ms: int = Field(..., ge=0)
+    """
+    The smoothed round trip from the machine to this server and back, milliseconds.
     """
 
 
@@ -259,6 +289,12 @@ class MachineRow(BaseModel):
     last_seen: int = Field(..., ge=0)
     """
     Unix seconds of the last message from the machine.
+    """
+    link: LinkView | None = None
+    """
+    How good its link is, as the machine measured its keepalive round trips (machine presence
+    P6). Left out while it is offline, before its first measurement on this link, when the last
+    one is older than three minutes, and from a program that does not measure (before 0.1.32).
     """
     name: str
     """

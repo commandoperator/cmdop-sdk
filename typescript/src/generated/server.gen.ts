@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 b3559937cabc371b, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `docs_read`. */
 export type DocsReadArgs = {
@@ -174,6 +174,12 @@ export type MachineRow = {
   label?: string | null;
   /** Unix seconds of the last message from the machine. */
   last_seen: number;
+  /**
+   * How good its link is, as the machine measured its keepalive round trips (machine presence
+   * P6). Left out while it is offline, before its first measurement on this link, when the last
+   * one is older than three minutes, and from a program that does not measure (before 0.1.32).
+   */
+  link?: LinkView | null;
   /** What to call it: the name its owner gave it on the page, else the machine's own. */
   name: string;
   /**
@@ -314,6 +320,23 @@ export type DockRunView = {
   started: number;
 };
 
+/** One measurement of a machine's link, as the server last received it. */
+export type LinkView = {
+  /** Unix seconds when the server received it. */
+  at: number;
+  /**
+   * `measuring`, `good`, `fair` or `poor`; the machine worsens it at once and improves it only
+   * after it held.
+   */
+  grade: Grade;
+  /** How much the round trip varies, milliseconds. */
+  jitter_ms: number;
+  /** Share of the machine's last 20 pings that got no answer in time, 0–100. */
+  loss_pct: number;
+  /** The smoothed round trip from the machine to this server and back, milliseconds. */
+  rtt_ms: number;
+};
+
 /** The kind of computer a machine runs on. */
 export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server";
 
@@ -361,6 +384,9 @@ export type TaskState = "running" | "starting" | "ended" | "failed" | "lost";
 
 /** Who may open a preview. */
 export type Visibility = "private" | "public";
+
+/** The link in one word. `measuring` until the machine has enough round trips to say. */
+export type Grade = ("measuring" | "good" | "fair" | "poor") | "unknown";
 
 /** Where a share link stands. */
 export type ShareState = "live" | "expired" | "revoked";
