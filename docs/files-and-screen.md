@@ -31,6 +31,26 @@ reference owns limits and argument details. Reads of credential paths can be ref
 a write can replace existing data. Use the documented precondition fields when available.
 Deletion is a separate tool with its own risk class.
 
+## Give the user a file as a link
+
+`fs_share` turns one regular file of a computer into a link the user opens on their CMDOP page, where
+audio and video play with seeking and other types download. It needs SDK 3.11.0 or later and `read`
+access to that computer; it is a server tool, so it is called on the client with the computer named.
+
+```ts
+const shared = await client.fs_share({ machine: "laptop", path: "/tmp/talk.m4a", expires: "1d" });
+console.log(shared.url, shared.name, shared.size, shared.expires_at);
+```
+
+```python
+shared = client.fs_share(machine="laptop", path="/tmp/talk.m4a", expires="1d")
+print(shared.url, shared.name, shared.size, shared.expires_at)
+```
+
+The link lasts `1h`, `1d` (default) or `7d` and asks the owner to sign in, so give it to them as it is.
+Folders are refused. The [fs_share](https://docs.cmdop.ai/reference/tools/fs_share) reference owns the limits; the
+[`fs-share` example](examples.md) runs it end to end.
+
 ## Upload a local file
 
 The upload tools need program version **0.1.18** or later on the server and destination machine.

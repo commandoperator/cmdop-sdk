@@ -2,7 +2,7 @@
   "schema": 1,
   "source": {
     "repository": "cmdop_web",
-    "revision": "7209e1166cf9a348aeab294f7a2219e91fc7ad2d",
+    "revision": "de7a84f48636c5d7ed831ac9ebf4f641414acc5b",
     "dirty": false,
     "inputs": {
       "content/reference/sdk/agents.mdx": "5d4388ae05ce3e0e51bc0626fc067bb85b4aee4ec4db4b21d465ea555582fb7e",
@@ -20,7 +20,7 @@
       "content/reference/sdk/examples/index.mdx": "89d44fb06e35dc01fcc614c489054e94d2de1190d2ff4c6200b0b97ff6afb790",
       "content/reference/sdk/examples/previews.mdx": "a65baa8fe88cd580695f4e08c0e5dd52d0cd460fe4169c3ff76d62e58b4af37a",
       "content/reference/sdk/examples/run.mdx": "02ac50a347ba3a0f36342dedd2dc46082b9d4fb1413e365a5f4f6568e8191f23",
-      "content/reference/sdk/files-and-screen.mdx": "f8a79f96609249e5daa19f3d3b8f64571aeebc5dabcce61278eea4a007b4bd2f",
+      "content/reference/sdk/files-and-screen.mdx": "72823a99affecc2954261aadec37f92998a5ac50370bd78bd99e1598194b90d9",
       "content/reference/sdk/index.mdx": "f6c32ab4eb9dfd91d685cf2375fa262387f87f8d8d6a3753751dea2ae5f93da5",
       "content/reference/sdk/machines-and-tools.mdx": "da83a6420a80a5f72a5d64c034f5b1aec8d9dc2f6d4e4b17e4d4d35d023d6ee5",
       "content/reference/sdk/python.mdx": "a54c216b0685fa9e181920c962306d47d78b14199449913fb29a5fd7281e37c8",
@@ -59,11 +59,11 @@
     "examples/google-flights.md": "777e297f10ca552618aa8bedb4c46c3dc56c36873984819652ae630d8fa6727d",
     "examples/previews.md": "8c1a15c3a6c03597d95ddd41c61a84446f4d0c5335c2638168b12df642716aeb",
     "examples/run.md": "a51830856ccdf9e47ec838691ea4a825efb6842d13d18b1edeac5dcb671b87a5",
-    "files-and-screen.md": "0d669bcae617db10e9f8ee70f20177766128d9b79e595c0ac694a61fca1bb1f0",
+    "files-and-screen.md": "d785f332eddd73dbebef762b75c3a0635ddadde7c2f63c94a25c9b12481ca764",
     "machines-and-tools.md": "73c691b9108dfb74724cb06340e6d27f7a33cffb25ecc6e17274bd62b0de1960",
     "python.md": "c3ea1040daff19f64bdcbf8db9b75a8fbef49cabf7a9741564995b8c623de134",
     "quickstart.md": "d2543494bdcf806c0ab1fc4f79ec8215e3836d6e27a9e722b059663c1d399ed3",
-    "README.md": "529b0a332e563087b8a59d7952a9f97b819b18a7296ab1526f3f3b1143266f01",
+    "README.md": "66679b3dbd3e178f3f8509d935a752ffae8c204324af6b85fd888c98b99e418c",
     "typescript.md": "58baf1d25bd483b85b6fb744cef7135d801a1ed61b4de2f1979c2dc4aa438aaa",
     "versions-and-support.md": "c622a6e7890836df79413df27965251b2fb7c66a1b9f4b5c363f695d49f07c20"
   }
