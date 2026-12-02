@@ -22,6 +22,13 @@ class CatalogTests(unittest.TestCase):
     def setUp(self):
         self.data = load(ROOT)
 
+    def test_previews_and_long_command_are_never_default(self):
+        ids = {row["id"]: row for row in self.data["examples"]}
+        self.assertFalse(ids["previews"]["default"])
+        self.assertEqual(ids["long-command"]["effects"], ["exec"])
+        with self.assertRaisesRegex(CatalogError, "opt_in_required"):
+            select(self.data, "long-command", {"CMDOP_MACHINE": "fixture"})
+
     def test_existing_pairs_resolve_and_only_reads_are_default(self):
         self.assertIn("local-mcp", {row["id"] for row in self.data["examples"]})
         rows = select(self.data, None, {"EXAMPLES_EXEC": "1", "AGENT_PROMPT": "1"})
@@ -106,7 +113,7 @@ class CatalogTests(unittest.TestCase):
              patch.object(runner.shutil, "which", return_value="fixture"), \
              patch.object(runner.subprocess, "check_output", return_value="20"), \
              patch.object(runner.subprocess, "run", side_effect=run), contextlib.redirect_stdout(output):
-            result = runner.execute(ROOT, [row], "3.6.0")
+            result = runner.execute(ROOT, [row], self.data["sdkVersion"])
         return result, output.getvalue(), commands
 
     def test_pending_agent_retains_handle_and_prevents_second_prompt(self):
@@ -141,9 +148,9 @@ class CatalogTests(unittest.TestCase):
         self.assertFalse(any(args[0] == "uv" for args in commands))
 
     def test_smoke_is_never_labeled_workflow_pass(self):
-        result, output, _ = self.simulate_runner("hello", 0)
+        result, output, _ = self.simulate_runner("agents", 0)
         self.assertEqual(result, 0)
-        self.assertIn("SMOKE typescript hello", output)
+        self.assertIn("SMOKE typescript agents", output)
         self.assertNotIn("PASS ", output)
 
 
