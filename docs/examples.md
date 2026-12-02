@@ -13,6 +13,8 @@ From an MCP connection, call `docs_read` with path `reference/sdk/examples` to o
 | Run a command and print its exit code | `exec` | [Commands](commands-and-tasks.md#commands) |
 | Follow output as it arrives | `exec` | [Streaming](commands-and-tasks.md#streaming) |
 | Start work and read it after reconnecting | `exec`, `read` | [Tasks](commands-and-tasks.md#tasks-that-outlive-the-call) |
+| Let a long command go on as a task and read its end | `exec` | [Long commands](commands-and-tasks.md#a-long-command-goes-on-as-a-task) |
+| List the previews your machines offer | `http` | [Previews example](examples/previews.md) |
 | Prompt Codex on a selected machine | `read`, `agent` | [Codex example](examples/codex.md) |
 | Prompt Claude Code on a selected machine | `read`, `agent` | [Claude Code example](examples/claude-code.md) |
 | Capture the computer's screen | `screen`, OS permission | [Screenshots](files-and-screen.md#capture-a-screen) |

@@ -2,6 +2,8 @@
 
 **In short:** Build the SDK's sample application and read a build report over MCP inside a container. The example runs offline after the image is built.
 
+To run the full application from your SDK checkout, [connect the Docker demo](docker/connect.md). For a local test of the report tool alone, use the fixture below.
+
 ## Try the report application
 
 With Docker running, build the application from the

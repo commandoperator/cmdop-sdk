@@ -1,14 +1,18 @@
 # Connect a Docker container
 
-The [reference application preview](https://github.com/commandoperator/cmdop-docker/tree/aa96b3869e7d99782550817e483e74df9d364f02/reference)
-packages the application, local MCP server, Python SDK and CMDOP machine client together.
-To try this revision with Docker Compose, run:
+The [Docker application in the public SDK](https://github.com/commandoperator/cmdop-sdk/tree/main/docker)
+includes the sample product, its local MCP server, the Python SDK and the CMDOP machine client.
+With Docker Compose running, clone the SDK if you do not already have a checkout:
 
 ```sh
-git clone https://github.com/commandoperator/cmdop-docker.git
-cd cmdop-docker
-git checkout aa96b3869e7d99782550817e483e74df9d364f02
-cd reference
+git clone https://github.com/commandoperator/cmdop-sdk.git
+cd cmdop-sdk
+```
+
+From the SDK repository root:
+
+```sh
+cd docker/reference
 ./connect --name my-product-demo
 ```
 

@@ -4,10 +4,10 @@
 
 ## Upgrade the reference application
 
-From the same Compose project and the same reference checkout used for enrollment:
+From the SDK checkout used for enrollment, open the same Compose directory and rebuild the application:
 
 ```sh
-cd reference
+cd docker/reference
 docker compose up -d --build report-app
 docker compose exec -T report-app cmdop --version
 docker compose exec -T report-app python /opt/report/wait_online.py

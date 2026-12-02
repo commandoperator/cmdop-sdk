@@ -66,6 +66,39 @@ print(run.result.exit_code)
 Output pieces include a stream name and sequence number. Chunk boundaries are not line boundaries.
 Leaving the stream early cancels the command; see [cancellation](errors-and-cancellation.md).
 
+## A long command goes on as a task
+
+`exec_run` waits for the command's end by default. Pass `wait_secs` to get an answer sooner: a command
+still going then comes back with `running` and a `task`, keeps running within `timeout_secs`, and
+`task_output` reads the rest. Once the task has ended, `task_output` also gives `exit_code`, or
+`signal` when a signal ended it. Requires `exec`, and a machine on `cmdop` 0.1.31 or later.
+
+```ts
+const first = await box.exec_run({ command: "sleep 6; echo done", wait_secs: 2, timeout_secs: 30 });
+if (first.running && first.task != null) {
+  let out = await box.task_output({ task: first.task });
+  while (out.running) {
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    out = await box.task_output({ task: first.task });
+  }
+  console.log(out.exit_code, out.text);
+}
+```
+
+```python
+import time
+
+first = box.exec_run(command="sleep 6; echo done", wait_secs=2, timeout_secs=30)
+if first.running and first.task is not None:
+    out = box.task_output(task=first.task)
+    while out.running:
+        time.sleep(1)
+        out = box.task_output(task=first.task)
+    print(out.exit_code, out.text)
+```
+
+The runnable pair is `long-command` in the [source catalog](examples/catalog.md).
+
 ## Tasks that outlive the call
 
 These examples require `exec` to start and `read` to inspect.

@@ -11,6 +11,18 @@ npm list @cmdop/sdk
 python -m pip show cmdop
 ```
 
+A program can read the version it runs with: `VERSION` from `@cmdop/sdk`, and `cmdop.__version__` in Python
+(`None` for a copy that is not installed as a package).
+
+```ts
+import { VERSION } from "@cmdop/sdk";
+```
+
+```python
+import cmdop
+print(cmdop.__version__)
+```
+
 Get releases from [npm](https://www.npmjs.com/package/@cmdop/sdk),
 [PyPI](https://pypi.org/project/cmdop/) and the
 [SDK repository](https://github.com/commandoperator/cmdop-sdk).
@@ -22,6 +34,9 @@ The TypeScript package targets Node.js 20+. Python requires 3.10+.
 A program's runtime is separate from the remote computer's operating system.
 The machine program is available on macOS and Linux; see
 [feature status](https://docs.cmdop.ai/help/feature-status) for platform and client availability.
+
+To see which machine program answers, call `sys_info`: its `program` is the version of `cmdop` on that machine,
+with the `commit` it was built from. An older machine leaves both out.
 
 An older machine may not provide a tool added by a newer SDK.
 Check its advertised tools and handle `unknown_tool`. Within a major SDK release,

@@ -6,7 +6,7 @@ Start with an [enrolled container](connect.md) that is online.
 
 For an application that only needs the report, give its agent token the
 `read` grant. Set `CMDOP_URL` to your contour URL, `CMDOP_TOKEN` to that token.
-From the same `reference/` directory, read the registered container's public
+From the SDK checkout’s `docker/reference/` directory, read the registered container's public
 machine ID and pass it directly to the caller:
 
 ```sh
