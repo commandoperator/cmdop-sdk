@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 b3559937cabc371b, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -6,6 +6,49 @@ from __future__ import annotations
 from typing import Literal
 
 from pydantic import BaseModel, Field, RootModel
+
+
+class FeedbackSendOut(BaseModel):
+    """
+    `feedback_send`'s result.
+    """
+
+    id: str
+    """
+    The report's id at CMDOP; a repeat answers the id of the report it repeats.
+    """
+    repeat: bool
+    """
+    True: the same report came in the last 7 days and was counted on it.
+    """
+
+
+class FsShareOut(BaseModel):
+    """
+    `fs_share`'s result.
+    """
+
+    expires_at: int = Field(..., ge=0)
+    """
+    When the link stops working, unix seconds.
+    """
+    name: str
+    """
+    The file's name.
+    """
+    size: int = Field(..., ge=0)
+    """
+    Bytes.
+    """
+    type: str
+    """
+    The media type the link serves.
+    """
+    url: str
+    """
+    The link. It opens the file in the user's browser, signed in to their CMDOP page; give it
+    to them as it is.
+    """
 
 
 class CallView(BaseModel):

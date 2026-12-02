@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 b3559937cabc371b, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
 """The tools the server answers itself, as methods of `Client` and `AsyncClient`. No machine, never sealed."""
 
 from __future__ import annotations
@@ -12,6 +12,8 @@ from . import server_models as sm
 
 SERVER_TOOLS: dict[str, str] = {
     "docs_read": "Read the docs",
+    "feedback_send": "Tell CMDOP's developers",
+    "fs_share": "Share a file",
     "history_search": "Search history",
     "machines_list": "List machines",
     "preview_open": "Open a preview in your browser",
@@ -27,15 +29,23 @@ class ServerTools:
         raise NotImplementedError
 
     def docs_read(self, *, deadline: float | None = None, **args: Unpack[sa.DocsReadArgs]) -> str:
-        """Call before answering how CMDOP works, is set up or is priced: no `path` lists every page of docs.cmdop.ai (path and title); a `path` returns that page as Markdown."""
+        """Call before answering how CMDOP works, is set up or is priced: no `path` lists the pages of docs.cmdop.ai; a `path` returns one as Markdown."""
         return self._server("docs_read", dict(args), str, deadline)
 
+    def feedback_send(self, *, deadline: float | None = None, **args: Unpack[sa.FeedbackSendArgs]) -> sm.FeedbackSendOut:
+        """Report a problem, friction, idea or wrong docs you hit while using CMDOP to its developers. Read docs_read help/agent-feedback first; never include secrets or file contents."""
+        return self._server("feedback_send", dict(args), sm.FeedbackSendOut, deadline)
+
+    def fs_share(self, *, deadline: float | None = None, **args: Unpack[sa.FsShareArgs]) -> sm.FsShareOut:
+        """A link for the user to one file of a computer, opened on their CMDOP page; audio and video play there. Lasts 1h, 1d (default) or 7d."""
+        return self._server("fs_share", dict(args), sm.FsShareOut, deadline)
+
     def history_search(self, *, deadline: float | None = None, **args: Unpack[sa.HistorySearchArgs]) -> sm.HistorySearchOut:
-        """Past tasks, tool calls and agent sessions by machine, author, task, time and text, newest first. Calls carry no arguments; journal_search on the machine has them."""
+        """Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search."""
         return self._server("history_search", dict(args), sm.HistorySearchOut, deadline)
 
     def machines_list(self, *, deadline: float | None = None, **args: Unpack[sa.MachinesListArgs]) -> list[sm.MachineRow]:
-        """The owner's machines: name, id, `state` (online; stale = not answering; paused; offline), `last_seen`, `activity`, `tools` (screen and control are here), build, `behind`. Only online ones take calls."""
+        """The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`. Only online ones take calls."""
         return self._server("machines_list", dict(args), list[sm.MachineRow], deadline)
 
     def preview_open(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewOpenArgs]) -> sm.PreviewOpenOut:
@@ -51,7 +61,7 @@ class ServerTools:
         return self._server("showtime_guide", dict(args), str, deadline)
 
     def tasks_list(self, *, deadline: float | None = None, **args: Unpack[sa.TasksListArgs]) -> sm.TasksListOut:
-        """Everything running now, by author. `tasks`: started through cmdop. `outside`: other processes per machine, by agent:claude-code, agent:codex or user. Ended ones: history_search."""
+        """Running work by author: `tasks` started through cmdop, `outside` other processes per machine (agent:claude-code, agent:codex, user). Ended: history_search."""
         return self._server("tasks_list", dict(args), sm.TasksListOut, deadline)
 
 
@@ -60,15 +70,23 @@ class AsyncServerTools:
         raise NotImplementedError
 
     async def docs_read(self, *, deadline: float | None = None, **args: Unpack[sa.DocsReadArgs]) -> str:
-        """Call before answering how CMDOP works, is set up or is priced: no `path` lists every page of docs.cmdop.ai (path and title); a `path` returns that page as Markdown."""
+        """Call before answering how CMDOP works, is set up or is priced: no `path` lists the pages of docs.cmdop.ai; a `path` returns one as Markdown."""
         return await self._server("docs_read", dict(args), str, deadline)
 
+    async def feedback_send(self, *, deadline: float | None = None, **args: Unpack[sa.FeedbackSendArgs]) -> sm.FeedbackSendOut:
+        """Report a problem, friction, idea or wrong docs you hit while using CMDOP to its developers. Read docs_read help/agent-feedback first; never include secrets or file contents."""
+        return await self._server("feedback_send", dict(args), sm.FeedbackSendOut, deadline)
+
+    async def fs_share(self, *, deadline: float | None = None, **args: Unpack[sa.FsShareArgs]) -> sm.FsShareOut:
+        """A link for the user to one file of a computer, opened on their CMDOP page; audio and video play there. Lasts 1h, 1d (default) or 7d."""
+        return await self._server("fs_share", dict(args), sm.FsShareOut, deadline)
+
     async def history_search(self, *, deadline: float | None = None, **args: Unpack[sa.HistorySearchArgs]) -> sm.HistorySearchOut:
-        """Past tasks, tool calls and agent sessions by machine, author, task, time and text, newest first. Calls carry no arguments; journal_search on the machine has them."""
+        """Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search."""
         return await self._server("history_search", dict(args), sm.HistorySearchOut, deadline)
 
     async def machines_list(self, *, deadline: float | None = None, **args: Unpack[sa.MachinesListArgs]) -> list[sm.MachineRow]:
-        """The owner's machines: name, id, `state` (online; stale = not answering; paused; offline), `last_seen`, `activity`, `tools` (screen and control are here), build, `behind`. Only online ones take calls."""
+        """The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`. Only online ones take calls."""
         return await self._server("machines_list", dict(args), list[sm.MachineRow], deadline)
 
     async def preview_open(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewOpenArgs]) -> sm.PreviewOpenOut:
@@ -84,5 +102,5 @@ class AsyncServerTools:
         return await self._server("showtime_guide", dict(args), str, deadline)
 
     async def tasks_list(self, *, deadline: float | None = None, **args: Unpack[sa.TasksListArgs]) -> sm.TasksListOut:
-        """Everything running now, by author. `tasks`: started through cmdop. `outside`: other processes per machine, by agent:claude-code, agent:codex or user. Ended ones: history_search."""
+        """Running work by author: `tasks` started through cmdop, `outside` other processes per machine (agent:claude-code, agent:codex, user). Ended: history_search."""
         return await self._server("tasks_list", dict(args), sm.TasksListOut, deadline)
