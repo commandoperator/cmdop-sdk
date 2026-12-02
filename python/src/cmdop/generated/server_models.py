@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -97,6 +97,53 @@ class Activity(BaseModel):
     tasks: int = Field(..., ge=0)
     """
     Tasks started on the machine since `since`.
+    """
+
+
+class PreviewOpenOut(BaseModel):
+    """
+    What `preview_open` returns (http-gate G5j).
+    """
+
+    expires: int | None = Field(None, ge=0)
+    """
+    When the link stops opening (unix seconds); absent for a public preview's own address.
+    """
+    url: str
+    """
+    Open it in your own browser. A private preview's link is one-time: it signs that browser
+    in to this preview as you, works up to 3 times within 10 minutes, and is a secret.
+    """
+
+
+class PreviewMachine(BaseModel):
+    """
+    A preview's machine.
+    """
+
+    id: str
+    name: str
+    online: bool
+
+
+class ShareView(BaseModel):
+    """
+    One share link, as listed: never its address, which was shown once.
+    """
+
+    browsers: int = Field(..., ge=0)
+    """
+    Browsers signed in through it now.
+    """
+    created_at: int = Field(..., ge=0)
+    expires_at: int = Field(..., ge=0)
+    id: int
+    last_used_at: int | None = Field(None, ge=0)
+    note: str
+    revoked_at: int | None = Field(None, ge=0)
+    state: Literal["live", "expired", "revoked"] = Field(..., title="ShareState")
+    """
+    Where a share link stands.
     """
 
 
@@ -258,6 +305,48 @@ class MachineRow(BaseModel):
     Risk classes a call from the page or MCP may use on this machine: what its own ceiling
     allows, which no agent's grant can exceed. As the machine reported on its live link; null
     while it is offline, or when its program is too old to report.
+    """
+
+
+class PreviewRow(BaseModel):
+    """
+    One preview with its share links, as the server tool `previews_list` gives it to an agent
+    (http-gate G5g): a link's note, expiry, state and browsers, never its address or code.
+    """
+
+    closable: bool
+    """
+    Close works now: its machine is online with a program that closes on the owner's word.
+    """
+    id: int
+    machine: PreviewMachine
+    name: str
+    opened_at: int = Field(..., ge=0)
+    """
+    Unix seconds.
+    """
+    port: int = Field(..., ge=0, le=65535)
+    shares: list[ShareView]
+    """
+    Its share links, newest first: the live ones and those that ended within a week.
+    """
+    signed_in: int = Field(..., ge=0)
+    """
+    Browsers signed in now (the owner's, guests' through links, agents').
+    """
+    signed_in_agents: int = Field(..., ge=0)
+    """
+    Of `signed_in`, the browsers signed in as an agent (http-gate G5j).
+    """
+    url: str
+    """
+    `https://<name>-<address>.<gate zone>`.
+    """
+    visibility: Literal["private", "public"] = Field(..., title="Visibility")
+    """
+    Who may open a preview.
+    `private`: Sign-in, or a share link.
+    `public`: Anyone.
     """
 
 

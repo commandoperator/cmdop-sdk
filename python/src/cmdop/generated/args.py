@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -145,6 +145,11 @@ class ExecRunArgs(TypedDict):
     """
     Seconds before the command and its whole process group are stopped (default 120, at most
     600). Long work goes to `task_start`.
+    """
+    wait_secs: NotRequired[int | None]
+    """
+    Answer after this many seconds even if the command still runs: it then goes on as a task
+    (`running`, `task`), still bounded by `timeout_secs`. Default: wait for its end.
     """
 
 

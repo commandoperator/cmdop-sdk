@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -53,6 +53,23 @@ class HistorySearchArgs(TypedDict):
 
 
 class MachinesListArgs(TypedDict):
+    """
+    No arguments.
+    """
+
+
+class PreviewOpenArgs(TypedDict):
+    """
+    `preview_open`'s argument.
+    """
+
+    name: str
+    """
+    The preview's name, as `previews_list` shows it.
+    """
+
+
+class PreviewsListArgs(TypedDict):
     """
     No arguments.
     """

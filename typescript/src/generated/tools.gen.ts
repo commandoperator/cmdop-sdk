@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `agent_cancel`. */
 export type AgentCancelArgs = {
@@ -179,6 +179,11 @@ export type ExecRunArgs = {
    * 600). Long work goes to `task_start`.
    */
   timeout_secs?: number | null;
+  /**
+   * Answer after this many seconds even if the command still runs: it then goes on as a task
+   * (`running`, `task`), still bounded by `timeout_secs`. Default: wait for its end.
+   */
+  wait_secs?: number | null;
 };
 
 /** What `exec_run` returns. */
@@ -188,6 +193,11 @@ export type ExecRunOut = {
   duration_ms: number;
   /** Exit code; absent when the command was ended by a signal. */
   exit_code?: number | null;
+  /**
+   * Still running after `wait_secs`: it goes on as `task`; `task_output` reads the rest and,
+   * once it has ended, its exit code. Absent when the command has ended.
+   */
+  running?: boolean;
   /** The signal that ended it (Unix). */
   signal?: number | null;
   /** The end of standard error, at most 64 KiB. */
@@ -204,6 +214,8 @@ export type ExecRunOut = {
    * readable with `fs_read`.
    */
   stdout_file?: string | null;
+  /** The task it goes on as, when `running`. */
+  task?: number | null;
   /** Stopped because it ran longer than `timeout_secs`. */
   timed_out: boolean;
   /** Output was longer than what is returned; the whole of it is in the files below. */
@@ -919,8 +931,12 @@ export type TaskOutputArgs = {
 
 /** What `task_output` returns. */
 export type TaskOutputOut = {
+  /** Once the task has ended: its exit code, absent when a signal ended it. */
+  exit_code?: number | null;
   /** False once the task has ended. */
   running: boolean;
+  /** Once the task has ended: the signal that ended it (Unix). */
+  signal?: number | null;
   task: number;
   /** The terminal's screen and recent scrollback as text, terminal codes applied. */
   text: string;
@@ -1390,7 +1406,7 @@ export const TOOLS = {
   control_release: { risk: "control", added: "0.0.2", timeoutSecs: 10, description: "Give control back: release held keys and buttons and end the lease, so the owner can use the machine at once. The lease also ends after 60 s without an input call." },
   disk_clean: { risk: "destructive", added: "0.1.13", timeoutSecs: 120, description: "Frees what disk_usage counts as cleanable: old caches deleted, old sessions moved to the Trash. Settings and credentials stay. dry_run lists first." },
   disk_usage: { risk: "read", added: "0.1.13", timeoutSecs: 90, description: "How much disk the AI agents and developer caches use, per folder, and how much a clean would free. Reads sizes and times only; changes nothing." },
-  exec_run: { risk: "exec", added: "0.0.1", timeoutSecs: 620, description: "Run one command and wait for its exit code, stdout and stderr; a non-zero exit is a result, not an error. At most 600 s; long or interactive work goes to task_start. Output keeps its last 64 KiB." },
+  exec_run: { risk: "exec", added: "0.0.1", timeoutSecs: 620, description: "Run one command and wait for its exit code, stdout and stderr (non-zero is a result, not an error). At most 600 s; past wait_secs it goes on as a task (task_output). Keeps 64 KiB of output." },
   fs_delete: { risk: "destructive", added: "0.0.1", timeoutSecs: 120, description: "Move a file or folder to the user's trash, where the owner can restore it; a non-empty one needs recursive=true. permanent=true cannot be undone. Home, the roots and credential paths are refused." },
   fs_edit: { risk: "write", added: "0.0.1", timeoutSecs: 60, description: "Replace exact text in a text file (up to 4 MiB), atomically: `old` must occur once, or set replace_all. Otherwise nothing changes and the error says how many times it occurs." },
   fs_list: { risk: "read", added: "0.0.1", timeoutSecs: 15, description: "List a folder: name, kind, size and change time of each entry, sorted by name. Hidden names only with hidden=true. Paths holding keys and credentials (~/.ssh, ~/.aws and the like) are refused." },

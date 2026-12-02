@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 """Every machine tool as a method, on `Machine` and `AsyncMachine`. The clients implement `_tool`."""
 
 from __future__ import annotations
@@ -822,7 +822,7 @@ class Tools:
         return self._tool("disk_usage", dict(args), m.DiskUsageOut, deadline)
 
     def exec_run(self, *, deadline: float | None = None, **args: Unpack[a.ExecRunArgs]) -> m.ExecRunOut:
-        """Run one command and wait for its exit code, stdout and stderr; a non-zero exit is a result, not an error. At most 600 s; long or interactive work goes to task_start. Output keeps its last 64 KiB.
+        """Run one command and wait for its exit code, stdout and stderr (non-zero is a result, not an error). At most 600 s; past wait_secs it goes on as a task (task_output). Keeps 64 KiB of output.
 
         Risk: exec. Waits up to 620 s."""
         return self._tool("exec_run", dict(args), m.ExecRunOut, deadline)
@@ -1179,7 +1179,7 @@ class AsyncTools:
         return await self._tool("disk_usage", dict(args), m.DiskUsageOut, deadline)
 
     async def exec_run(self, *, deadline: float | None = None, **args: Unpack[a.ExecRunArgs]) -> m.ExecRunOut:
-        """Run one command and wait for its exit code, stdout and stderr; a non-zero exit is a result, not an error. At most 600 s; long or interactive work goes to task_start. Output keeps its last 64 KiB.
+        """Run one command and wait for its exit code, stdout and stderr (non-zero is a result, not an error). At most 600 s; past wait_secs it goes on as a task (task_output). Keeps 64 KiB of output.
 
         Risk: exec. Waits up to 620 s."""
         return await self._tool("exec_run", dict(args), m.ExecRunOut, deadline)

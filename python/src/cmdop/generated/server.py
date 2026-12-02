@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 """The tools the server answers itself, as methods of `Client` and `AsyncClient`. No machine, never sealed."""
 
 from __future__ import annotations
@@ -14,6 +14,8 @@ SERVER_TOOLS: dict[str, str] = {
     "docs_read": "Read the docs",
     "history_search": "Search history",
     "machines_list": "List machines",
+    "preview_open": "Open a preview in your browser",
+    "previews_list": "List previews",
     "showtime_guide": "Showtime guide",
     "tasks_list": "List running work",
 }
@@ -35,6 +37,14 @@ class ServerTools:
     def machines_list(self, *, deadline: float | None = None, **args: Unpack[sa.MachinesListArgs]) -> list[sm.MachineRow]:
         """The owner's machines: name, id, `state` (online; stale = not answering; paused; offline), `last_seen`, `activity`, `tools` (screen and control are here), build, `behind`. Only online ones take calls."""
         return self._server("machines_list", dict(args), list[sm.MachineRow], deadline)
+
+    def preview_open(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewOpenArgs]) -> sm.PreviewOpenOut:
+        """Needs http. A secret 10-minute link to see a preview in your own browser."""
+        return self._server("preview_open", dict(args), sm.PreviewOpenOut, deadline)
+
+    def previews_list(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewsListArgs]) -> list[sm.PreviewRow]:
+        """Needs http. Previews: address, port, visibility, share links (never the link)."""
+        return self._server("previews_list", dict(args), list[sm.PreviewRow], deadline)
 
     def showtime_guide(self, *, deadline: float | None = None, **args: Unpack[sa.ShowtimeGuideArgs]) -> str:
         """Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines."""
@@ -60,6 +70,14 @@ class AsyncServerTools:
     async def machines_list(self, *, deadline: float | None = None, **args: Unpack[sa.MachinesListArgs]) -> list[sm.MachineRow]:
         """The owner's machines: name, id, `state` (online; stale = not answering; paused; offline), `last_seen`, `activity`, `tools` (screen and control are here), build, `behind`. Only online ones take calls."""
         return await self._server("machines_list", dict(args), list[sm.MachineRow], deadline)
+
+    async def preview_open(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewOpenArgs]) -> sm.PreviewOpenOut:
+        """Needs http. A secret 10-minute link to see a preview in your own browser."""
+        return await self._server("preview_open", dict(args), sm.PreviewOpenOut, deadline)
+
+    async def previews_list(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewsListArgs]) -> list[sm.PreviewRow]:
+        """Needs http. Previews: address, port, visibility, share links (never the link)."""
+        return await self._server("previews_list", dict(args), list[sm.PreviewRow], deadline)
 
     async def showtime_guide(self, *, deadline: float | None = None, **args: Unpack[sa.ShowtimeGuideArgs]) -> str:
         """Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines."""

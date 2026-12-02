@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -258,6 +258,11 @@ class ExecRunOut(BaseModel):
     """
     Exit code; absent when the command was ended by a signal.
     """
+    running: bool | None = None
+    """
+    Still running after `wait_secs`: it goes on as `task`; `task_output` reads the rest and,
+    once it has ended, its exit code. Absent when the command has ended.
+    """
     signal: int | None = None
     """
     The signal that ended it (Unix).
@@ -279,6 +284,10 @@ class ExecRunOut(BaseModel):
     """
     When stdout was longer than 64 KiB: a file on the machine with all of it (up to 100 MiB),
     readable with `fs_read`.
+    """
+    task: int | None = Field(None, ge=0)
+    """
+    The task it goes on as, when `running`.
     """
     timed_out: bool
     """
@@ -995,9 +1004,17 @@ class SysMetricsOut(BaseModel):
 
 
 class TaskOutputOut(BaseModel):
+    exit_code: int | None = None
+    """
+    Once the task has ended: its exit code, absent when a signal ended it.
+    """
     running: bool
     """
     False once the task has ended.
+    """
+    signal: int | None = None
+    """
+    Once the task has ended: the signal that ended it (Unix).
     """
     task: int = Field(..., ge=0)
     text: str

@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 74d267a7b8e73b08, cmdop 0.1.23) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 ea2c4cf0e8fbfef6, cmdop 0.1.31) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `docs_read`. */
 export type DocsReadArgs = {
@@ -52,6 +52,29 @@ export type MachinesListArgs = Record<string, never>;
 
 /** What `machines_list` returns. */
 export type MachinesListOut = MachineRow[];
+
+/** Arguments of `preview_open`. `preview_open`'s argument. */
+export type PreviewOpenArgs = {
+  /** The preview's name, as `previews_list` shows it. */
+  name: string;
+};
+
+/** What `preview_open` returns. */
+export type PreviewOpenOut = {
+  /** When the link stops opening (unix seconds); absent for a public preview's own address. */
+  expires?: number | null;
+  /**
+   * Open it in your own browser. A private preview's link is one-time: it signs that browser
+   * in to this preview as you, works up to 3 times within 10 minutes, and is a secret.
+   */
+  url: string;
+};
+
+/** Arguments of `previews_list`. No arguments. */
+export type PreviewsListArgs = Record<string, never>;
+
+/** What `previews_list` returns. */
+export type PreviewsListOut = PreviewRow[];
 
 /** Arguments of `showtime_guide`. */
 export type ShowtimeGuideArgs = {
@@ -202,6 +225,30 @@ export type Picture = {
   procs: ProcView[];
 };
 
+/**
+ * One preview with its share links, as the server tool `previews_list` gives it to an agent
+ * (http-gate G5g): a link's note, expiry, state and browsers, never its address or code.
+ */
+export type PreviewRow = {
+  /** Close works now: its machine is online with a program that closes on the owner's word. */
+  closable: boolean;
+  id: number;
+  machine: PreviewMachine;
+  name: string;
+  /** Unix seconds. */
+  opened_at: number;
+  port: number;
+  /** Its share links, newest first: the live ones and those that ended within a week. */
+  shares: ShareView[];
+  /** Browsers signed in now (the owner's, guests' through links, agents'). */
+  signed_in: number;
+  /** Of `signed_in`, the browsers signed in as an agent (http-gate G5j). */
+  signed_in_agents: number;
+  /** `https://<name>-<address>.<gate zone>`. */
+  url: string;
+  visibility: Visibility;
+};
+
 /** A kept vendor session file, or a run of the agent dock (`dock` set), as history shows it. */
 export type SessionView = {
   author: string;
@@ -278,6 +325,13 @@ export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server"
  */
 export type Presence = "online" | "stale" | "offline" | "paused";
 
+/** A preview's machine. */
+export type PreviewMachine = {
+  id: string;
+  name: string;
+  online: boolean;
+};
+
 /** A process cmdop did not start, with who did. */
 export type ProcView = {
   argv: string[];
@@ -289,14 +343,35 @@ export type ProcView = {
   started: number;
 };
 
+/** One share link, as listed: never its address, which was shown once. */
+export type ShareView = {
+  /** Browsers signed in through it now. */
+  browsers: number;
+  created_at: number;
+  expires_at: number;
+  id: number;
+  last_used_at?: number | null;
+  note: string;
+  revoked_at?: number | null;
+  state: ShareState;
+};
+
 /** Where a task is in its life. The store keeps it as text (`cmdop-store` writes only these five). */
 export type TaskState = "running" | "starting" | "ended" | "failed" | "lost";
+
+/** Who may open a preview. */
+export type Visibility = "private" | "public";
+
+/** Where a share link stands. */
+export type ShareState = "live" | "expired" | "revoked";
 
 /** Every tool the server answers itself: its arguments and its result. */
 export interface ServerToolMap {
   docs_read: { args: DocsReadArgs; out: DocsReadOut };
   history_search: { args: HistorySearchArgs; out: HistorySearchOut };
   machines_list: { args: MachinesListArgs; out: MachinesListOut };
+  preview_open: { args: PreviewOpenArgs; out: PreviewOpenOut };
+  previews_list: { args: PreviewsListArgs; out: PreviewsListOut };
   showtime_guide: { args: ShowtimeGuideArgs; out: ShowtimeGuideOut };
   tasks_list: { args: TasksListArgs; out: TasksListOut };
 }
@@ -308,11 +383,13 @@ export const SERVER_TOOLS = {
   docs_read: { title: "Read the docs", description: "Call before answering how CMDOP works, is set up or is priced: no `path` lists every page of docs.cmdop.ai (path and title); a `path` returns that page as Markdown." },
   history_search: { title: "Search history", description: "Past tasks, tool calls and agent sessions by machine, author, task, time and text, newest first. Calls carry no arguments; journal_search on the machine has them." },
   machines_list: { title: "List machines", description: "The owner's machines: name, id, `state` (online; stale = not answering; paused; offline), `last_seen`, `activity`, `tools` (screen and control are here), build, `behind`. Only online ones take calls." },
+  preview_open: { title: "Open a preview in your browser", description: "Needs http. A secret 10-minute link to see a preview in your own browser." },
+  previews_list: { title: "List previews", description: "Needs http. Previews: address, port, visibility, share links (never the link)." },
   showtime_guide: { title: "Showtime guide", description: "Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines." },
   tasks_list: { title: "List running work", description: "Everything running now, by author. `tasks`: started through cmdop. `outside`: other processes per machine, by agent:claude-code, agent:codex or user. Ended ones: history_search." },
 } as const satisfies Record<ServerToolName, { title: string; description: string }>;
 
-export const SERVER_TOOL_NAMES = ["docs_read","history_search","machines_list","showtime_guide","tasks_list"] as const satisfies readonly ServerToolName[];
+export const SERVER_TOOL_NAMES = ["docs_read","history_search","machines_list","preview_open","previews_list","showtime_guide","tasks_list"] as const satisfies readonly ServerToolName[];
 
 /** The server tools as client methods (`cmdop.showtime_guide()`): no machine, never sealed. */
 export interface ServerMethods<O> {
@@ -322,6 +399,10 @@ export interface ServerMethods<O> {
   history_search(args?: HistorySearchArgs, opts?: O): Promise<HistorySearchOut>;
   /** The owner's machines: name, id, `state` (online; stale = not answering; paused; offline), `last_seen`, `activity`, `tools` (screen and control are here), build, `behind`. Only online ones take calls. */
   machines_list(args?: MachinesListArgs, opts?: O): Promise<MachinesListOut>;
+  /** Needs http. A secret 10-minute link to see a preview in your own browser. */
+  preview_open(args: PreviewOpenArgs, opts?: O): Promise<PreviewOpenOut>;
+  /** Needs http. Previews: address, port, visibility, share links (never the link). */
+  previews_list(args?: PreviewsListArgs, opts?: O): Promise<PreviewsListOut>;
   /** Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines. */
   showtime_guide(args?: ShowtimeGuideArgs, opts?: O): Promise<ShowtimeGuideOut>;
   /** Everything running now, by author. `tasks`: started through cmdop. `outside`: other processes per machine, by agent:claude-code, agent:codex or user. Ended ones: history_search. */
