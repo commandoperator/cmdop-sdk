@@ -7,6 +7,7 @@ End-to-end calls come through a sealer (`e2e`, `_sealing.py`): this file holds n
 
 from __future__ import annotations
 
+import contextlib
 import os
 import time
 from collections.abc import Callable, Iterator
@@ -14,7 +15,9 @@ from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
 
+from ._diagnostics import diagnostic_of, inherit_observation
 from ._errors import CarrierError, CmdopError
+from ._long_call import PAUSE_SECS, LongCall
 from ._sealing import Sealing
 from .carriers import Carrier, HttpCarrier, Json
 from .carriers._carrier import is_answer
@@ -64,6 +67,16 @@ def request(tool: str, args: dict[str, Any], machine: str | None, deadline: floa
     return req
 
 
+def refuse_unsealed(tool: str) -> None:
+    """On a client that seals: refuses the one server tool that goes on to a machine. It cannot be sealed yet, and this
+    client was asked to send nothing in clear."""
+    if tool == "capability_call":
+        raise CmdopError(
+            "not_sealable",
+            "a capability cannot be called end to end yet; refusing to send it in clear. Call it from a client without e2e",
+        )
+
+
 def settle(answer: Json) -> Any:
     """The result of an answer, or its refusal as a `CmdopError`."""
     if "ok" in answer:
@@ -72,8 +85,9 @@ def settle(answer: Json) -> Any:
     if isinstance(e, dict):
         err: dict[str, Any] = e  # pyright: ignore[reportUnknownVariableType]
         details = err.get("details")
-        raise CmdopError(str(err.get("code", "other")), str(err.get("message", "")), details if isinstance(details, dict) else None)  # pyright: ignore[reportUnknownArgumentType]
-    raise CmdopError("not_sealed", "a sealed answer reached a call that was not sealed")
+        code = str(err.get("code", "other"))
+        raise CmdopError(code, str(err.get("message", "")), details if isinstance(details, dict) else None, diagnostic=diagnostic_of(answer, code))  # pyright: ignore[reportUnknownArgumentType]
+    raise CmdopError("not_sealed", "a sealed answer reached a call that was not sealed", diagnostic=diagnostic_of(answer, "not_sealed"))
 
 
 class Piece(OutputChunk):
@@ -163,7 +177,9 @@ class Machine(Tools):
 
 class Client(ServerTools):
     """Your machines. Use `cmdop.connect()`; close it, or use it as a context manager. The tools the server answers
-    itself are its methods (`cmdop.showtime_guide()`, `cmdop.tasks_list()`), generated (`generated/server.py`)."""
+    itself are its methods (`cmdop.showtime_guide()`, `cmdop.tasks_list()`), generated (`generated/server.py`).
+    `cmdop.capability(name, args)` runs a function the owner of a machine granted, and waits for it up to ten minutes
+    unless `deadline` says otherwise."""
 
     def __init__(self, carrier: Carrier, e2e: Sealing | None = None) -> None:
         self.carrier_impl = carrier
@@ -189,11 +205,35 @@ class Client(ServerTools):
         if self._sealer is None:
             return settle(self.carrier_impl.call(req))
         sealed, replies = self._sealer.seal(req, self.machines(), time.time())
-        return settle(self._sealer.open_answer(self.carrier_impl.call(sealed), replies))
+        answer = self.carrier_impl.call(sealed)
+        return settle(inherit_observation(answer, self._sealer.open_answer(answer, replies)))
 
     def _server(self, name: str, args: dict[str, Any], out: Any, deadline: float | None) -> Any:
         # The server reads these arguments and answers from its own records: there is no machine to seal for.
+        if self._sealer is not None:
+            refuse_unsealed(name)
         return TypeAdapter(out).validate_python(settle(self.carrier_impl.call(request(name, args, None, deadline))))
+
+    def _form(self, name: str, args: dict[str, Any], deadline: float | None) -> Any:
+        """A server tool's short form: one answer, also when it takes minutes."""
+        if self._sealer is not None:
+            refuse_unsealed(name)
+        run = LongCall(name, args, deadline)
+        try:
+            while run.answer is None:
+                try:
+                    run.take(self.carrier_impl.call(run.request()))
+                except CarrierError:
+                    if not run.again():
+                        raise
+                    time.sleep(PAUSE_SECS)
+        except (KeyboardInterrupt, SystemExit):
+            stop = run.stop()
+            if stop is not None:
+                with contextlib.suppress(Exception):
+                    self.carrier_impl.call(stop)
+            raise
+        return settle(run.answer)
 
     def stream(
         self, tool: str, args: dict[str, Any], *, machine: str | None = None, deadline: float | None = None, out: type[T] | None = None
@@ -206,7 +246,7 @@ class Client(ServerTools):
         else:
             sealer = self._sealer
             sealed, replies = sealer.seal(req, self.machines(), time.time())
-            lines = (sealer.open_line(line, replies) for line in self.carrier_impl.stream(sealed))
+            lines = (inherit_observation(line, sealer.open_line(line, replies)) for line in self.carrier_impl.stream(sealed))
         return Run(lines, out.model_validate if out is not None else (lambda v: v))
 
     def public_key(self) -> str:

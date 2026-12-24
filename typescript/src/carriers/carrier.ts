@@ -6,6 +6,7 @@
  */
 
 import type { Answer, CallRequest, StreamLine } from "../generated/call.gen.ts";
+import type { AttemptDiagnostic } from "./diagnostics.ts";
 
 export interface CallOptions {
   /** Aborting it cancels the call: the adapter tells the door, the door tells the machine. */
@@ -41,9 +42,11 @@ export interface Carrier {
 export class CarrierError extends Error {
   /** Written without parameter properties, so Node can run the sources with its own type stripping. */
   readonly carrier: string;
-  constructor(carrier: string, message: string) {
+  readonly diagnostic?: AttemptDiagnostic;
+  constructor(carrier: string, message: string, diagnostic?: AttemptDiagnostic) {
     super(`${carrier}: ${message}`);
     this.name = "CarrierError";
     this.carrier = carrier;
+    if (diagnostic !== undefined) this.diagnostic = diagnostic;
   }
 }

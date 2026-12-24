@@ -13,6 +13,7 @@ export {
 } from "./client.ts";
 export { CarrierError, type CallOptions, type Carrier, type MachineRow } from "./carriers/carrier.ts";
 export { httpCarrier, type HttpOptions } from "./carriers/http.ts";
+export type { AttemptDiagnostic } from "./carriers/diagnostics.ts";
 export { memoryCarrier, type MemoryDoor } from "./carriers/memory.ts";
 export * from "./generated/tools.gen.ts";
 export * from "./generated/call.gen.ts";

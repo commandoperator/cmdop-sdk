@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -24,6 +24,10 @@ class AgentPromptOut(BaseModel):
     error: str | None = None
     """
     Why there is no answer, when `state` is `failed`.
+    """
+    link: str | None = None
+    """
+    The page of `task` in the owner's Workspace, for the user; the server adds it.
     """
     reason: Literal["signed_out"] | None = None
     """
@@ -56,26 +60,6 @@ class AgentPromptOut(BaseModel):
     """
     The tier the run had.
     """
-
-
-class AgentSession(BaseModel):
-    agent: str
-    cwd: str | None = None
-    """
-    The folder it ran in, when known.
-    """
-    session: str
-    """
-    Pass it as `session` to `agent_prompt`.
-    """
-    updated: int = Field(..., ge=0)
-    """
-    Last activity, unix seconds.
-    """
-
-
-class AgentSessionsOut(BaseModel):
-    sessions: list[AgentSession]
 
 
 class Geometry(BaseModel):
@@ -248,6 +232,38 @@ class DiskUsageOut(BaseModel):
     """
 
 
+class PermissionMissing(BaseModel):
+    """
+    A permission macOS refused a command for. Only a person at that computer can give it.
+    """
+
+    holder: str
+    """
+    Who needs it: `machine`, the program that runs commands (not the CMDOP app), or `starter`,
+    the app that program was started from.
+    """
+    human_action: str
+    """
+    What to tell the person.
+    """
+    permission: str
+    """
+    `accessibility`, `automation`, `screen` or `full_disk`.
+    """
+    program: str | None = None
+    """
+    The file of `machine`.
+    """
+    requires_human: bool
+    """
+    Always true.
+    """
+    retry: str
+    """
+    `after_human`: not before the person has done it.
+    """
+
+
 class ExecRunOut(BaseModel):
     cancelled: bool
     """
@@ -257,6 +273,14 @@ class ExecRunOut(BaseModel):
     exit_code: int | None = None
     """
     Exit code; absent when the command was ended by a signal.
+    """
+    link: str | None = None
+    """
+    The page of `task` in the owner's Workspace, for the user; the server adds it.
+    """
+    permission_missing: PermissionMissing | None = None
+    """
+    macOS refused the command for a missing permission. Absent when that is not certain.
     """
     running: bool | None = None
     """
@@ -443,6 +467,16 @@ class FsUploadAbortOut(BaseModel):
     """
     Fixed expiry as Unix seconds.
     """
+    expires_in_secs: int | None = Field(None, ge=0)
+    """
+    Seconds until `expires_at`, beside `needs_secs`.
+    """
+    needs_secs: int | None = Field(None, ge=0)
+    """
+    About how many seconds the rest takes at the speed this connection has shown. When it is more
+    than `expires_in_secs`, the upload will not finish: stop it and send less. Absent while the
+    speed is not known.
+    """
     offset: int = Field(..., ge=0)
     """
     Durable confirmed byte offset. Only continue from this value.
@@ -487,6 +521,16 @@ class FsUploadBeginOut(BaseModel):
     expires_at: int = Field(..., ge=0)
     """
     Fixed expiry as Unix seconds.
+    """
+    expires_in_secs: int | None = Field(None, ge=0)
+    """
+    Seconds until `expires_at`, beside `needs_secs`.
+    """
+    needs_secs: int | None = Field(None, ge=0)
+    """
+    About how many seconds the rest takes at the speed this connection has shown. When it is more
+    than `expires_in_secs`, the upload will not finish: stop it and send less. Absent while the
+    speed is not known.
     """
     offset: int = Field(..., ge=0)
     """
@@ -533,6 +577,16 @@ class FsUploadChunkOut(BaseModel):
     """
     Fixed expiry as Unix seconds.
     """
+    expires_in_secs: int | None = Field(None, ge=0)
+    """
+    Seconds until `expires_at`, beside `needs_secs`.
+    """
+    needs_secs: int | None = Field(None, ge=0)
+    """
+    About how many seconds the rest takes at the speed this connection has shown. When it is more
+    than `expires_in_secs`, the upload will not finish: stop it and send less. Absent while the
+    speed is not known.
+    """
     offset: int = Field(..., ge=0)
     """
     Durable confirmed byte offset. Only continue from this value.
@@ -578,6 +632,16 @@ class FsUploadCommitOut(BaseModel):
     """
     Fixed expiry as Unix seconds.
     """
+    expires_in_secs: int | None = Field(None, ge=0)
+    """
+    Seconds until `expires_at`, beside `needs_secs`.
+    """
+    needs_secs: int | None = Field(None, ge=0)
+    """
+    About how many seconds the rest takes at the speed this connection has shown. When it is more
+    than `expires_in_secs`, the upload will not finish: stop it and send less. Absent while the
+    speed is not known.
+    """
     offset: int = Field(..., ge=0)
     """
     Durable confirmed byte offset. Only continue from this value.
@@ -622,6 +686,16 @@ class FsUploadStatusOut(BaseModel):
     expires_at: int = Field(..., ge=0)
     """
     Fixed expiry as Unix seconds.
+    """
+    expires_in_secs: int | None = Field(None, ge=0)
+    """
+    Seconds until `expires_at`, beside `needs_secs`.
+    """
+    needs_secs: int | None = Field(None, ge=0)
+    """
+    About how many seconds the rest takes at the speed this connection has shown. When it is more
+    than `expires_in_secs`, the upload will not finish: stop it and send less. Absent while the
+    speed is not known.
     """
     offset: int = Field(..., ge=0)
     """
@@ -1008,6 +1082,10 @@ class TaskOutputOut(BaseModel):
     """
     Once the task has ended: its exit code, absent when a signal ended it.
     """
+    permission_missing: PermissionMissing | None = None
+    """
+    As in `exec_run`, once the task has ended.
+    """
     running: bool
     """
     False once the task has ended.
@@ -1021,9 +1099,18 @@ class TaskOutputOut(BaseModel):
     """
     The terminal's screen and recent scrollback as text, terminal codes applied.
     """
+    truncated: bool | None = None
+    """
+    The beginning is missing: `lines` cut it, or the machine no longer keeps it. Absent when
+    not known (an older machine, or lost output).
+    """
 
 
 class TaskStartOut(BaseModel):
+    link: str | None = None
+    """
+    The page of this task in the owner's Workspace, for the user; the server adds it.
+    """
     pid: int = Field(..., ge=0)
     task: int = Field(..., ge=0)
     """
@@ -1182,6 +1269,51 @@ class AgentListOut(BaseModel):
     """
     The agent a prompt without `agent` goes to; absent when none is installed.
     """
+
+
+class AgentSession(BaseModel):
+    agent: str
+    archived: bool | None = None
+    """
+    The person archived it in the agent's own list.
+    """
+    branch: str | None = None
+    """
+    The git branch it worked on.
+    """
+    cwd: str | None = None
+    """
+    The folder it ran in, when known.
+    """
+    group: str | None = None
+    """
+    The project or section the agent's own list puts it in.
+    """
+    name: str | None = None
+    """
+    The name the person gave it, at most 80 characters. This, `title`, `group` and `branch` are
+    the person's own text: present only for a caller with the `agent` class.
+    """
+    program: Literal["cli", "desktop", "exec"] | None = None
+    """
+    Where it was started.
+    """
+    session: str
+    """
+    Pass it as `session` to `agent_prompt`.
+    """
+    title: str | None = None
+    """
+    The title the agent made for it, at most 80 characters.
+    """
+    updated: int = Field(..., ge=0)
+    """
+    Last activity, unix seconds.
+    """
+
+
+class AgentSessionsOut(BaseModel):
+    sessions: list[AgentSession]
 
 
 class Entry(BaseModel):

@@ -1,9 +1,8 @@
-"""HTTP + NDJSON, the first carrier: `POST /api/v1/call`, `POST /api/v1/call/stream` (one JSON value per line, the
-answer last) and `GET /api/v1/machines` on the contour's address. Every answer of these routes is shaped like the
-contract's `Answer`, refusals included. Cancel is closing the response: the server tells the machine. `gen.ts` checks
-these paths against `openapi.json`.
-"""
+"""HTTP + NDJSON: the existing call, stream and machine-list carrier.
 
+Observe response identity before reading the body, so body/stream failures
+retain the header. Do not add data to wire answers or automatically log it.
+"""
 from __future__ import annotations
 
 import json
@@ -12,22 +11,17 @@ from typing import Any
 
 import httpx
 
+from .._diagnostics import AttemptDiagnostic, ObservedAnswer, Operation, Reason, request_id, utc_now
 from .._errors import CarrierError
 from .._version import __version__
 from ._carrier import Json, is_answer
 
-# Room for the server to answer after the call's own time ran out, and the longest tool time (exec_run, 620 s).
 SLACK_SECS = 10.0
 LONGEST_SECS = 620.0
-
-
-# Which SDK and version make the calls, as `python/<version>`. The server keeps `python` and a semver only, never
-# this text. A copy that is not installed as a package says `python`.
 CLIENT = f"python/{__version__}" if __version__ else "python"
 
 
 def _headers(token: str) -> dict[str, str]:
-    # The server takes writes under /api only with `x-cmdop` (a browser form cannot send it).
     return {
         "authorization": f"Bearer {token}",
         "content-type": "application/json",
@@ -42,37 +36,68 @@ def _timeout(req: Json) -> httpx.Timeout:
     return httpx.Timeout(wait, connect=10.0)
 
 
-def _answer(res: httpx.Response) -> Json:
+class _Attempt:
+    def __init__(self, operation: Operation) -> None:
+        self.operation: Operation = operation
+        self.request_id: str | None = None
+        self.status: int | None = None
+
+    def observe(self, response: httpx.Response) -> None:
+        self.request_id = request_id(response.headers.get("x-request-id"))
+        self.status = response.status_code
+
+    def receipt(self, reason: Reason) -> AttemptDiagnostic:
+        return AttemptDiagnostic(self.operation, utc_now(), reason, self.request_id, self.status)
+
+    def answer(self, value: Json) -> Json:
+        return ObservedAnswer(value, self.receipt("contract_answer"))
+
+    def failure(self, reason: Reason, message: str) -> CarrierError:
+        return CarrierError("http", message, diagnostic=self.receipt(reason))
+
+    def transport_failure(self, error: httpx.RequestError) -> CarrierError:
+        if isinstance(error, httpx.TimeoutException):
+            return self.failure("transport_timeout", "the HTTP attempt timed out")
+        return self.failure("transport_failed", "the HTTP attempt did not return a complete response")
+
+
+def _answer(res: httpx.Response, attempt: _Attempt) -> Json:
     try:
         body: Any = res.json()
     except ValueError:
-        raise CarrierError("http", f"server answered {res.status_code} without JSON") from None
+        raise attempt.failure("response_invalid", f"server answered {res.status_code} without JSON") from None
     if not isinstance(body, dict) or not is_answer(body):  # pyright: ignore[reportUnknownArgumentType]
-        raise CarrierError("http", f"server answered {res.status_code} without a call answer")
-    return body  # pyright: ignore[reportUnknownVariableType]
+        raise attempt.failure("response_invalid", f"server answered {res.status_code} without a call answer")
+    return attempt.answer(body)  # pyright: ignore[reportUnknownArgumentType]
 
 
-def _rows(res: httpx.Response) -> Json:
+def _rows(res: httpx.Response, attempt: _Attempt) -> Json:
     try:
         body: Any = res.json()
     except ValueError:
-        raise CarrierError("http", f"server answered {res.status_code} without JSON for the machine list") from None
+        raise attempt.failure("response_invalid", f"server answered {res.status_code} without JSON for the machine list") from None
     if isinstance(body, dict) and is_answer(body):  # pyright: ignore[reportUnknownArgumentType]
-        return body  # pyright: ignore[reportUnknownVariableType]
+        return attempt.answer(body)  # pyright: ignore[reportUnknownArgumentType]
     ok = res.is_success and isinstance(body, list)
     if not ok or not all(isinstance(r, dict) and isinstance(r.get("id"), str) and isinstance(r.get("name"), str) and isinstance(r.get("online"), bool) for r in body):  # pyright: ignore
-        raise CarrierError("http", f"server answered {res.status_code} without a machine list")
-    return {"ok": body}
+        raise attempt.failure("response_invalid", f"server answered {res.status_code} without a machine list")
+    return attempt.answer({"ok": body})
 
 
-def _line(text: str) -> Json | None:
+def _line(text: str, attempt: _Attempt) -> Json | None:
     text = text.strip()
     if not text:
         return None
-    v: Any = json.loads(text)
-    if not isinstance(v, dict):
-        raise CarrierError("http", "a stream line is not an object")
-    return v  # pyright: ignore[reportUnknownVariableType]
+    try:
+        value: Any = json.loads(text)
+    except ValueError:
+        raise attempt.failure("stream_invalid", "a stream line is not valid JSON") from None
+    if not isinstance(value, dict):
+        raise attempt.failure("stream_invalid", "a stream line is not an object")
+    # Output pieces carry no attempt metadata; only the terminal answer
+    # needs it. Avoid a copy and timestamp allocation for every chunk.
+    line: Json = value  # pyright: ignore[reportUnknownVariableType]
+    return attempt.answer(line) if is_answer(line) else line
 
 
 class HttpCarrier:
@@ -82,30 +107,43 @@ class HttpCarrier:
         self._http = httpx.Client(base_url=url.rstrip("/"), headers=_headers(token), transport=transport)
 
     def call(self, req: Json) -> Json:
+        attempt = _Attempt("call")
         try:
-            return _answer(self._http.post("/api/v1/call", json=req, timeout=_timeout(req)))
-        except httpx.TransportError as e:
-            raise CarrierError("http", f"could not reach the door: {e}") from e
+            with self._http.stream("POST", "/api/v1/call", json=req, timeout=_timeout(req)) as res:
+                attempt.observe(res)
+                res.read()
+                return _answer(res, attempt)
+        except httpx.RequestError as e:
+            raise attempt.transport_failure(e) from None
 
     def stream(self, req: Json) -> Iterator[Json]:
+        attempt = _Attempt("stream")
         try:
             with self._http.stream("POST", "/api/v1/call/stream", json=req, timeout=_timeout(req)) as res:
+                attempt.observe(res)
                 if not res.is_success:
                     res.read()
-                    yield _answer(res)
+                    yield _answer(res, attempt)
                     return
                 for text in res.iter_lines():
-                    line = _line(text)
+                    line = _line(text, attempt)
                     if line is not None:
                         yield line
-        except httpx.TransportError as e:
-            raise CarrierError("http", f"the stream broke: {e}") from e
+                        if is_answer(line):
+                            return
+                raise attempt.failure("stream_incomplete", "the stream ended without an answer")
+        except httpx.RequestError as e:
+            raise attempt.transport_failure(e) from None
 
     def machines(self) -> Json:
+        attempt = _Attempt("machines")
         try:
-            return _rows(self._http.get("/api/v1/machines"))
-        except httpx.TransportError as e:
-            raise CarrierError("http", f"could not reach the door: {e}") from e
+            with self._http.stream("GET", "/api/v1/machines") as res:
+                attempt.observe(res)
+                res.read()
+                return _rows(res, attempt)
+        except httpx.RequestError as e:
+            raise attempt.transport_failure(e) from None
 
     def close(self) -> None:
         self._http.close()
@@ -118,30 +156,43 @@ class AsyncHttpCarrier:
         self._http = httpx.AsyncClient(base_url=url.rstrip("/"), headers=_headers(token), transport=transport)
 
     async def call(self, req: Json) -> Json:
+        attempt = _Attempt("call")
         try:
-            return _answer(await self._http.post("/api/v1/call", json=req, timeout=_timeout(req)))
-        except httpx.TransportError as e:
-            raise CarrierError("http", f"could not reach the door: {e}") from e
+            async with self._http.stream("POST", "/api/v1/call", json=req, timeout=_timeout(req)) as res:
+                attempt.observe(res)
+                await res.aread()
+                return _answer(res, attempt)
+        except httpx.RequestError as e:
+            raise attempt.transport_failure(e) from None
 
     async def stream(self, req: Json) -> AsyncIterator[Json]:
+        attempt = _Attempt("stream")
         try:
             async with self._http.stream("POST", "/api/v1/call/stream", json=req, timeout=_timeout(req)) as res:
+                attempt.observe(res)
                 if not res.is_success:
                     await res.aread()
-                    yield _answer(res)
+                    yield _answer(res, attempt)
                     return
                 async for text in res.aiter_lines():
-                    line = _line(text)
+                    line = _line(text, attempt)
                     if line is not None:
                         yield line
-        except httpx.TransportError as e:
-            raise CarrierError("http", f"the stream broke: {e}") from e
+                        if is_answer(line):
+                            return
+                raise attempt.failure("stream_incomplete", "the stream ended without an answer")
+        except httpx.RequestError as e:
+            raise attempt.transport_failure(e) from None
 
     async def machines(self) -> Json:
+        attempt = _Attempt("machines")
         try:
-            return _rows(await self._http.get("/api/v1/machines"))
-        except httpx.TransportError as e:
-            raise CarrierError("http", f"could not reach the door: {e}") from e
+            async with self._http.stream("GET", "/api/v1/machines") as res:
+                attempt.observe(res)
+                await res.aread()
+                return _rows(res, attempt)
+        except httpx.RequestError as e:
+            raise attempt.transport_failure(e) from None
 
     async def close(self) -> None:
         await self._http.aclose()

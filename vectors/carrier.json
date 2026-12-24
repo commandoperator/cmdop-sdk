@@ -235,6 +235,343 @@
       "stream": true
     },
     {
+      "about": "A capability answers its own result: the machine's function, called by name.",
+      "call": {
+        "args": {
+          "args": {
+            "unit": "c"
+          },
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "ok": {
+            "value": 21.5
+          }
+        }
+      ],
+      "expect": {
+        "outcome": "ok",
+        "result": {
+          "value": 21.5
+        }
+      },
+      "live": false,
+      "name": "capability",
+      "stream": false
+    },
+    {
+      "about": "A capability that is not what its owner approved is refused with its code.",
+      "call": {
+        "args": {
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "error": {
+            "code": "capability_changed",
+            "message": "get_temperature on box changed on the machine since its owner approved it"
+          }
+        }
+      ],
+      "expect": {
+        "outcome": "capability_changed"
+      },
+      "live": false,
+      "name": "capability_changed",
+      "stream": false
+    },
+    {
+      "about": "A capability that takes minutes is asked for again until it ends: one call, one answer.",
+      "call": {
+        "args": {
+          "args": {
+            "unit": "c"
+          },
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "ok": {
+            "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+            "capability": "get_temperature",
+            "state": "running"
+          },
+          "running": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50"
+        }
+      ],
+      "expect": {
+        "outcome": "ok",
+        "result": {
+          "value": 21.5
+        },
+        "sent": [
+          {
+            "args": {
+              "args": {
+                "unit": "c"
+              },
+              "name": "get_temperature",
+              "wait_secs": 45
+            },
+            "tool": "capability_call"
+          },
+          {
+            "args": {
+              "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+              "wait_secs": 45
+            },
+            "tool": "capability_result"
+          },
+          {
+            "args": {
+              "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+              "wait_secs": 45
+            },
+            "tool": "capability_result"
+          }
+        ]
+      },
+      "form": "capability",
+      "later": [
+        {
+          "ok": {
+            "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+            "capability": "get_temperature",
+            "state": "running"
+          },
+          "running": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50"
+        },
+        {
+          "ok": {
+            "value": 21.5
+          }
+        }
+      ],
+      "live": false,
+      "name": "capability_handed_over",
+      "stream": false
+    },
+    {
+      "about": "A capability's own answer that says `running` is its result: only the door's mark counts.",
+      "call": {
+        "args": {
+          "args": {
+            "unit": "c"
+          },
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "ok": {
+            "call": "job-7",
+            "state": "running"
+          }
+        }
+      ],
+      "expect": {
+        "outcome": "ok",
+        "result": {
+          "call": "job-7",
+          "state": "running"
+        },
+        "sent": [
+          {
+            "args": {
+              "args": {
+                "unit": "c"
+              },
+              "name": "get_temperature",
+              "wait_secs": 45
+            },
+            "tool": "capability_call"
+          }
+        ]
+      },
+      "form": "capability",
+      "live": false,
+      "name": "capability_own_running",
+      "stream": false
+    },
+    {
+      "about": "A handed over call that fails ends with its code.",
+      "call": {
+        "args": {
+          "args": {
+            "unit": "c"
+          },
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "ok": {
+            "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+            "capability": "get_temperature",
+            "state": "running"
+          },
+          "running": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50"
+        }
+      ],
+      "expect": {
+        "outcome": "failed",
+        "sent": [
+          {
+            "args": {
+              "args": {
+                "unit": "c"
+              },
+              "name": "get_temperature",
+              "wait_secs": 45
+            },
+            "tool": "capability_call"
+          },
+          {
+            "args": {
+              "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+              "wait_secs": 45
+            },
+            "tool": "capability_result"
+          }
+        ]
+      },
+      "form": "capability",
+      "later": [
+        {
+          "error": {
+            "code": "failed",
+            "message": "the tool answered an error"
+          }
+        }
+      ],
+      "live": false,
+      "name": "capability_handed_over_failed",
+      "stream": false
+    },
+    {
+      "about": "A result the server no longer has is `not_found`; the call is not started again.",
+      "call": {
+        "args": {
+          "args": {
+            "unit": "c"
+          },
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "ok": {
+            "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+            "capability": "get_temperature",
+            "state": "running"
+          },
+          "running": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50"
+        }
+      ],
+      "expect": {
+        "outcome": "not_found",
+        "sent": [
+          {
+            "args": {
+              "args": {
+                "unit": "c"
+              },
+              "name": "get_temperature",
+              "wait_secs": 45
+            },
+            "tool": "capability_call"
+          },
+          {
+            "args": {
+              "call": "5f0c1e9ab7d2446e8f3a0b1c2d3e4f50",
+              "wait_secs": 45
+            },
+            "tool": "capability_result"
+          }
+        ]
+      },
+      "form": "capability",
+      "later": [
+        {
+          "error": {
+            "code": "not_found",
+            "message": "unknown: it ended more than ten minutes ago"
+          }
+        }
+      ],
+      "live": false,
+      "name": "capability_result_lost",
+      "stream": false
+    },
+    {
+      "about": "A server from before the hand-over refuses `wait_secs` before it runs anything: asked without.",
+      "call": {
+        "args": {
+          "args": {
+            "unit": "c"
+          },
+          "name": "get_temperature"
+        },
+        "tool": "capability_call"
+      },
+      "door": [
+        {
+          "error": {
+            "code": "bad_args",
+            "message": "capability_call: unknown field `wait_secs`, expected one of `name`, `machine`, `args`"
+          }
+        }
+      ],
+      "expect": {
+        "outcome": "ok",
+        "result": {
+          "value": 21.5
+        },
+        "sent": [
+          {
+            "args": {
+              "args": {
+                "unit": "c"
+              },
+              "name": "get_temperature",
+              "wait_secs": 45
+            },
+            "tool": "capability_call"
+          },
+          {
+            "args": {
+              "args": {
+                "unit": "c"
+              },
+              "name": "get_temperature"
+            },
+            "tool": "capability_call"
+          }
+        ]
+      },
+      "form": "capability",
+      "later": [
+        {
+          "ok": {
+            "value": 21.5
+          }
+        }
+      ],
+      "live": false,
+      "name": "capability_older_server",
+      "stream": false
+    },
+    {
       "about": "A stream that ends without an answer is a broken channel, not a result.",
       "call": {
         "args": {

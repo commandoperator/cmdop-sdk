@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import time
 from collections.abc import AsyncIterator, Callable
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
 
-from ._client import Piece, carrier_name, piece, request, settle, token_of, url_of
+from ._client import Piece, carrier_name, piece, refuse_unsealed, request, settle, token_of, url_of
+from ._diagnostics import inherit_observation
 from ._errors import CarrierError, CmdopError
+from ._long_call import PAUSE_SECS, STOP_SECS, LongCall
 from ._sealing import Sealing
 from .carriers import AsyncCarrier, AsyncHttpCarrier, Json
 from .carriers._carrier import is_answer
@@ -101,11 +105,35 @@ class AsyncClient(AsyncServerTools):
         if self._sealer is None:
             return settle(await self.carrier_impl.call(req))
         sealed, replies = self._sealer.seal(req, await self.machines(), time.time())
-        return settle(self._sealer.open_answer(await self.carrier_impl.call(sealed), replies))
+        answer = await self.carrier_impl.call(sealed)
+        return settle(inherit_observation(answer, self._sealer.open_answer(answer, replies)))
 
     async def _server(self, name: str, args: dict[str, Any], out: Any, deadline: float | None) -> Any:
         # The server reads these arguments and answers from its own records: there is no machine to seal for.
+        if self._sealer is not None:
+            refuse_unsealed(name)
         return TypeAdapter(out).validate_python(settle(await self.carrier_impl.call(request(name, args, None, deadline))))
+
+    async def _form(self, name: str, args: dict[str, Any], deadline: float | None) -> Any:
+        """A server tool's short form: one answer, also when it takes minutes."""
+        if self._sealer is not None:
+            refuse_unsealed(name)
+        run = LongCall(name, args, deadline)
+        try:
+            while run.answer is None:
+                try:
+                    run.take(await self.carrier_impl.call(run.request()))
+                except CarrierError:
+                    if not run.again():
+                        raise
+                    await asyncio.sleep(PAUSE_SECS)
+        except asyncio.CancelledError:
+            stop = run.stop()
+            if stop is not None:
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(self.carrier_impl.call(stop), STOP_SECS)
+            raise
+        return settle(run.answer)
 
     def stream(
         self, tool: str, args: dict[str, Any], *, machine: str | None = None, deadline: float | None = None, out: type[T] | None = None
@@ -121,7 +149,7 @@ class AsyncClient(AsyncServerTools):
         assert sealer is not None
         sealed, replies = sealer.seal(req, await self.machines(), time.time())
         async for line in self.carrier_impl.stream(sealed):
-            yield sealer.open_line(line, replies)
+            yield inherit_observation(line, sealer.open_line(line, replies))
 
     async def close(self) -> None:
         await self.carrier_impl.close()

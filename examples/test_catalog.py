@@ -47,7 +47,7 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("[claude-code.ts](typescript/agents/claude-code.ts)", expected)
 
     def test_only_does_not_bypass_execution_or_prompt_opt_in(self):
-        for name in ("command", "local-mcp", "prompt-codex", "prompt-claude-code"):
+        for name in ("command", "capability", "local-mcp", "prompt-codex", "prompt-claude-code"):
             with self.assertRaisesRegex(CatalogError, "opt_in_required"):
                 select(self.data, name, {"CMDOP_MACHINE": "fixture"})
         with self.assertRaisesRegex(CatalogError, "opt_in_required"):

@@ -21,6 +21,9 @@ def run_vector(v: dict[str, Any], c: cmdop.Client, machine: str | None = None) -
     deadline = call["deadline_ms"] / 1000 if call.get("deadline_ms") is not None else None
     pieces: list[dict[str, str]] = []
     try:
+        if v.get("form"):
+            own = c.capability(args["name"], args.get("args"), machine=machine, deadline=deadline)
+            return "ok", pieces, own
         if not v["stream"]:
             return "ok", pieces, c.call(call["tool"], args, machine=machine, deadline=deadline)
         r = c.stream(call["tool"], args, machine=machine, deadline=deadline)
@@ -33,6 +36,14 @@ def run_vector(v: dict[str, Any], c: cmdop.Client, machine: str | None = None) -
         return e.code, pieces, None
     except cmdop.CarrierError:
         return "carrier_error", pieces, None
+
+
+def door_at(v: dict[str, Any], n: int) -> list[dict[str, Any]]:
+    """What the vector's door answers to the `n`th request, counted from 0."""
+    if n == 0:
+        return v["door"]
+    later: list[dict[str, Any]] = v.get("later", [])
+    return [later[n - 1]] if n <= len(later) else [{"error": {"code": "other", "message": "one request too many"}}]
 
 
 def differences(v: dict[str, Any], seen: tuple[str, list[dict[str, str]], Any]) -> list[str]:

@@ -1,4 +1,128 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+
+/** Arguments of `access_get`. No arguments. */
+export type AccessGetArgs = Record<string, never>;
+
+/** What `access_get` returns. */
+export type AccessGetOut = {
+  /** Unix seconds when your access ends; null: when the owner ends it. */
+  expires?: number | null;
+  /** What you may do. `exec` includes `agent`. */
+  grants: string[];
+  /** Your page in the owner's Workspace, where the owner changes your access. */
+  link?: string | null;
+  /** The machines you reach; null: every machine, also ones added later. */
+  machines?: ReachedMachine[] | null;
+  /** Your name, as the owner sees it. */
+  name: string;
+  /** What the owner has not given you. */
+  not_granted: string[];
+  note: string;
+};
+
+/** Arguments of `access_reduce`. What `access_reduce` gives up. */
+export type AccessReduceArgs = {
+  /**
+   * Classes to give up, as `access_get` names them in `grants`. Not `read`. Give at least one
+   * class or one machine.
+   */
+  grants?: string[];
+  /**
+   * Machines (name or id) to stop reaching. If you reach every machine, you then keep today's
+   * others and do not reach ones added later.
+   */
+  machines?: string[];
+};
+
+/** What `access_reduce` returns. */
+export type AccessReduceOut = {
+  /** Unix seconds when your access ends; null: when the owner ends it. */
+  expires?: number | null;
+  /** What you may do. `exec` includes `agent`. */
+  grants: string[];
+  /** Your page in the owner's Workspace, where the owner changes your access. */
+  link?: string | null;
+  /** The machines you reach; null: every machine, also ones added later. */
+  machines?: ReachedMachine[] | null;
+  /** Your name, as the owner sees it. */
+  name: string;
+  /** What the owner has not given you. */
+  not_granted: string[];
+  note: string;
+};
+
+/** Arguments of `capabilities_list`. `capabilities_list`'s arguments. */
+export type CapabilitiesListArgs = {
+  /** Only this machine (name or id). Default: every machine. */
+  machine?: string | null;
+};
+
+/** What `capabilities_list` returns. */
+export type CapabilitiesListOut = CapabilityRow[];
+
+/**
+ * Arguments of `capability_call`. `capability_call`'s arguments: which capability, on which machine when the
+ * caller holds it on more than one, and its own arguments.
+ */
+export type CapabilityCallArgs = {
+  /** The capability's own arguments, as `capability_describe` shows its input schema. */
+  args?: unknown;
+  /** Machine name or id. Needed only when the capability is granted on more than one machine. */
+  machine?: string | null;
+  /** The capability's name, as `capabilities_list` shows it. */
+  name: string;
+  /**
+   * Seconds to wait for the result, 0 to 45. A call that takes longer answers `running` and
+   * goes on; `capability_result` gives its result. Default: 45 for an agent; a program that
+   * leaves it out waits to the end.
+   */
+  wait_secs?: number | null;
+};
+
+/** What `capability_call` returns. */
+export type CapabilityCallOut = unknown;
+
+/** Arguments of `capability_describe`. `capability_describe`'s arguments. */
+export type CapabilityDescribeArgs = {
+  /** Machine name or id. Needed only when the capability is granted on more than one machine. */
+  machine?: string | null;
+  /** The capability's name, as `capabilities_list` shows it. */
+  name: string;
+};
+
+/** What `capability_describe` returns. */
+export type CapabilityDescribeOut = {
+  description: string;
+  /** JSON schema of its arguments. */
+  input: unknown;
+  /** The machine's name. */
+  machine: string;
+  machine_id: string;
+  name: string;
+  /** JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`. */
+  output?: unknown;
+  /** The risk its owner declared: a label, not a gate. */
+  risk: string;
+  /**
+   * `ready`: it runs. `changed`: its definition is not the one granted, or it changed on the
+   * machine; the owner has to confirm it before it runs again.
+   */
+  state: string;
+  timeout_secs: number;
+};
+
+/** Arguments of `capability_result`. `capability_result`'s arguments. */
+export type CapabilityResultArgs = {
+  /** The `call` of the answer that said `running`. */
+  call: string;
+  /** Stop the call instead of waiting for it. For programs: no agent is offered it. */
+  stop?: boolean | null;
+  /** Seconds to wait for the end, 0 to 45 (default 45; more counts as 45). */
+  wait_secs?: number | null;
+};
+
+/** What `capability_result` returns. */
+export type CapabilityResultOut = unknown;
 
 /** Arguments of `docs_read`. */
 export type DocsReadArgs = {
@@ -110,6 +234,25 @@ export type MachinesListArgs = Record<string, never>;
 /** What `machines_list` returns. */
 export type MachinesListOut = MachineRow[];
 
+/** Arguments of `page_link`. */
+export type PageLinkArgs = {
+  /**
+   * One record in it, by the id other tools give: a task's, a preview's, a computer's; in
+   * `activity` a call as `call-<id>`.
+   */
+  id?: string | null;
+  /** Only this computer's part of the page, by its id: for activity, tasks and the like. */
+  machine?: string | null;
+  /** The page. */
+  page: string;
+};
+
+/** What `page_link` returns. */
+export type PageLinkOut = {
+  /** Give it to the user as it is; it opens when they are signed in. */
+  link: string;
+};
+
 /** Arguments of `preview_open`. `preview_open`'s argument. */
 export type PreviewOpenArgs = {
   /** The preview's name, as `previews_list` shows it. */
@@ -118,11 +261,16 @@ export type PreviewOpenArgs = {
 
 /** What `preview_open` returns. */
 export type PreviewOpenOut = {
-  /** When the link stops opening (unix seconds); absent for a public preview's own address. */
+  /**
+   * Open this preview's sign-out confirmation in the same browser to end its agent session.
+   * This regular URL contains no credential. Absent for a public preview.
+   */
+  end_session_url?: string | null;
+  /** Unix time when the private pass stops opening. Absent for a public preview. */
   expires?: number | null;
   /**
-   * Open it in your own browser. A private preview's link is one-time: it signs that browser
-   * in to this preview as you, works up to 3 times within 10 minutes, and is a secret.
+   * Navigate here in your own browser. A private pass signs this browser into this preview as
+   * the agent. It is secret and permits up to three opens within ten minutes.
    */
   url: string;
 };
@@ -193,6 +341,22 @@ export type CallView = {
   tool: string;
 };
 
+/** One capability the caller holds, as `capabilities_list` shows it. */
+export type CapabilityRow = {
+  description: string;
+  /** The machine's name. */
+  machine: string;
+  machine_id: string;
+  name: string;
+  /** The risk its owner declared: a label, not a gate. */
+  risk: string;
+  /**
+   * `ready`: it runs. `changed`: its definition is not the one granted, or it changed on the
+   * machine; the owner has to confirm it before it runs again.
+   */
+  state: string;
+};
+
 /** What `history_search` returns. */
 export type HistoryKind = "tasks" | "sessions" | "calls";
 
@@ -224,6 +388,12 @@ export type MachineRow = {
    * link since the server started; null from an older program or before it dialled in.
    */
   commit?: string | null;
+  /**
+   * What runs it when `kind` is `container` (`docker`, `podman`, `lxc`, `kubernetes`), as it
+   * said on its last link. Left out when it did not say: an older program, another kind, or it
+   * could not tell (containerd alone, systemd-nspawn).
+   */
+  container_runtime?: ContainerRuntime | null;
   /**
    * Its program had changes not in `commit` (a developer's build). Not required in the
    * document, so a client also reads a row from an older server, which sends none.
@@ -266,6 +436,11 @@ export type MachineRow = {
    * link; null while it is offline, or when its program is too old to report.
    */
   paused?: boolean | null;
+  /**
+   * Where the edge saw its live link (world map R2); null while offline or when the edge gave
+   * no country. Not required: an older server sends none.
+   */
+  place?: Place | null;
   program: string;
   /** Unix seconds: when the current link came up, or when the machine was last seen. */
   since: number;
@@ -274,6 +449,11 @@ export type MachineRow = {
    * takes calls; for any other, tell the user instead of retrying.
    */
   state: Presence;
+  /**
+   * How far that stop has come, as the machine checked it; null while it is not paused, and when
+   * it did not say (an older program, or a stop from before its start): then it is plain paused.
+   */
+  stop?: StopState | null;
   /** Tools the machine runs, as it announced them on its current or last link. */
   tools: string[];
   /**
@@ -304,21 +484,70 @@ export type Picture = {
 export type PreviewRow = {
   /** Close works now: its machine is online with a program that closes on the owner's word. */
   closable: boolean;
+  /**
+   * This server's path of its icon (`/api/v1/previews/{id}/icon`, [`icon`], P4), never the
+   * app's URL: present while its machine is online and no fresh "no icon" is known. The route
+   * may still answer 404.
+   */
+  icon?: string | null;
   id: number;
+  /**
+   * The HTTP status of that answer: 500 or more is an app that answers and is broken. Kept in
+   * memory: none when it is not known, also after the server started.
+   */
+  last_answer_status?: number | null;
+  /**
+   * When its app last answered a check, Unix seconds, to within five minutes; the server checks
+   * the open previews of connected computers about every 20 minutes ([`watch`]). None when it
+   * was not seen to answer since the preview took its port. A computer that is off is not
+   * checked, so an old time alone does not say that the app is stopped: see `response`.
+   */
+  last_answered_at?: number | null;
+  /**
+   * When the server last asked its app for an answer, whatever came back, Unix seconds; never
+   * before `last_answered_at`. A check that did not reach the app (its computer off, paused or
+   * busy) does not count. Kept in memory, except the time of an answer: none means not asked
+   * since the server started or since the preview took its port, not that the app is stopped.
+   */
+  last_checked_at?: number | null;
+  /**
+   * The gate's last request to it, Unix seconds: exact since the server started, else the
+   * start of the last hour with a request in the past week; none when there was none.
+   */
+  last_request_at?: number | null;
   machine: PreviewMachine;
   name: string;
   /** Unix seconds. */
   opened_at: number;
   port: number;
+  /**
+   * The last check of whether its app answers ([`response`], P6), while fresh and over the
+   * machine's current link; none when unchecked, expired or the link changed since.
+   */
+  response?: PreviewResponse | null;
   /** Its share links, newest first: the live ones and those that ended within a week. */
   shares: ShareView[];
   /** Browsers signed in now (the owner's, guests' through links, agents'). */
   signed_in: number;
   /** Of `signed_in`, the browsers signed in as an agent (http-gate G5j). */
   signed_in_agents: number;
+  /**
+   * Where it comes from on its machine: `cmdop expose` or a container's label; none when the
+   * machine has not said (an older program, or not announced since the server started).
+   */
+  source?: PreviewSource | null;
+  /** The owner title, observed app title, declared name or host, in that order. */
+  title?: string;
+  /** A custom title set by the owner, if any. */
+  title_override?: string | null;
   /** `https://<name>-<address>.<gate zone>`. */
   url: string;
   visibility: Visibility;
+};
+
+export type ReachedMachine = {
+  id: string;
+  name: string;
 };
 
 /** A kept vendor session file, or a run of the agent dock (`dock` set), as history shows it. */
@@ -373,6 +602,9 @@ export type Activity = {
   tasks: number;
 };
 
+/** The runtime a container machine runs under. */
+export type ContainerRuntime = ("docker" | "podman") | "lxc" | "kubernetes";
+
 /**
  * A run of the owner's agent dock on that machine (persistent context S4), from the app's
  * `dock.log`: start, stop and exit only, never keystrokes or output.
@@ -391,6 +623,12 @@ export type LinkView = {
   /** Unix seconds when the server received it. */
   at: number;
   /**
+   * Why, beside `fair` and `poor`: `far` (it is always this slow: nothing is wrong), `uneven`,
+   * `losing` (pings get no answer) or `slow_now` (slower than it can be). Left out when it is
+   * not known, and from an older program.
+   */
+  cause?: Cause | null;
+  /**
    * `measuring`, `good`, `fair` or `poor`; the machine worsens it at once and improves it only
    * after it held.
    */
@@ -399,12 +637,31 @@ export type LinkView = {
   jitter_ms: number;
   /** Share of the machine's last 20 pings that got no answer in time, 0–100. */
   loss_pct: number;
+  /** The fastest round trip since it connected, milliseconds: what the distance alone takes. */
+  min_rtt_ms?: number | null;
   /** The smoothed round trip from the machine to this server and back, milliseconds. */
   rtt_ms: number;
+  /**
+   * How fast the line between the computer and this server is, learned from files and previews
+   * that crossed it. Left out until one was large enough to show it: not known, not slow.
+   */
+  speed?: LinkSpeed | null;
 };
 
 /** The kind of computer a machine runs on. */
 export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server";
+
+/**
+ * Where the edge saw a machine or a caller. Never "where you are": the edge's country of the
+ * address it served, which a VPN or a relay moves.
+ */
+export type Place = {
+  /** ISO 3166-1 alpha-2, as the edge gave it. */
+  country: string;
+  /** Unix seconds. */
+  observed_at: number;
+  source: PlaceSource;
+};
 
 /**
  * Whether a machine can take a call now, the one answer the page, the app, MCP, the SDK and the
@@ -420,6 +677,23 @@ export type PreviewMachine = {
   name: string;
   online: boolean;
 };
+
+/** One check of a preview's app, as the server saw it. */
+export type PreviewResponse = {
+  /** When the server saw it, Unix seconds (for `checking` and `not_checked`: when it was asked). */
+  checked_at: number;
+  /**
+   * Not to be shown after this, Unix seconds; always later than `checked_at`. For `checking`
+   * and `not_checked`, when to ask again.
+   */
+  expires_at: number;
+  outcome: ResponseOutcome;
+  /** The app's HTTP status, for `answers` only. */
+  status?: number | null;
+};
+
+/** Where a preview comes from on its machine (preview-duplicates D6). */
+export type PreviewSource = "expose" | "label";
 
 /** A process cmdop did not start, with who did. */
 export type ProcView = {
@@ -445,25 +719,69 @@ export type ShareView = {
   state: ShareState;
 };
 
+/** Where a stop stands. */
+export type StopState = "stopping" | "stopped" | "not_confirmed";
+
 /** Where a task is in its life. The store keeps it as text (`cmdop-store` writes only these five). */
 export type TaskState = "running" | "starting" | "ended" | "failed" | "lost";
 
 /** Who may open a preview. */
 export type Visibility = "private" | "public";
 
+/** Why a link is `fair` or `poor`. */
+export type Cause = "far" | "uneven" | "losing" | "slow_now" | "unknown";
+
 /** The link in one word. `measuring` until the machine has enough round trips to say. */
 export type Grade = ("measuring" | "good" | "fair" | "poor") | "unknown";
+
+/**
+ * The speed of the line between a computer and its server, learned from transfers that happened
+ * anyway. A side that is absent is not known.
+ */
+export type LinkSpeed = {
+  /** Toward the computer. */
+  down?: LinkRate | null;
+  /** From the computer. */
+  up?: LinkRate | null;
+};
+
+/**
+ * Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
+ * server directly, past the edge, and has the country the server's operator set (`place` in
+ * `server.toml`): "beside the server", not an observation of the machine.
+ */
+export type PlaceSource = "edge" | "server";
+
+/** What a check found. Only `answers` says the app answered; only `app_stopped` says it did not. */
+export type ResponseOutcome = "answers" | "app_stopped" | "timeout" | "bad_answer" | "machine_offline" | "machine_paused" | "busy" | "unavailable" | "checking" | "not_checked";
 
 /** Where a share link stands. */
 export type ShareState = "live" | "expired" | "revoked";
 
+/** The speed of the line one way. */
+export type LinkRate = {
+  /** Unix seconds of the transfer that showed it. */
+  at: number;
+  /** The line was not the limit when this was seen: it does at least this. */
+  at_least: boolean;
+  /** Bits a second. A file of `size` bytes takes about `size * 11 / bits_per_s` seconds. */
+  bits_per_s: number;
+};
+
 /** Every tool the server answers itself: its arguments and its result. */
 export interface ServerToolMap {
+  access_get: { args: AccessGetArgs; out: AccessGetOut };
+  access_reduce: { args: AccessReduceArgs; out: AccessReduceOut };
+  capabilities_list: { args: CapabilitiesListArgs; out: CapabilitiesListOut };
+  capability_call: { args: CapabilityCallArgs; out: CapabilityCallOut };
+  capability_describe: { args: CapabilityDescribeArgs; out: CapabilityDescribeOut };
+  capability_result: { args: CapabilityResultArgs; out: CapabilityResultOut };
   docs_read: { args: DocsReadArgs; out: DocsReadOut };
   feedback_send: { args: FeedbackSendArgs; out: FeedbackSendOut };
   fs_share: { args: FsShareArgs; out: FsShareOut };
   history_search: { args: HistorySearchArgs; out: HistorySearchOut };
   machines_list: { args: MachinesListArgs; out: MachinesListOut };
+  page_link: { args: PageLinkArgs; out: PageLinkOut };
   preview_open: { args: PreviewOpenArgs; out: PreviewOpenOut };
   previews_list: { args: PreviewsListArgs; out: PreviewsListOut };
   showtime_guide: { args: ShowtimeGuideArgs; out: ShowtimeGuideOut };
@@ -474,21 +792,46 @@ export type ServerToolName = keyof ServerToolMap;
 
 /** Title and description of every server tool, as the server lists them. */
 export const SERVER_TOOLS = {
+  access_get: { title: "Show your access", description: "Your own access: classes, machines, expiry. Look here when denied." },
+  access_reduce: { title: "Give up access", description: "Give up access when the user asks. Only the owner gives it back." },
+  capabilities_list: { title: "List capabilities", description: "Owner functions you may run on online machines: name, machine, risk, `state` (changed: waits for the owner)." },
+  capability_call: { title: "Run a capability", description: "Run a capability from capabilities_list by `name` with `args` (see capability_describe)." },
+  capability_describe: { title: "Describe a capability", description: "A capability's input and output schemas and time limit." },
+  capability_result: { title: "Get a capability's result", description: "The result of a capability that answered `running`, by its `call`. Ask again while it runs." },
   docs_read: { title: "Read the docs", description: "Call before answering how CMDOP works, is set up or is priced: no `path` lists the pages of docs.cmdop.ai; a `path` returns one as Markdown." },
   feedback_send: { title: "Tell CMDOP's developers", description: "Report a problem, friction, idea or wrong docs you hit while using CMDOP to its developers. Read docs_read help/agent-feedback first; never include secrets or file contents." },
   fs_share: { title: "Share a file", description: "A link for the user to one file of a computer, opened on their CMDOP page; audio and video play there. Lasts 1h, 1d (default) or 7d." },
   history_search: { title: "Search history", description: "Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search." },
-  machines_list: { title: "List machines", description: "The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`. Only online ones take calls." },
-  preview_open: { title: "Open a preview in your browser", description: "Needs http. A secret 10-minute link to see a preview in your own browser." },
-  previews_list: { title: "List previews", description: "Needs http. Previews: address, port, visibility, share links (never the link)." },
+  machines_list: { title: "List machines", description: "The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`, `link`. Only online ones take calls." },
+  page_link: { title: "Link to Workspace", description: "Link to a Workspace page or record, for the user." },
+  preview_open: { title: "Open a preview in your browser", description: "Open a name from previews_list in your own browser. Navigate to the returned URL directly. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min." },
+  previews_list: { title: "List previews", description: "Find previews on machines you can reach. Needs 'Open previews' (http). To test one in your browser, pass its name to preview_open." },
   showtime_guide: { title: "Showtime guide", description: "Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines." },
   tasks_list: { title: "List running work", description: "Running work by author: `tasks` started through cmdop, `outside` other processes per machine (agent:claude-code, agent:codex, user). Ended: history_search." },
 } as const satisfies Record<ServerToolName, { title: string; description: string }>;
 
-export const SERVER_TOOL_NAMES = ["docs_read","feedback_send","fs_share","history_search","machines_list","preview_open","previews_list","showtime_guide","tasks_list"] as const satisfies readonly ServerToolName[];
+export const SERVER_TOOL_NAMES = ["access_get","access_reduce","capabilities_list","capability_call","capability_describe","capability_result","docs_read","feedback_send","fs_share","history_search","machines_list","page_link","preview_open","previews_list","showtime_guide","tasks_list"] as const satisfies readonly ServerToolName[];
 
-/** The server tools as client methods (`cmdop.showtime_guide()`): no machine, never sealed. */
+/** The short forms of the client (`gen/forms.json`, `client_forms`), each with the tool it calls. */
+export const SERVER_FORMS = [{"name":"capability","tool":"capability_call"}] as const satisfies readonly { name: string; tool: ServerToolName }[];
+
+/**
+ * The server tools as client methods (`cmdop.showtime_guide()`): no machine, never sealed. `capability_call` goes on
+ * to a machine, so a client that seals refuses it.
+ */
 export interface ServerMethods<O> {
+  /** Your own access: classes, machines, expiry. Look here when denied. */
+  access_get(args?: AccessGetArgs, opts?: O): Promise<AccessGetOut>;
+  /** Give up access when the user asks. Only the owner gives it back. */
+  access_reduce(args?: AccessReduceArgs, opts?: O): Promise<AccessReduceOut>;
+  /** Owner functions you may run on online machines: name, machine, risk, `state` (changed: waits for the owner). */
+  capabilities_list(args?: CapabilitiesListArgs, opts?: O): Promise<CapabilitiesListOut>;
+  /** Run a capability from capabilities_list by `name` with `args` (see capability_describe). */
+  capability_call(args: CapabilityCallArgs, opts?: O): Promise<CapabilityCallOut>;
+  /** A capability's input and output schemas and time limit. */
+  capability_describe(args: CapabilityDescribeArgs, opts?: O): Promise<CapabilityDescribeOut>;
+  /** The result of a capability that answered `running`, by its `call`. Ask again while it runs. */
+  capability_result(args: CapabilityResultArgs, opts?: O): Promise<CapabilityResultOut>;
   /** Call before answering how CMDOP works, is set up or is priced: no `path` lists the pages of docs.cmdop.ai; a `path` returns one as Markdown. */
   docs_read(args?: DocsReadArgs, opts?: O): Promise<DocsReadOut>;
   /** Report a problem, friction, idea or wrong docs you hit while using CMDOP to its developers. Read docs_read help/agent-feedback first; never include secrets or file contents. */
@@ -497,14 +840,18 @@ export interface ServerMethods<O> {
   fs_share(args: FsShareArgs, opts?: O): Promise<FsShareOut>;
   /** Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search. */
   history_search(args?: HistorySearchArgs, opts?: O): Promise<HistorySearchOut>;
-  /** The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`. Only online ones take calls. */
+  /** The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`, `link`. Only online ones take calls. */
   machines_list(args?: MachinesListArgs, opts?: O): Promise<MachinesListOut>;
-  /** Needs http. A secret 10-minute link to see a preview in your own browser. */
+  /** Link to a Workspace page or record, for the user. */
+  page_link(args: PageLinkArgs, opts?: O): Promise<PageLinkOut>;
+  /** Open a name from previews_list in your own browser. Navigate to the returned URL directly. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min. */
   preview_open(args: PreviewOpenArgs, opts?: O): Promise<PreviewOpenOut>;
-  /** Needs http. Previews: address, port, visibility, share links (never the link). */
+  /** Find previews on machines you can reach. Needs 'Open previews' (http). To test one in your browser, pass its name to preview_open. */
   previews_list(args?: PreviewsListArgs, opts?: O): Promise<PreviewsListOut>;
   /** Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines. */
   showtime_guide(args?: ShowtimeGuideArgs, opts?: O): Promise<ShowtimeGuideOut>;
   /** Running work by author: `tasks` started through cmdop, `outside` other processes per machine (agent:claude-code, agent:codex, user). Ended: history_search. */
   tasks_list(args?: TasksListArgs, opts?: O): Promise<TasksListOut>;
+  /** Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped. */
+  capability(name: string, args?: Record<string, unknown>, opts?: O & { machine?: string }): Promise<CapabilityCallOut>;
 }

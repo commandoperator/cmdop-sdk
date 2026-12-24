@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -92,6 +92,8 @@ class ToolError(BaseModel):
         "unauthorized",
         "tool_refused",
         "sandbox_unavailable",
+        "capability_changed",
+        "ambiguous",
     ] = Field(..., title="ErrorCode")
     """
     `denied`: The grant or the machine's ceiling does not allow it.
@@ -106,7 +108,9 @@ class ToolError(BaseModel):
     `element_gone`: The element id is not in the tree any more.
     `app_not_allowed`: `control` is not allowed for this app on this machine.
     `lease_paused`: The owner paused control, or the lease was ended.
-    `paused`: The owner paused this machine (`control.pause`): no tool runs until it is resumed there.
+    `paused`: The owner stopped agents on this machine: no tool runs until a person resumes it there.
+    With `details.stopped_by` the call was running, and a part of it may have happened. Do not
+    look for another way and do not ask to resume; tell the person.
     `offline`: The machine is not connected: it is off or asleep, or cmdop is not running on it, or its
     link ended before it answered (then the call may have run there). Only its owner can
     bring it back; do not retry until `machines_list` shows it online. Sent by the server,
@@ -138,6 +142,11 @@ class ToolError(BaseModel):
     the sandbox denied), so the run was stopped. What it said until then is in the result.
     `sandbox_unavailable`: This machine cannot fence the agent program as its tier needs (no sandbox for this
     system, or the kernel is too old), so nothing was started.
+    `capability_changed`: The capability is not what its owner approved on the machine, or not the version the
+    grant was given for: the owner approves it again there.
+    `ambiguous`: A name the call gave matches more than one thing (an `agent_prompt` `session` given by its
+    name, branch, group or title), so nothing ran. `details.candidates` lists up to five, newest
+    first; call again with one's `session` id.
     """
     details: Any | None = None
     """
@@ -155,6 +164,11 @@ class Answer1(BaseModel):
     """
 
     ok: Any
+    running: str | None = None
+    """
+    The call was handed over and still runs: its id for `capability_result`. `ok` then says
+    so and is not the result. Only for a caller that asked for it with `wait_secs`.
+    """
 
 
 class Answer2(BaseModel):
@@ -225,6 +239,8 @@ ERROR_CODES: tuple[str, ...] = (
     "unauthorized",
     "tool_refused",
     "sandbox_unavailable",
+    "capability_changed",
+    "ambiguous",
 )
 """Every error code, in the order Rust declares them."""
 

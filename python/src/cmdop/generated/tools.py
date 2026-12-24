@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 """Every machine tool as a method, on `Machine` and `AsyncMachine`. The clients implement `_tool`."""
 
 from __future__ import annotations
@@ -786,13 +786,13 @@ class Tools:
         return self._tool("agent_list", dict(args), m.AgentListOut, deadline)
 
     def agent_prompt(self, *, deadline: float | None = None, **args: Unpack[a.AgentPromptArgs]) -> m.AgentPromptOut:
-        """Sends a prompt to an AI agent program on the machine and returns its answer and a session id to continue. Long runs return a task to follow.
+        """Sends a prompt to an AI agent program on the machine and returns its answer and a session id to continue; `session` also takes a session's name or branch. Long runs return a task to follow.
 
         Risk: agent. Waits up to 260 s."""
         return self._tool("agent_prompt", dict(args), m.AgentPromptOut, deadline)
 
     def agent_sessions(self, *, deadline: float | None = None, **args: Unpack[a.AgentSessionsArgs]) -> m.AgentSessionsOut:
-        """Recent sessions of the AI agent programs on the machine, newest first, with the id agent_prompt takes to continue one.
+        """Recent sessions of the AI agent programs on the machine, newest first: name, title, branch and the id agent_prompt takes to continue one. `find` picks by name.
 
         Risk: read. Waits up to 30 s."""
         return self._tool("agent_sessions", dict(args), m.AgentSessionsOut, deadline)
@@ -840,7 +840,7 @@ class Tools:
         return self._tool("fs_edit", dict(args), m.FsEditOut, deadline)
 
     def fs_list(self, *, deadline: float | None = None, **args: Unpack[a.FsListArgs]) -> m.FsListOut:
-        """List a folder: name, kind, size and change time of each entry, sorted by name. Hidden names only with hidden=true. Paths holding keys and credentials (~/.ssh, ~/.aws and the like) are refused.
+        """List a folder: name, kind, size and change time of each entry, sorted by name. Hidden names only with hidden=true. Paths holding keys and credentials are refused.
 
         Risk: read. Waits up to 15 s."""
         return self._tool("fs_list", dict(args), m.FsListOut, deadline)
@@ -954,7 +954,7 @@ class Tools:
         return self._tool("screen_capture", dict(args), m.ScreenCaptureOut, deadline)
 
     def screen_info(self, *, deadline: float | None = None, **args: Unpack[a.ScreenInfoArgs]) -> m.ScreenInfoOut:
-        """Displays with size and scale, the frontmost app, the cursor, screen lock, whether capture and input are granted and whether control is paused. Text only. Call it first in a session.
+        """Displays with size and scale, the frontmost app, the cursor, screen lock, whether capture and input are granted and whether control is paused. Call it first in a session.
 
         Risk: screen. Waits up to 10 s."""
         return self._tool("screen_info", dict(args), m.ScreenInfoOut, deadline)
@@ -984,7 +984,7 @@ class Tools:
         return self._tool("task_output", dict(args), m.TaskOutputOut, deadline)
 
     def task_start(self, *, deadline: float | None = None, **args: Unpack[a.TaskStartArgs]) -> m.TaskStartOut:
-        """Start a command in a terminal on the machine; it keeps running after the call and the conversation end. Read it with task_output, end it with task_stop. For an exit code, use exec_run.
+        """Start a command on the machine; it keeps running after the call and the conversation end. It takes no input. Read it, and its exit code, with task_output; end it with task_stop.
 
         Risk: exec. Waits up to 10 s."""
         return self._tool("task_start", dict(args), m.TaskStartOut, deadline)
@@ -1143,13 +1143,13 @@ class AsyncTools:
         return await self._tool("agent_list", dict(args), m.AgentListOut, deadline)
 
     async def agent_prompt(self, *, deadline: float | None = None, **args: Unpack[a.AgentPromptArgs]) -> m.AgentPromptOut:
-        """Sends a prompt to an AI agent program on the machine and returns its answer and a session id to continue. Long runs return a task to follow.
+        """Sends a prompt to an AI agent program on the machine and returns its answer and a session id to continue; `session` also takes a session's name or branch. Long runs return a task to follow.
 
         Risk: agent. Waits up to 260 s."""
         return await self._tool("agent_prompt", dict(args), m.AgentPromptOut, deadline)
 
     async def agent_sessions(self, *, deadline: float | None = None, **args: Unpack[a.AgentSessionsArgs]) -> m.AgentSessionsOut:
-        """Recent sessions of the AI agent programs on the machine, newest first, with the id agent_prompt takes to continue one.
+        """Recent sessions of the AI agent programs on the machine, newest first: name, title, branch and the id agent_prompt takes to continue one. `find` picks by name.
 
         Risk: read. Waits up to 30 s."""
         return await self._tool("agent_sessions", dict(args), m.AgentSessionsOut, deadline)
@@ -1197,7 +1197,7 @@ class AsyncTools:
         return await self._tool("fs_edit", dict(args), m.FsEditOut, deadline)
 
     async def fs_list(self, *, deadline: float | None = None, **args: Unpack[a.FsListArgs]) -> m.FsListOut:
-        """List a folder: name, kind, size and change time of each entry, sorted by name. Hidden names only with hidden=true. Paths holding keys and credentials (~/.ssh, ~/.aws and the like) are refused.
+        """List a folder: name, kind, size and change time of each entry, sorted by name. Hidden names only with hidden=true. Paths holding keys and credentials are refused.
 
         Risk: read. Waits up to 15 s."""
         return await self._tool("fs_list", dict(args), m.FsListOut, deadline)
@@ -1311,7 +1311,7 @@ class AsyncTools:
         return await self._tool("screen_capture", dict(args), m.ScreenCaptureOut, deadline)
 
     async def screen_info(self, *, deadline: float | None = None, **args: Unpack[a.ScreenInfoArgs]) -> m.ScreenInfoOut:
-        """Displays with size and scale, the frontmost app, the cursor, screen lock, whether capture and input are granted and whether control is paused. Text only. Call it first in a session.
+        """Displays with size and scale, the frontmost app, the cursor, screen lock, whether capture and input are granted and whether control is paused. Call it first in a session.
 
         Risk: screen. Waits up to 10 s."""
         return await self._tool("screen_info", dict(args), m.ScreenInfoOut, deadline)
@@ -1341,7 +1341,7 @@ class AsyncTools:
         return await self._tool("task_output", dict(args), m.TaskOutputOut, deadline)
 
     async def task_start(self, *, deadline: float | None = None, **args: Unpack[a.TaskStartArgs]) -> m.TaskStartOut:
-        """Start a command in a terminal on the machine; it keeps running after the call and the conversation end. Read it with task_output, end it with task_stop. For an exit code, use exec_run.
+        """Start a command on the machine; it keeps running after the call and the conversation end. It takes no input. Read it, and its exit code, with task_output; end it with task_stop.
 
         Risk: exec. Waits up to 10 s."""
         return await self._tool("task_start", dict(args), m.TaskStartOut, deadline)

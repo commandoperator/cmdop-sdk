@@ -18,11 +18,13 @@
  */
 
 import type { Answer, CallRequest, ErrorCode, OutputChunk, StreamLine } from "./generated/call.gen.ts";
-import { SERVER_TOOL_NAMES, type ServerMethods, type ServerToolMap, type ServerToolName } from "./generated/server.gen.ts";
+import { SERVER_FORMS, SERVER_TOOL_NAMES, type ServerMethods, type ServerToolMap, type ServerToolName } from "./generated/server.gen.ts";
 import { FORMS, GROUPS, type Forms, type Groups } from "./generated/surface.gen.ts";
 import { TOOL_NAMES, type ExecRunOut, type ToolMap, type ToolName } from "./generated/tools.gen.ts";
 import { CarrierError, type Carrier, type MachineRow } from "./carriers/carrier.ts";
 import { httpCarrier } from "./carriers/http.ts";
+import { diagnosticOf, inheritObservation, type AttemptDiagnostic } from "./carriers/diagnostics.ts";
+import { longCall } from "./long-call.ts";
 import { toScreenshot } from "./screen.ts";
 
 /**
@@ -75,11 +77,13 @@ export class CmdopError extends Error {
    * retry until they have.
    */
   readonly details?: Record<string, unknown>;
-  constructor(code: CmdopError["code"], message: string, details?: Record<string, unknown>) {
+  readonly diagnostic?: AttemptDiagnostic;
+  constructor(code: CmdopError["code"], message: string, details?: Record<string, unknown>, diagnostic?: AttemptDiagnostic) {
     super(message);
     this.name = "CmdopError";
     this.code = code;
     if (details !== undefined) this.details = details;
+    if (diagnostic !== undefined) this.diagnostic = diagnostic;
   }
 }
 
@@ -108,7 +112,8 @@ const DECODE: Record<(typeof FORMS)[number]["result"], (out: never) => unknown> 
 /**
  * The client: the contour's machines, and the tools the server answers itself as methods (`cmdop.showtime_guide()`,
  * `cmdop.tasks_list()`), generated (`generated/server.gen.ts`). Those take no machine and are never sealed: the server
- * answers them from its own records.
+ * answers them from its own records. `cmdop.capability(name, args)` runs a function the owner of a machine granted, and
+ * waits for it up to ten minutes unless `deadline` says otherwise.
  */
 export interface Client extends ServerMethods<Omit<CallOpts, "machine">> {
   /** Which carrier is in use (`"http"`, …): what `auto` picked. */
@@ -150,17 +155,17 @@ function carrierOf(opts: ConnectOptions): Carrier {
   throw new Error(`connect: unknown carrier ${JSON.stringify(want)} (auto, http)`);
 }
 
-function errorOf(e: { code: string; message: string; details?: unknown }): CmdopError {
+function errorOf(e: { code: string; message: string; details?: unknown }, answer: Answer): CmdopError {
   const d = e.details;
   const details = typeof d === "object" && d !== null && !Array.isArray(d) ? (d as Record<string, unknown>) : undefined;
-  return new CmdopError(e.code as ErrorCode, e.message, details);
+  return new CmdopError(e.code as ErrorCode, e.message, details, diagnosticOf(answer, e.code));
 }
 
 /** The tool's result, or the refusal as a `CmdopError`. */
 function settle<T>(a: Answer): T {
   if ("ok" in a) return a.ok as T;
-  if ("error" in a) throw errorOf(a.error);
-  throw new CmdopError("not_sealed", "a sealed answer reached a call that was not sealed");
+  if ("error" in a) throw errorOf(a.error, a);
+  throw new CmdopError("not_sealed", "a sealed answer reached a call that was not sealed", undefined, diagnosticOf(a, "not_sealed"));
 }
 
 const isAnswer = (l: StreamLine): l is Answer => "ok" in l || "error" in l || "sealed" in l;
@@ -187,15 +192,15 @@ export function connect(opts: ConnectOptions = {}): Client {
   /** The tool's result from an answer, opened when the call was sealed. */
   async function result<T>(p: Prepared, a: Answer): Promise<T> {
     if (!p.open) return settle<T>(a);
-    if ("sealed" in a) return settle<T>(await p.open.answer(a.sealed));
+    if ("sealed" in a) return settle<T>(inheritObservation(a, await p.open.answer(a.sealed)));
     // Refusals come in clear (they hold nothing secret); a result never does.
-    if ("ok" in a) throw new CmdopError("not_sealed", "a sealed call came back in clear; refusing it");
+    if ("ok" in a) throw new CmdopError("not_sealed", "a sealed call came back in clear; refusing it", undefined, diagnosticOf(a, "not_sealed"));
     return settle<T>(a);
   }
 
   /** A carrier failure the caller caused (abort) is the contract's `cancelled`. */
   function cancelledOr(e: unknown, signal: AbortSignal | undefined): unknown {
-    return signal?.aborted ? new CmdopError("cancelled", "the call was stopped by its caller") : e;
+    return signal?.aborted ? new CmdopError("cancelled", "the call was stopped by its caller", undefined, e instanceof CarrierError ? e.diagnostic : undefined) : e;
   }
 
   async function call<N extends ToolName>(tool: N, args: ToolMap[N]["args"], o: CallOpts = {}): Promise<ToolMap[N]["out"]> {
@@ -308,8 +313,26 @@ export function connect(opts: ConnectOptions = {}): Client {
     return out as Machine;
   }
 
+  /** The one server tool that goes on to a machine. It cannot be sealed yet, and a client that seals sends nothing in clear. */
+  function refuseUnsealed(tool: ServerToolName): void {
+    if (tool === "capability_call" && opts.e2e) {
+      throw new CmdopError("not_sealable", "a capability cannot be called end to end yet; refusing to send it in clear. Call it from a client without e2e");
+    }
+  }
+
+  /** A server tool's short form: one answer, also when it takes minutes. */
+  async function form(tool: ServerToolName, args: Record<string, unknown>, o: Omit<CallOpts, "machine">): Promise<unknown> {
+    refuseUnsealed(tool);
+    try {
+      return settle(await longCall(carrier, tool, args, o));
+    } catch (e) {
+      throw e instanceof CmdopError ? e : cancelledOr(e, o.signal);
+    }
+  }
+
   /** A server tool: no machine, and never sealed, since the server reads its arguments and answers it itself. */
   async function server<N extends ServerToolName>(tool: N, args: ServerToolMap[N]["args"] | undefined, o: Omit<CallOpts, "machine"> = {}) {
+    refuseUnsealed(tool);
     const deadline = o.deadline === undefined ? {} : { deadline_ms: Math.max(0, Math.round(o.deadline)) };
     const req: CallRequest = { tool, args: args ?? {}, ...deadline };
     let a: Answer;
@@ -323,6 +346,10 @@ export function connect(opts: ConnectOptions = {}): Client {
   const serverMethods = Object.fromEntries(
     SERVER_TOOL_NAMES.map((t) => [t, (args?: never, o?: Omit<CallOpts, "machine">) => server(t, args, o)]),
   ) as unknown as ServerMethods<Omit<CallOpts, "machine">>;
+  for (const f of SERVER_FORMS) {
+    serverMethods[f.name] = (name, args = {}, { machine, ...o } = {}) =>
+      form(f.tool, { name, args, ...(machine === undefined ? {} : { machine }) }, o);
+  }
 
   async function publicKey(): Promise<string> {
     if (!opts.e2e) throw new CmdopError("bad_args", "this client was made without e2e");

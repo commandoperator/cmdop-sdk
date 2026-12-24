@@ -16,6 +16,7 @@ Source availability does not establish live integration verification.
 | [List the previews your machines offer](../docs/examples/previews.md) | [previews.py](python/previews.py) | [previews.ts](typescript/previews.ts) | `read` | outcome |
 | [Give the user one file of a computer as a link](../docs/files-and-screen.md) | [fs-share.py](python/fs-share.py) | [fs-share.ts](typescript/fs-share.ts) | `write` | outcome |
 | [Read a build report from a machine-local MCP server](../docs/commands-and-tasks.md) | [local-mcp.py](python/local-mcp.py) | [local-mcp.ts](typescript/local-mcp.ts) | `exec` | outcome |
+| [Run one function the owner approved, without exec](../docs/commands-and-tasks.md) | [capability.py](python/capability.py) | [capability.ts](typescript/capability.ts) | `exec` | outcome |
 | [Find nonstop Bali to Bangkok flights through local Fli MCP](../docs/examples/google-flights.md) | [google-flights.py](python/google-flights.py) | [google-flights.ts](typescript/google-flights.ts) | `exec`, `network` | outcome |
 | [Run and verify a bounded command](../docs/commands-and-tasks.md) | [command.py](python/command.py) | [command.ts](typescript/command.ts) | `exec` | outcome |
 | [Let a long command go on as a task and read its end](../docs/commands-and-tasks.md) | [long-command.py](python/long-command.py) | [long-command.ts](typescript/long-command.ts) | `exec` | outcome |

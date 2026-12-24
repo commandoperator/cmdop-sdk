@@ -11,6 +11,7 @@ with cmdop.connect() as c:            # CMDOP_TOKEN, CMDOP_URL
 
 from ._async import AsyncClient, AsyncMachine, AsyncRun, connect_async
 from ._client import Client, Machine, Piece, Run, connect
+from ._diagnostics import AttemptDiagnostic
 from ._errors import CarrierError, CmdopError
 from ._screen import DecodedImage, Screenshot
 from ._upload import UploadError, UploadProgress, upload_file, upload_file_async
@@ -31,6 +32,7 @@ __all__ = [
     "AsyncMachine",
     "AsyncMemoryCarrier",
     "AsyncRun",
+    "AttemptDiagnostic",
     "CarrierError",
     "Client",
     "CmdopError",

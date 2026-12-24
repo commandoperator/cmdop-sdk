@@ -120,6 +120,19 @@
       "docsRoute": "/reference/sdk/commands-and-tasks"
     },
     {
+      "id": "capability",
+      "title": "Run one function the owner approved, without exec",
+      "python": "python/capability.py",
+      "typescript": "typescript/capability.ts",
+      "effects": [
+        "exec"
+      ],
+      "default": false,
+      "requiresMachine": true,
+      "assertion": "outcome",
+      "docsRoute": "/reference/sdk/commands-and-tasks"
+    },
+    {
       "id": "google-flights",
       "title": "Find nonstop Bali to Bangkok flights through local Fli MCP",
       "python": "python/google-flights.py",

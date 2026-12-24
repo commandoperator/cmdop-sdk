@@ -6,17 +6,21 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { CarrierError } from "../src/carriers/carrier.ts";
 import { CmdopError, type Client } from "../src/client.ts";
-import type { CallRequest, StreamLine } from "../src/generated/call.gen.ts";
+import type { Answer, CallRequest, StreamLine } from "../src/generated/call.gen.ts";
 import type { ToolName } from "../src/generated/tools.gen.ts";
 
 export interface Vector {
   name: string;
   call: CallRequest;
+  /** Called through this short form of the client, with the name and the arguments in `call.args`. */
+  form?: "capability";
   pad_command_to?: number;
   stream: boolean;
   door: StreamLine[];
+  /** The door's answers to the requests after the first, one each. */
+  later?: Answer[];
   cancel_after_pieces?: number;
-  expect: { outcome: string; pieces?: { stream: string; data: string }[]; result?: Record<string, unknown> };
+  expect: { outcome: string; pieces?: { stream: string; data: string }[]; result?: Record<string, unknown>; sent?: { tool: string; args: unknown }[] };
   live: boolean;
 }
 
@@ -38,6 +42,10 @@ export async function runVector(v: Vector, c: Client, machine?: string): Promise
   const pieces: Seen["pieces"] = [];
   const outcomeOf = (e: unknown) => (e instanceof CmdopError ? e.code : e instanceof CarrierError ? "carrier_error" : `threw ${String(e)}`);
   try {
+    if (v.form) {
+      const { name, args: own } = v.call.args as { name: string; args?: Record<string, unknown> };
+      return { outcome: "ok", pieces, result: (await c[v.form](name, own, opts)) as Record<string, unknown> };
+    }
     if (!v.stream) return { outcome: "ok", pieces, result: (await c.call(tool, args as never, opts)) as Record<string, unknown> };
     const r = c.stream(tool, args as never, opts);
     for await (const p of r) {
@@ -49,6 +57,9 @@ export async function runVector(v: Vector, c: Client, machine?: string): Promise
     return { outcome: outcomeOf(e), pieces, result: undefined };
   }
 }
+
+/** What the vector's door answers to the `n`th request, counted from 0. */
+export const doorAt = (v: Vector, n: number): StreamLine[] => (n === 0 ? v.door : [v.later?.[n - 1] ?? { error: { code: "other", message: "one request too many" } }]);
 
 /** How what the caller saw differs from the vector's `expect`; empty when it matches. */
 export function differences(v: Vector, got: Seen): string[] {

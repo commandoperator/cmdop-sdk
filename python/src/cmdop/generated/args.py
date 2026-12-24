@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -37,7 +37,9 @@ class AgentPromptArgs(TypedDict):
     """
     session: NotRequired[str | None]
     """
-    A `session` from an earlier answer, to continue that conversation.
+    The session to continue: its id from an earlier answer or `agent_sessions`, or what a person
+    calls it (its name, branch, group or a word of its title). A name that matches more than one
+    answers `ambiguous` with the candidates and runs nothing.
     """
     tier: NotRequired[Literal["text_only", "read_only"] | None]
     """
@@ -54,6 +56,12 @@ class AgentSessionsArgs(TypedDict):
     agent: NotRequired[str | None]
     """
     Catalog id. Absent: every agent `agent_list` shows.
+    """
+    find: NotRequired[str | None]
+    """
+    Only the sessions a person would mean by this: the id, else the exact name, else the
+    branch, else the group, else a word of the name or title (the first that matches any).
+    Needs the `agent` class, like the names it reads.
     """
     limit: NotRequired[int | None]
     """

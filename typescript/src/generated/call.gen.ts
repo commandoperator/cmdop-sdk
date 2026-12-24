@@ -1,6 +1,6 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 
-export type ErrorCode = "other" | "denied" | "unknown_tool" | "bad_args" | "not_found" | "busy" | "permission_missing" | "screen_locked" | "stale_capture" | "element_gone" | "app_not_allowed" | "lease_paused" | "paused" | "offline" | "rate_limited" | "quota_exceeded" | "not_dispatched" | "display_gone" | "timed_out" | "cancelled" | "too_large" | "hash_required" | "failed" | "needs_presence" | "unauthorized" | "tool_refused" | "sandbox_unavailable";
+export type ErrorCode = "other" | "denied" | "unknown_tool" | "bad_args" | "not_found" | "busy" | "permission_missing" | "screen_locked" | "stale_capture" | "element_gone" | "app_not_allowed" | "lease_paused" | "paused" | "offline" | "rate_limited" | "quota_exceeded" | "not_dispatched" | "display_gone" | "timed_out" | "cancelled" | "too_large" | "hash_required" | "failed" | "needs_presence" | "unauthorized" | "tool_refused" | "sandbox_unavailable" | "capability_changed" | "ambiguous";
 
 /**
  * One piece of a running command's output, as a streaming `exec_run` sends it (the payload of
@@ -39,9 +39,14 @@ export type CallRequest = {
  * How a call ended: its result, why there is none, or a sealed answer with its outcome in
  * clear (`ok` or an error code).
  */
-export type Answer = {
+export type Answer = ({
   ok: unknown;
-} | {
+  /**
+   * The call was handed over and still runs: its id for `capability_result`. `ok` then says
+   * so and is not the result. Only for a caller that asked for it with `wait_secs`.
+   */
+  running?: string | null;
+}) | {
   error: ToolError;
 } | {
   outcome: string;
@@ -79,7 +84,7 @@ export type ToolError = {
 };
 
 /** Every error code, in the order Rust declares them. */
-export const ERROR_CODES = ["other","denied","unknown_tool","bad_args","not_found","busy","permission_missing","screen_locked","stale_capture","element_gone","app_not_allowed","lease_paused","paused","offline","rate_limited","quota_exceeded","not_dispatched","display_gone","timed_out","cancelled","too_large","hash_required","failed","needs_presence","unauthorized","tool_refused","sandbox_unavailable"] as const satisfies readonly ErrorCode[];
+export const ERROR_CODES = ["other","denied","unknown_tool","bad_args","not_found","busy","permission_missing","screen_locked","stale_capture","element_gone","app_not_allowed","lease_paused","paused","offline","rate_limited","quota_exceeded","not_dispatched","display_gone","timed_out","cancelled","too_large","hash_required","failed","needs_presence","unauthorized","tool_refused","sandbox_unavailable","capability_changed","ambiguous"] as const satisfies readonly ErrorCode[];
 
 /** The size limits every carrier keeps. */
 export const LIMITS = { envelopeMaxBytes: 16777216, pieceMaxBytes: 65536 } as const;

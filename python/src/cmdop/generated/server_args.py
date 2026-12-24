@@ -1,11 +1,105 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
 
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
 from typing_extensions import NotRequired
+
+
+class AccessGetArgs(TypedDict):
+    """
+    No arguments.
+    """
+
+
+class AccessReduceArgs(TypedDict):
+    """
+    What `access_reduce` gives up.
+    """
+
+    grants: NotRequired[list[str]]
+    """
+    Classes to give up, as `access_get` names them in `grants`. Not `read`. Give at least one
+    class or one machine.
+    """
+    machines: NotRequired[list[str]]
+    """
+    Machines (name or id) to stop reaching. If you reach every machine, you then keep today's
+    others and do not reach ones added later.
+    """
+
+
+class CapabilitiesListArgs(TypedDict):
+    """
+    `capabilities_list`'s arguments.
+    """
+
+    machine: NotRequired[str | None]
+    """
+    Only this machine (name or id). Default: every machine.
+    """
+
+
+class CapabilityCallArgs(TypedDict):
+    """
+    `capability_call`'s arguments: which capability, on which machine when the
+    caller holds it on more than one, and its own arguments.
+    """
+
+    args: NotRequired[Any]
+    """
+    The capability's own arguments, as `capability_describe` shows its input schema.
+    """
+    machine: NotRequired[str | None]
+    """
+    Machine name or id. Needed only when the capability is granted on more than one machine.
+    """
+    name: str
+    """
+    The capability's name, as `capabilities_list` shows it.
+    """
+    wait_secs: NotRequired[int | None]
+    """
+    Seconds to wait for the result, 0 to 45. A call that takes longer answers `running` and
+    goes on; `capability_result` gives its result. Default: 45 for an agent; a program that
+    leaves it out waits to the end.
+    """
+
+
+class CapabilityDescribeArgs(TypedDict):
+    """
+    `capability_describe`'s arguments.
+    """
+
+    machine: NotRequired[str | None]
+    """
+    Machine name or id. Needed only when the capability is granted on more than one machine.
+    """
+    name: str
+    """
+    The capability's name, as `capabilities_list` shows it.
+    """
+
+
+class CapabilityResultArgs(TypedDict):
+    """
+    `capability_result`'s arguments.
+    """
+
+    call: str
+    """
+    The `call` of the answer that said `running`.
+    """
+    stop: NotRequired[bool | None]
+    """
+    Stop the call instead of waiting for it. For programs: no agent is offered it.
+    """
+    wait_secs: NotRequired[int | None]
+    """
+    Seconds to wait for the end, 0 to 45 (default 45; more counts as 45).
+    """
 
 
 class DocsReadArgs(TypedDict):
@@ -136,6 +230,22 @@ class HistorySearchArgs(TypedDict):
 class MachinesListArgs(TypedDict):
     """
     No arguments.
+    """
+
+
+class PageLinkArgs(TypedDict):
+    id: NotRequired[str | None]
+    """
+    One record in it, by the id other tools give: a task's, a preview's, a computer's; in
+    `activity` a call as `call-<id>`.
+    """
+    machine: NotRequired[str | None]
+    """
+    Only this computer's part of the page, by its id: for activity, tasks and the like.
+    """
+    page: str
+    """
+    The page.
     """
 
 

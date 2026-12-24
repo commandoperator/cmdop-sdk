@@ -1,11 +1,135 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 4cc20d0581dab654, cmdop 0.1.32) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, RootModel
+
+
+class ReachedMachine(BaseModel):
+    id: str
+    name: str
+
+
+class AccessGetOut(BaseModel):
+    """
+    The calling agent's own access.
+    """
+
+    expires: int | None = Field(None, ge=0)
+    """
+    Unix seconds when your access ends; null: when the owner ends it.
+    """
+    grants: list[str]
+    """
+    What you may do. `exec` includes `agent`.
+    """
+    link: str | None = None
+    """
+    Your page in the owner's Workspace, where the owner changes your access.
+    """
+    machines: list[ReachedMachine] | None = None
+    """
+    The machines you reach; null: every machine, also ones added later.
+    """
+    name: str
+    """
+    Your name, as the owner sees it.
+    """
+    not_granted: list[str]
+    """
+    What the owner has not given you.
+    """
+    note: str
+
+
+class AccessReduceOut(BaseModel):
+    """
+    The calling agent's own access.
+    """
+
+    expires: int | None = Field(None, ge=0)
+    """
+    Unix seconds when your access ends; null: when the owner ends it.
+    """
+    grants: list[str]
+    """
+    What you may do. `exec` includes `agent`.
+    """
+    link: str | None = None
+    """
+    Your page in the owner's Workspace, where the owner changes your access.
+    """
+    machines: list[ReachedMachine] | None = None
+    """
+    The machines you reach; null: every machine, also ones added later.
+    """
+    name: str
+    """
+    Your name, as the owner sees it.
+    """
+    not_granted: list[str]
+    """
+    What the owner has not given you.
+    """
+    note: str
+
+
+class CapabilityRow(BaseModel):
+    """
+    One capability the caller holds, as `capabilities_list` shows it.
+    """
+
+    description: str
+    machine: str
+    """
+    The machine's name.
+    """
+    machine_id: str
+    name: str
+    risk: str
+    """
+    The risk its owner declared: a label, not a gate.
+    """
+    state: str
+    """
+    `ready`: it runs. `changed`: its definition is not the one granted, or it changed on the
+    machine; the owner has to confirm it before it runs again.
+    """
+
+
+class CapabilityDescribeOut(BaseModel):
+    """
+    One capability with its schemas, as `capability_describe` shows it.
+    """
+
+    description: str
+    input: Any
+    """
+    JSON schema of its arguments.
+    """
+    machine: str
+    """
+    The machine's name.
+    """
+    machine_id: str
+    name: str
+    output: Any | None = None
+    """
+    JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`.
+    """
+    risk: str
+    """
+    The risk its owner declared: a label, not a gate.
+    """
+    state: str
+    """
+    `ready`: it runs. `changed`: its definition is not the one granted, or it changed on the
+    machine; the owner has to confirm it before it runs again.
+    """
+    timeout_secs: int = Field(..., ge=0)
 
 
 class FeedbackSendOut(BaseModel):
@@ -143,6 +267,41 @@ class Activity(BaseModel):
     """
 
 
+class LinkRate(BaseModel):
+    """
+    The speed of the line one way.
+    """
+
+    at: int = Field(..., ge=0)
+    """
+    Unix seconds of the transfer that showed it.
+    """
+    at_least: bool
+    """
+    The line was not the limit when this was seen: it does at least this.
+    """
+    bits_per_s: int = Field(..., ge=0)
+    """
+    Bits a second. A file of `size` bytes takes about `size * 11 / bits_per_s` seconds.
+    """
+
+
+class LinkSpeed(BaseModel):
+    """
+    The speed of the line between a computer and its server, learned from transfers that happened
+    anyway. A side that is absent is not known.
+    """
+
+    down: LinkRate | None = None
+    """
+    Toward the computer.
+    """
+    up: LinkRate | None = None
+    """
+    From the computer.
+    """
+
+
 class LinkView(BaseModel):
     """
     One measurement of a machine's link, as the server last received it.
@@ -151,6 +310,12 @@ class LinkView(BaseModel):
     at: int = Field(..., ge=0)
     """
     Unix seconds when the server received it.
+    """
+    cause: Literal["far", "uneven", "losing", "slow_now", "unknown"] | None = None
+    """
+    Why, beside `fair` and `poor`: `far` (it is always this slow: nothing is wrong), `uneven`,
+    `losing` (pings get no answer) or `slow_now` (slower than it can be). Left out when it is
+    not known, and from an older program.
     """
     grade: Literal["measuring", "good", "fair", "poor", "unknown"] = Field(
         ..., title="Grade"
@@ -167,9 +332,25 @@ class LinkView(BaseModel):
     """
     Share of the machine's last 20 pings that got no answer in time, 0–100.
     """
+    min_rtt_ms: int | None = Field(None, ge=0)
+    """
+    The fastest round trip since it connected, milliseconds: what the distance alone takes.
+    """
     rtt_ms: int = Field(..., ge=0)
     """
     The smoothed round trip from the machine to this server and back, milliseconds.
+    """
+    speed: LinkSpeed | None = None
+    """
+    How fast the line between the computer and this server is, learned from files and previews
+    that crossed it. Left out until one was large enough to show it: not known, not slow.
+    """
+
+
+class PageLinkOut(BaseModel):
+    link: str
+    """
+    Give it to the user as it is; it opens when they are signed in.
     """
 
 
@@ -178,14 +359,19 @@ class PreviewOpenOut(BaseModel):
     What `preview_open` returns (http-gate G5j).
     """
 
+    end_session_url: str | None = None
+    """
+    Open this preview's sign-out confirmation in the same browser to end its agent session.
+    This regular URL contains no credential. Absent for a public preview.
+    """
     expires: int | None = Field(None, ge=0)
     """
-    When the link stops opening (unix seconds); absent for a public preview's own address.
+    Unix time when the private pass stops opening. Absent for a public preview.
     """
     url: str
     """
-    Open it in your own browser. A private preview's link is one-time: it signs that browser
-    in to this preview as you, works up to 3 times within 10 minutes, and is a secret.
+    Navigate here in your own browser. A private pass signs this browser into this preview as
+    the agent. It is secret and permits up to three opens within ten minutes.
     """
 
 
@@ -286,6 +472,195 @@ class HistorySearchOut(BaseModel):
     tasks: list[ShownTask] | None = None
 
 
+class Place(BaseModel):
+    """
+    Where the edge saw a machine or a caller. Never "where you are": the edge's country of the
+    address it served, which a VPN or a relay moves.
+    """
+
+    country: str
+    """
+    ISO 3166-1 alpha-2, as the edge gave it.
+    """
+    observed_at: int = Field(..., ge=0)
+    """
+    Unix seconds.
+    """
+    source: Literal["edge", "server"] = Field(..., title="PlaceSource")
+    """
+    Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
+    server directly, past the edge, and has the country the server's operator set (`place` in
+    `server.toml`): "beside the server", not an observation of the machine.
+    """
+
+
+class PreviewResponse(BaseModel):
+    """
+    One check of a preview's app, as the server saw it.
+    """
+
+    checked_at: int = Field(..., ge=0)
+    """
+    When the server saw it, Unix seconds (for `checking` and `not_checked`: when it was asked).
+    """
+    expires_at: int = Field(..., ge=0)
+    """
+    Not to be shown after this, Unix seconds; always later than `checked_at`. For `checking`
+    and `not_checked`, when to ask again.
+    """
+    outcome: Literal[
+        "answers",
+        "app_stopped",
+        "timeout",
+        "bad_answer",
+        "machine_offline",
+        "machine_paused",
+        "busy",
+        "unavailable",
+        "checking",
+        "not_checked",
+    ] = Field(..., title="ResponseOutcome")
+    """
+    What a check found. Only `answers` says the app answered; only `app_stopped` says it did not.
+    `answers`: The app answered `HEAD /` through the gate, with `status`. Any status: a 404 or a 500 is an
+    app that answers, not a healthy one.
+    `app_stopped`: The machine answered and nothing listens on the preview's port.
+    `timeout`: No answer head within the check's 10 s: the app or the link is slow. Not a stopped app.
+    `bad_answer`: The app's answer broke a limit of the gate.
+    `machine_offline`: The machine has no live link that carries previews.
+    `machine_paused`: The machine's owner paused it.
+    `busy`: The machine's link had no free place for the check.
+    `unavailable`: The check did not finish (the link ended, the open failed, the machine dropped the name):
+    nothing is known of the app.
+    `checking`: A check of this preview is running now; ask again shortly.
+    `not_checked`: Not checked: a bound of this server held (see the module doc); ask again after `expires_at`.
+    """
+    status: int | None = Field(None, ge=0, le=65535)
+    """
+    The app's HTTP status, for `answers` only.
+    """
+
+
+class PreviewRow(BaseModel):
+    """
+    One preview with its share links, as the server tool `previews_list` gives it to an agent
+    (http-gate G5g): a link's note, expiry, state and browsers, never its address or code.
+    """
+
+    closable: bool
+    """
+    Close works now: its machine is online with a program that closes on the owner's word.
+    """
+    icon: str | None = None
+    """
+    This server's path of its icon (`/api/v1/previews/{id}/icon`, [`icon`], P4), never the
+    app's URL: present while its machine is online and no fresh "no icon" is known. The route
+    may still answer 404.
+    """
+    id: int
+    last_answer_status: int | None = Field(None, ge=0, le=65535)
+    """
+    The HTTP status of that answer: 500 or more is an app that answers and is broken. Kept in
+    memory: none when it is not known, also after the server started.
+    """
+    last_answered_at: int | None = Field(None, ge=0)
+    """
+    When its app last answered a check, Unix seconds, to within five minutes; the server checks
+    the open previews of connected computers about every 20 minutes ([`watch`]). None when it
+    was not seen to answer since the preview took its port. A computer that is off is not
+    checked, so an old time alone does not say that the app is stopped: see `response`.
+    """
+    last_checked_at: int | None = Field(None, ge=0)
+    """
+    When the server last asked its app for an answer, whatever came back, Unix seconds; never
+    before `last_answered_at`. A check that did not reach the app (its computer off, paused or
+    busy) does not count. Kept in memory, except the time of an answer: none means not asked
+    since the server started or since the preview took its port, not that the app is stopped.
+    """
+    last_request_at: int | None = Field(None, ge=0)
+    """
+    The gate's last request to it, Unix seconds: exact since the server started, else the
+    start of the last hour with a request in the past week; none when there was none.
+    """
+    machine: PreviewMachine
+    name: str
+    opened_at: int = Field(..., ge=0)
+    """
+    Unix seconds.
+    """
+    port: int = Field(..., ge=0, le=65535)
+    response: PreviewResponse | None = None
+    """
+    The last check of whether its app answers ([`response`], P6), while fresh and over the
+    machine's current link; none when unchecked, expired or the link changed since.
+    """
+    shares: list[ShareView]
+    """
+    Its share links, newest first: the live ones and those that ended within a week.
+    """
+    signed_in: int = Field(..., ge=0)
+    """
+    Browsers signed in now (the owner's, guests' through links, agents').
+    """
+    signed_in_agents: int = Field(..., ge=0)
+    """
+    Of `signed_in`, the browsers signed in as an agent (http-gate G5j).
+    """
+    source: Literal["expose", "label"] | None = None
+    """
+    Where it comes from on its machine: `cmdop expose` or a container's label; none when the
+    machine has not said (an older program, or not announced since the server started).
+    """
+    title: str | None = ""
+    """
+    The owner title, observed app title, declared name or host, in that order.
+    """
+    title_override: str | None = None
+    """
+    A custom title set by the owner, if any.
+    """
+    url: str
+    """
+    `https://<name>-<address>.<gate zone>`.
+    """
+    visibility: Literal["private", "public"] = Field(..., title="Visibility")
+    """
+    Who may open a preview.
+    `private`: Sign-in, or a share link.
+    `public`: Anyone.
+    """
+
+
+class Picture(BaseModel):
+    """
+    One machine's picture, or why there is none.
+    """
+
+    error: str | None = None
+    machine: str
+    machine_name: str
+    others: int = Field(..., ge=0)
+    """
+    Processes of "the machine itself" (apps, daemons), only counted.
+    """
+    procs: list[ProcView]
+
+
+class TasksListOut(BaseModel):
+    """
+    What `tasks_list` returns.
+    """
+
+    outside: list[Picture]
+    """
+    Other processes on each online machine (`proc_list` there), by who started them.
+    """
+    tasks: list[ShownTask]
+    """
+    Tasks started through cmdop that still run.
+    """
+
+
 class MachineRow(BaseModel):
     """
     One row of `machines_list`: the machine as `/api/v1/machines` shows it, and its activity.
@@ -312,6 +687,12 @@ class MachineRow(BaseModel):
     """
     The commit its program was built from (12 hex digits), as it said on its current or last
     link since the server started; null from an older program or before it dialled in.
+    """
+    container_runtime: Literal["docker", "podman", "lxc", "kubernetes"] | None = None
+    """
+    What runs it when `kind` is `container` (`docker`, `podman`, `lxc`, `kubernetes`), as it
+    said on its last link. Left out when it did not say: an older program, another kind, or it
+    could not tell (containerd alone, systemd-nspawn).
     """
     dirty: bool
     """
@@ -363,6 +744,11 @@ class MachineRow(BaseModel):
     Whether its owner paused it (no tool runs there), as the machine reported on its live
     link; null while it is offline, or when its program is too old to report.
     """
+    place: Place | None = None
+    """
+    Where the edge saw its live link (world map R2); null while offline or when the edge gave
+    no country. Not required: an older server sends none.
+    """
     program: str
     since: int = Field(..., ge=0)
     """
@@ -375,6 +761,11 @@ class MachineRow(BaseModel):
     Whether it can take a call now: `online`, `stale`, `offline` or `paused`. Only `online`
     takes calls; for any other, tell the user instead of retrying.
     """
+    stop: Literal["stopping", "stopped", "not_confirmed"] | None = None
+    """
+    How far that stop has come, as the machine checked it; null while it is not paused, and when
+    it did not say (an older program, or a stop from before its start): then it is plain paused.
+    """
     tools: list[str]
     """
     Tools the machine runs, as it announced them on its current or last link.
@@ -384,77 +775,5 @@ class MachineRow(BaseModel):
     Risk classes a call from the page or MCP may use on this machine: what its own ceiling
     allows, which no agent's grant can exceed. As the machine reported on its live link; null
     while it is offline, or when its program is too old to report.
-    """
-
-
-class PreviewRow(BaseModel):
-    """
-    One preview with its share links, as the server tool `previews_list` gives it to an agent
-    (http-gate G5g): a link's note, expiry, state and browsers, never its address or code.
-    """
-
-    closable: bool
-    """
-    Close works now: its machine is online with a program that closes on the owner's word.
-    """
-    id: int
-    machine: PreviewMachine
-    name: str
-    opened_at: int = Field(..., ge=0)
-    """
-    Unix seconds.
-    """
-    port: int = Field(..., ge=0, le=65535)
-    shares: list[ShareView]
-    """
-    Its share links, newest first: the live ones and those that ended within a week.
-    """
-    signed_in: int = Field(..., ge=0)
-    """
-    Browsers signed in now (the owner's, guests' through links, agents').
-    """
-    signed_in_agents: int = Field(..., ge=0)
-    """
-    Of `signed_in`, the browsers signed in as an agent (http-gate G5j).
-    """
-    url: str
-    """
-    `https://<name>-<address>.<gate zone>`.
-    """
-    visibility: Literal["private", "public"] = Field(..., title="Visibility")
-    """
-    Who may open a preview.
-    `private`: Sign-in, or a share link.
-    `public`: Anyone.
-    """
-
-
-class Picture(BaseModel):
-    """
-    One machine's picture, or why there is none.
-    """
-
-    error: str | None = None
-    machine: str
-    machine_name: str
-    others: int = Field(..., ge=0)
-    """
-    Processes of "the machine itself" (apps, daemons), only counted.
-    """
-    procs: list[ProcView]
-
-
-class TasksListOut(BaseModel):
-    """
-    What `tasks_list` returns.
-    """
-
-    outside: list[Picture]
-    """
-    Other processes on each online machine (`proc_list` there), by who started them.
-    """
-    tasks: list[ShownTask]
-    """
-    Tasks started through cmdop that still run.
     """
 
