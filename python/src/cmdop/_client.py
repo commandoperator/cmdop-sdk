@@ -11,7 +11,7 @@ import contextlib
 import os
 import time
 from collections.abc import Callable, Iterator
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, TypeVar, cast
 
 from pydantic import BaseModel, TypeAdapter
 
@@ -29,16 +29,16 @@ T = TypeVar("T", bound=BaseModel)
 
 
 def url_of(url: str | None = None, contour: str | None = None) -> str:
-    """`url` as given, else `https://<contour>.cmdop.dev`; `CMDOP_URL` when neither is given."""
+    """`url` as given, else `https://<workspace>.cmdop.dev`; `CMDOP_URL` when neither is given."""
     if url and contour:
         raise ValueError("connect: give url or contour, not both")
     if contour is not None:
         if not contour or not all(c.isascii() and (c.isalnum() or c == "-") and not c.isupper() for c in contour):
-            raise ValueError(f"connect: {contour!r} is not a contour address")
+            raise ValueError(f"connect: {contour!r} is not a workspace address")
         return f"https://{contour}.cmdop.dev"
     url = url or os.environ.get("CMDOP_URL")
     if not url:
-        raise ValueError("connect: no address; set CMDOP_URL (your page's address, https://<address>.cmdop.dev) or pass url")
+        raise ValueError("connect: no address; set CMDOP_URL (your page's address, https://<workspace>.cmdop.dev) or pass url")
     return url.rstrip("/")
 
 
@@ -160,6 +160,14 @@ class Run(Generic[R]):
         self.cancel()
 
 
+def still_asked(tool: str, out: Any) -> str | None:
+    """The id to wait on with, while a `person_ask` is still on the screen."""
+    if tool != "person_ask" or not isinstance(out, dict):
+        return None
+    answer = cast("dict[str, Any]", out)
+    return answer.get("ask") if answer.get("outcome") == "waiting" else None
+
+
 class Machine(Tools):
     """One machine: every tool as a method (`box.fs_read(path=...)`), under its group (`box.fs.read(path=...)`), and the
     short forms (`run`, `stream`, `screenshot`), all generated (`generated/tools.py`)."""
@@ -191,7 +199,7 @@ class Client(ServerTools):
         return self.carrier_impl.name
 
     def machines(self) -> list[Json]:
-        """The contour's machines: name, id, online, os, tools."""
+        """The workspace's machines: name, id, online, os, tools."""
         rows: list[Json] = settle(self.carrier_impl.machines())
         return rows
 
@@ -200,7 +208,13 @@ class Client(ServerTools):
         return Machine(self, name)
 
     def call(self, tool: str, args: dict[str, Any], *, machine: str | None = None, deadline: float | None = None) -> Any:
-        """Runs any tool by name; the result as JSON."""
+        """Runs any tool by name; the result as JSON. `person_ask` is one call until the person answered."""
+        out = self._once(tool, args, machine, deadline)
+        while ask := still_asked(tool, out):
+            out = self._once(tool, {"ask": ask}, machine, deadline)
+        return out
+
+    def _once(self, tool: str, args: dict[str, Any], machine: str | None, deadline: float | None) -> Any:
         req = request(tool, args, machine, deadline)
         if self._sealer is None:
             return settle(self.carrier_impl.call(req))
@@ -273,7 +287,7 @@ def connect(
     carrier: str | Carrier | None = None,
     e2e: Sealing | None = None,
 ) -> Client:
-    """Connect to your contour: the token from `CMDOP_TOKEN`, the address from `CMDOP_URL` unless given. `carrier` is
+    """Connect to your workspace: the token from `CMDOP_TOKEN`, the address from `CMDOP_URL` unless given. `carrier` is
     `"auto"` (default, or `CMDOP_CARRIER`), `"http"`, or a carrier of your own (tests: `MemoryCarrier`). With `e2e`
     every call is sealed for the machine by that sealer."""
     if carrier is not None and not isinstance(carrier, str):

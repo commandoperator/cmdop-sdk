@@ -32,7 +32,7 @@ import { toScreenshot } from "./screen.ts";
  * comes back for it; the client sends what it is given and never reads the sealed text itself.
  */
 export interface Sealer {
-  /** The request to send for one call, and how to open what comes back for it. `machines` lists the contour's machines. */
+  /** The request to send for one call, and how to open what comes back for it. `machines` lists the workspace's machines. */
   seal(call: CallRequest, machines: () => Promise<MachineRow[]>): Promise<{ req: CallRequest; open: Opener }>;
   /** This client's public key, for `cmdop pair <key>` on each machine. */
   publicKey(): Promise<string>;
@@ -47,9 +47,9 @@ export interface Opener {
 export interface ConnectOptions {
   /** An agent token (held to its grant) or an owner token. Default: `CMDOP_TOKEN`. Keep it out of source and logs. */
   token?: string;
-  /** The contour's address in full, `https://<address>.cmdop.dev` or a local server. Default: `CMDOP_URL`. */
+  /** The workspace's address in full, `https://<workspace>.cmdop.dev` or a local server. Default: `CMDOP_URL`. */
   url?: string;
-  /** The contour's address alone, for example `m7xg5cgy`, instead of `url`. */
+  /** The workspace's address alone, for example `m7xg5cgy`, instead of `url`. */
   contour?: string;
   /** `"auto"` (default, or `CMDOP_CARRIER`), `"http"`, or a carrier of your own (tests: `memoryCarrier`). */
   carrier?: "auto" | "http" | Carrier;
@@ -110,7 +110,7 @@ export type Machine = ToolMethods & Groups<Omit<CallOpts, "machine">> & Forms<Om
 const DECODE: Record<(typeof FORMS)[number]["result"], (out: never) => unknown> = { raw: (out) => out, screenshot: toScreenshot };
 
 /**
- * The client: the contour's machines, and the tools the server answers itself as methods (`cmdop.showtime_guide()`,
+ * The client: the workspace's machines, and the tools the server answers itself as methods (`cmdop.showtime_guide()`,
  * `cmdop.tasks_list()`), generated (`generated/server.gen.ts`). Those take no machine and are never sealed: the server
  * answers them from its own records. `cmdop.capability(name, args)` runs a function the owner of a machine granted, and
  * waits for it up to ten minutes unless `deadline` says otherwise.
@@ -118,7 +118,7 @@ const DECODE: Record<(typeof FORMS)[number]["result"], (out: never) => unknown> 
 export interface Client extends ServerMethods<Omit<CallOpts, "machine">> {
   /** Which carrier is in use (`"http"`, …): what `auto` picked. */
   readonly carrier: string;
-  /** The machines of the contour: name, id, online, os, tools. */
+  /** The machines of the workspace: name, id, online, os, tools. */
   machines(opts?: Pick<CallOpts, "signal">): Promise<MachineRow[]>;
   /** One machine; no name: the one online machine (the server decides). */
   machine(name?: string): Machine;
@@ -133,15 +133,15 @@ export interface Client extends ServerMethods<Omit<CallOpts, "machine">> {
 
 const env = (name: string): string | undefined => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[name];
 
-/** `url` as given, else `https://<contour>.cmdop.dev`; `CMDOP_URL` when neither is given. */
+/** `url` as given, else `https://<workspace>.cmdop.dev`; `CMDOP_URL` when neither is given. */
 export function urlOf(opts: Pick<ConnectOptions, "url" | "contour">): string {
   if (opts.url && opts.contour) throw new Error("connect: give url or contour, not both");
   if (opts.contour) {
-    if (!/^[a-z0-9-]+$/.test(opts.contour)) throw new Error(`connect: ${JSON.stringify(opts.contour)} is not a contour address`);
+    if (!/^[a-z0-9-]+$/.test(opts.contour)) throw new Error(`connect: ${JSON.stringify(opts.contour)} is not a workspace address`);
     return `https://${opts.contour}.cmdop.dev`;
   }
   const url = opts.url ?? env("CMDOP_URL");
-  if (!url) throw new Error("connect: no address; set CMDOP_URL (your page's address, https://<address>.cmdop.dev) or pass url");
+  if (!url) throw new Error("connect: no address; set CMDOP_URL (your page's address, https://<workspace>.cmdop.dev) or pass url");
   return url.replace(/\/+$/, "");
 }
 
@@ -203,7 +203,18 @@ export function connect(opts: ConnectOptions = {}): Client {
     return signal?.aborted ? new CmdopError("cancelled", "the call was stopped by its caller", undefined, e instanceof CarrierError ? e.diagnostic : undefined) : e;
   }
 
+  /** Runs a tool. `person_ask` answers `waiting` while its question is on the screen; here it is one call until the end. */
   async function call<N extends ToolName>(tool: N, args: ToolMap[N]["args"], o: CallOpts = {}): Promise<ToolMap[N]["out"]> {
+    let out = await once(tool, args, o);
+    while (tool === "person_ask") {
+      const { outcome, ask } = out as ToolMap["person_ask"]["out"];
+      if (outcome !== "waiting" || !ask) break;
+      out = await once(tool, { ask } as ToolMap[N]["args"], o);
+    }
+    return out;
+  }
+
+  async function once<N extends ToolName>(tool: N, args: ToolMap[N]["args"], o: CallOpts): Promise<ToolMap[N]["out"]> {
     const p = await prepare(tool, args, o);
     let a: Answer;
     try {
@@ -221,7 +232,8 @@ export function connect(opts: ConnectOptions = {}): Client {
         if (isAnswer(l)) return l;
         if ("chunk" in l && !p.open) yield { ...l.chunk, seq: l.seq };
         else if ("sealed_chunk" in l && p.open) yield { ...(await p.open.piece(l.seq, l.sealed_chunk)), seq: l.seq };
-        else throw new CmdopError("not_sealed", "a piece came back in a form this call did not ask for");
+        else if ("chunk" in l || "sealed_chunk" in l) throw new CmdopError("not_sealed", "a piece came back in a form this call did not ask for");
+        // Any other line is from a newer server: passed over, as in Python (`vectors/newer.json`).
       }
     } catch (e) {
       throw cancelledOr(e, o.signal);

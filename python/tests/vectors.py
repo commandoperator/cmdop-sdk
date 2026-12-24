@@ -9,7 +9,13 @@ from typing import Any
 
 import cmdop
 
-VECTORS: list[dict[str, Any]] = json.loads((Path(__file__).parents[2] / "vectors" / "carrier.json").read_text())["vectors"]
+_FILES = Path(__file__).parents[2] / "vectors"
+VECTORS: list[dict[str, Any]] = json.loads((_FILES / "carrier.json").read_text())["vectors"]
+# A server newer than the SDK: run through the typed methods, `box.fs_stat(...)` and `box.stream(...)`.
+NEWER: list[dict[str, Any]] = [
+    {**v, "call": {"tool": v["tool"], "args": v["args"]}, "typed": True}
+    for v in json.loads((_FILES / "newer.json").read_text())["vectors"]
+]
 
 
 def run_vector(v: dict[str, Any], c: cmdop.Client, machine: str | None = None) -> tuple[str, list[dict[str, str]], Any]:
@@ -24,6 +30,13 @@ def run_vector(v: dict[str, Any], c: cmdop.Client, machine: str | None = None) -
         if v.get("form"):
             own = c.capability(args["name"], args.get("args"), machine=machine, deadline=deadline)
             return "ok", pieces, own
+        if v.get("typed"):
+            box = c.machine(machine)
+            if not v["stream"]:
+                return "ok", pieces, getattr(box, call["tool"])(**args).model_dump()
+            run = box.stream(args.pop("command"), **args)
+            pieces.extend({"stream": p.stream, "data": p.data} for p in run)
+            return "ok", pieces, run.result.model_dump()
         if not v["stream"]:
             return "ok", pieces, c.call(call["tool"], args, machine=machine, deadline=deadline)
         r = c.stream(call["tool"], args, machine=machine, deadline=deadline)

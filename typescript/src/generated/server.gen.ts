@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `access_get`. No arguments. */
 export type AccessGetArgs = Record<string, never>;
@@ -540,7 +540,7 @@ export type PreviewRow = {
   title?: string;
   /** A custom title set by the owner, if any. */
   title_override?: string | null;
-  /** `https://<name>-<address>.<gate zone>`. */
+  /** `https://<name>-<workspace>.<gate zone>`. */
   url: string;
   visibility: Visibility;
 };
@@ -628,6 +628,11 @@ export type LinkView = {
    * not known, and from an older program.
    */
   cause?: Cause | null;
+  /**
+   * The connection keeps breaking and comes back, whatever the numbers say; then the grade is
+   * `poor` with no cause. Left out otherwise.
+   */
+  dropping?: boolean;
   /**
    * `measuring`, `good`, `fair` or `poor`; the machine worsens it at once and improves it only
    * after it held.
@@ -792,7 +797,7 @@ export type ServerToolName = keyof ServerToolMap;
 
 /** Title and description of every server tool, as the server lists them. */
 export const SERVER_TOOLS = {
-  access_get: { title: "Show your access", description: "Your own access: classes, machines, expiry. Look here when denied." },
+  access_get: { title: "Show your access", description: "Your own access: classes, machines, expiry, what is missing. Look here when denied." },
   access_reduce: { title: "Give up access", description: "Give up access when the user asks. Only the owner gives it back." },
   capabilities_list: { title: "List capabilities", description: "Owner functions you may run on online machines: name, machine, risk, `state` (changed: waits for the owner)." },
   capability_call: { title: "Run a capability", description: "Run a capability from capabilities_list by `name` with `args` (see capability_describe)." },
@@ -820,7 +825,7 @@ export const SERVER_FORMS = [{"name":"capability","tool":"capability_call"}] as 
  * to a machine, so a client that seals refuses it.
  */
 export interface ServerMethods<O> {
-  /** Your own access: classes, machines, expiry. Look here when denied. */
+  /** Your own access: classes, machines, expiry, what is missing. Look here when denied. */
   access_get(args?: AccessGetArgs, opts?: O): Promise<AccessGetOut>;
   /** Give up access when the user asks. Only the owner gives it back. */
   access_reduce(args?: AccessReduceArgs, opts?: O): Promise<AccessReduceOut>;

@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 """Every machine tool as a method, on `Machine` and `AsyncMachine`. The clients implement `_tool`."""
 
 from __future__ import annotations
@@ -49,6 +49,7 @@ TOOLS: dict[str, ToolInfo] = {
     "fs_write": ToolInfo("write", "0.0.1", 60),
     "journal_search": ToolInfo("read", "0.0.2", 20),
     "key_press": ToolInfo("control", "0.0.2", 20),
+    "person_ask": ToolInfo("read", "0.1.66", 320),
     "pointer_click": ToolInfo("control", "0.0.2", 20),
     "pointer_drag": ToolInfo("control", "0.0.2", 30),
     "pointer_move": ToolInfo("control", "0.0.2", 20),
@@ -57,7 +58,6 @@ TOOLS: dict[str, ToolInfo] = {
     "proc_list": ToolInfo("read", "0.0.1", 15),
     "screen_capture": ToolInfo("screen", "0.0.2", 20),
     "screen_info": ToolInfo("screen", "0.0.2", 10),
-    "stage_show": ToolInfo("control", "0.1.16", 55),
     "sys_info": ToolInfo("read", "0.0.1", 15),
     "sys_metrics": ToolInfo("read", "0.1.18", 10),
     "task_output": ToolInfo("read", "0.0.1", 10),
@@ -79,10 +79,10 @@ GROUPS: dict[str, dict[str, str]] = {
     "fs": {"delete": "fs_delete", "edit": "fs_edit", "list": "fs_list", "read": "fs_read", "search": "fs_search", "stat": "fs_stat", "upload_abort": "fs_upload_abort", "upload_begin": "fs_upload_begin", "upload_chunk": "fs_upload_chunk", "upload_commit": "fs_upload_commit", "upload_status": "fs_upload_status", "write": "fs_write"},
     "journal": {"search": "journal_search"},
     "key": {"press": "key_press"},
+    "person": {"ask": "person_ask"},
     "pointer": {"click": "pointer_click", "drag": "pointer_drag", "move": "pointer_move", "scroll": "pointer_scroll"},
     "proc": {"kill": "proc_kill", "list": "proc_list"},
     "screen": {"capture": "screen_capture", "info": "screen_info"},
-    "stage": {"show": "stage_show"},
     "sys": {"info": "sys_info", "metrics": "sys_metrics"},
     "task": {"output": "task_output", "start": "task_start", "stop": "task_stop"},
     "text": {"type": "text_type"},
@@ -243,6 +243,17 @@ class KeyGroup:
         return self._tools.key_press(deadline=deadline, **args)
 
 
+class PersonGroup:
+    """The `person_*` tools."""
+
+    def __init__(self, tools: Tools) -> None:
+        self._tools = tools
+
+    def ask(self, *, deadline: float | None = None, **args: Unpack[a.PersonAskArgs]) -> m.PersonAskOut:
+        """`person_ask`."""
+        return self._tools.person_ask(deadline=deadline, **args)
+
+
 class PointerGroup:
     """The `pointer_*` tools."""
 
@@ -294,17 +305,6 @@ class ScreenGroup:
     def info(self, *, deadline: float | None = None, **args: Unpack[a.ScreenInfoArgs]) -> m.ScreenInfoOut:
         """`screen_info`."""
         return self._tools.screen_info(deadline=deadline, **args)
-
-
-class StageGroup:
-    """The `stage_*` tools."""
-
-    def __init__(self, tools: Tools) -> None:
-        self._tools = tools
-
-    def show(self, *, deadline: float | None = None, **args: Unpack[a.StageShowArgs]) -> m.StageShowOut:
-        """`stage_show`."""
-        return self._tools.stage_show(deadline=deadline, **args)
 
 
 class SysGroup:
@@ -530,6 +530,17 @@ class AsyncKeyGroup:
         return await self._tools.key_press(deadline=deadline, **args)
 
 
+class AsyncPersonGroup:
+    """The `person_*` tools."""
+
+    def __init__(self, tools: AsyncTools) -> None:
+        self._tools = tools
+
+    async def ask(self, *, deadline: float | None = None, **args: Unpack[a.PersonAskArgs]) -> m.PersonAskOut:
+        """`person_ask`."""
+        return await self._tools.person_ask(deadline=deadline, **args)
+
+
 class AsyncPointerGroup:
     """The `pointer_*` tools."""
 
@@ -581,17 +592,6 @@ class AsyncScreenGroup:
     async def info(self, *, deadline: float | None = None, **args: Unpack[a.ScreenInfoArgs]) -> m.ScreenInfoOut:
         """`screen_info`."""
         return await self._tools.screen_info(deadline=deadline, **args)
-
-
-class AsyncStageGroup:
-    """The `stage_*` tools."""
-
-    def __init__(self, tools: AsyncTools) -> None:
-        self._tools = tools
-
-    async def show(self, *, deadline: float | None = None, **args: Unpack[a.StageShowArgs]) -> m.StageShowOut:
-        """`stage_show`."""
-        return await self._tools.stage_show(deadline=deadline, **args)
 
 
 class AsyncSysGroup:
@@ -717,6 +717,11 @@ class Tools:
         return KeyGroup(self)
 
     @property
+    def person(self) -> PersonGroup:
+        """The `person_*` tools: `box.person.<name>`."""
+        return PersonGroup(self)
+
+    @property
     def pointer(self) -> PointerGroup:
         """The `pointer_*` tools: `box.pointer.<name>`."""
         return PointerGroup(self)
@@ -730,11 +735,6 @@ class Tools:
     def screen(self) -> ScreenGroup:
         """The `screen_*` tools: `box.screen.<name>`."""
         return ScreenGroup(self)
-
-    @property
-    def stage(self) -> StageGroup:
-        """The `stage_*` tools: `box.stage.<name>`."""
-        return StageGroup(self)
 
     @property
     def sys(self) -> SysGroup:
@@ -911,6 +911,12 @@ class Tools:
         Risk: control. Waits up to 20 s."""
         return self._tool("key_press", dict(args), m.KeyPressOut, deadline)
 
+    def person_ask(self, *, deadline: float | None = None, **args: Unpack[a.PersonAskArgs]) -> m.PersonAskOut:
+        """Your words in a small panel on the computer's screen, 2 to 4 buttons to ask. Returns the choice, no permission. For show me, ask me, покажи, спроси.
+
+        Risk: read. Waits up to 320 s."""
+        return self._tool("person_ask", dict(args), m.PersonAskOut, deadline)
+
     def pointer_click(self, *, deadline: float | None = None, **args: Unpack[a.PointerClickArgs]) -> m.PointerClickOut:
         """Click an element or a pixel of the latest screen_capture of that display (none: stale_capture). Returns `dispatched`, not a verdict: check with `observe` or a capture. Moves the real pointer.
 
@@ -958,12 +964,6 @@ class Tools:
 
         Risk: screen. Waits up to 10 s."""
         return self._tool("screen_info", dict(args), m.ScreenInfoOut, deadline)
-
-    def stage_show(self, *, deadline: float | None = None, **args: Unpack[a.StageShowArgs]) -> m.StageShowOut:
-        """Plays CMDOP's opening on the machine's screens, then shows your text and question as buttons. Waits up to 45 s for a pick; returns it and the machine's details.
-
-        Risk: control. Waits up to 55 s."""
-        return self._tool("stage_show", dict(args), m.StageShowOut, deadline)
 
     def sys_info(self, *, deadline: float | None = None, **args: Unpack[a.SysInfoArgs]) -> m.SysInfoOut:
         """What the machine is: host name, OS and version, architecture, CPUs, memory, disks with free space, uptime, the user cmdop runs as and its home folder. Call it before choosing commands for a machine.
@@ -1074,6 +1074,11 @@ class AsyncTools:
         return AsyncKeyGroup(self)
 
     @property
+    def person(self) -> AsyncPersonGroup:
+        """The `person_*` tools: `box.person.<name>`."""
+        return AsyncPersonGroup(self)
+
+    @property
     def pointer(self) -> AsyncPointerGroup:
         """The `pointer_*` tools: `box.pointer.<name>`."""
         return AsyncPointerGroup(self)
@@ -1087,11 +1092,6 @@ class AsyncTools:
     def screen(self) -> AsyncScreenGroup:
         """The `screen_*` tools: `box.screen.<name>`."""
         return AsyncScreenGroup(self)
-
-    @property
-    def stage(self) -> AsyncStageGroup:
-        """The `stage_*` tools: `box.stage.<name>`."""
-        return AsyncStageGroup(self)
 
     @property
     def sys(self) -> AsyncSysGroup:
@@ -1268,6 +1268,12 @@ class AsyncTools:
         Risk: control. Waits up to 20 s."""
         return await self._tool("key_press", dict(args), m.KeyPressOut, deadline)
 
+    async def person_ask(self, *, deadline: float | None = None, **args: Unpack[a.PersonAskArgs]) -> m.PersonAskOut:
+        """Your words in a small panel on the computer's screen, 2 to 4 buttons to ask. Returns the choice, no permission. For show me, ask me, покажи, спроси.
+
+        Risk: read. Waits up to 320 s."""
+        return await self._tool("person_ask", dict(args), m.PersonAskOut, deadline)
+
     async def pointer_click(self, *, deadline: float | None = None, **args: Unpack[a.PointerClickArgs]) -> m.PointerClickOut:
         """Click an element or a pixel of the latest screen_capture of that display (none: stale_capture). Returns `dispatched`, not a verdict: check with `observe` or a capture. Moves the real pointer.
 
@@ -1315,12 +1321,6 @@ class AsyncTools:
 
         Risk: screen. Waits up to 10 s."""
         return await self._tool("screen_info", dict(args), m.ScreenInfoOut, deadline)
-
-    async def stage_show(self, *, deadline: float | None = None, **args: Unpack[a.StageShowArgs]) -> m.StageShowOut:
-        """Plays CMDOP's opening on the machine's screens, then shows your text and question as buttons. Waits up to 45 s for a pick; returns it and the machine's details.
-
-        Risk: control. Waits up to 55 s."""
-        return await self._tool("stage_show", dict(args), m.StageShowOut, deadline)
 
     async def sys_info(self, *, deadline: float | None = None, **args: Unpack[a.SysInfoArgs]) -> m.SysInfoOut:
         """What the machine is: host name, OS and version, architecture, CPUs, memory, disks with free space, uptime, the user cmdop runs as and its home folder. Call it before choosing commands for a machine.

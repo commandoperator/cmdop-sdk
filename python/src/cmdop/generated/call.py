@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ class OutputChunk(BaseModel):
     Bytes left out just before this piece because the reader fell behind; the call's final
     result still has the whole tail.
     """
-    stream: Literal["stdout", "stderr"] = Field(..., title="OutputStream")
+    stream: Literal["stdout", "stderr"] | str = Field(..., title="OutputStream")
     """
     Which output of the command a piece comes from.
     """
@@ -64,37 +64,40 @@ class ToolError(BaseModel):
     decide by `code`, never by `message`.
     """
 
-    code: Literal[
-        "other",
-        "denied",
-        "unknown_tool",
-        "bad_args",
-        "not_found",
-        "busy",
-        "permission_missing",
-        "screen_locked",
-        "stale_capture",
-        "element_gone",
-        "app_not_allowed",
-        "lease_paused",
-        "paused",
-        "offline",
-        "rate_limited",
-        "quota_exceeded",
-        "not_dispatched",
-        "display_gone",
-        "timed_out",
-        "cancelled",
-        "too_large",
-        "hash_required",
-        "failed",
-        "needs_presence",
-        "unauthorized",
-        "tool_refused",
-        "sandbox_unavailable",
-        "capability_changed",
-        "ambiguous",
-    ] = Field(..., title="ErrorCode")
+    code: (
+        Literal[
+            "other",
+            "denied",
+            "unknown_tool",
+            "bad_args",
+            "not_found",
+            "busy",
+            "permission_missing",
+            "screen_locked",
+            "stale_capture",
+            "element_gone",
+            "app_not_allowed",
+            "lease_paused",
+            "paused",
+            "offline",
+            "rate_limited",
+            "quota_exceeded",
+            "not_dispatched",
+            "display_gone",
+            "timed_out",
+            "cancelled",
+            "too_large",
+            "hash_required",
+            "failed",
+            "needs_presence",
+            "unauthorized",
+            "tool_refused",
+            "sandbox_unavailable",
+            "capability_changed",
+            "ambiguous",
+        ]
+        | str
+    ) = Field(..., title="ErrorCode")
     """
     `denied`: The grant or the machine's ceiling does not allow it.
     `unknown_tool`: This machine does not have the tool: its program is older, or a screen tool has no screen
@@ -115,10 +118,10 @@ class ToolError(BaseModel):
     link ended before it answered (then the call may have run there). Only its owner can
     bring it back; do not retry until `machines_list` shows it online. Sent by the server,
     never by a machine.
-    `rate_limited`: Too many calls: the machine's screen input this minute, or the contour's tool calls this
+    `rate_limited`: Too many calls: the machine's screen input this minute, or the workspace's tool calls this
     minute under its plan (then `details.plan`, `details.per_minute` and
     `details.retry_after_s`). Wait, then try again.
-    `quota_exceeded`: The contour's plan allows no more of this: `details.resource` (`computers`),
+    `quota_exceeded`: The workspace's plan allows no more of this: `details.resource` (`computers`),
     `details.used`, `details.allowed`, `details.plan`. Retrying does not help; the owner removes
     one or changes the plan. Sent by the server, never by a machine.
     `not_dispatched`: The event may not have reached the OS; it is never replayed.
@@ -133,7 +136,7 @@ class ToolError(BaseModel):
     SHA-256 with `fs_stat` and `hash=true` and pass it. Nothing was written.
     `failed`: The tool ran and failed.
     `needs_presence`: The change raises what agents may do; only a person present at the machine can allow it.
-    `unauthorized`: No live token of this contour came with the call, or its kind may not use this door.
+    `unauthorized`: No live token of this workspace came with the call, or its kind may not use this door.
     `details.reason` says which: `unknown`, `revoked`, `expired` with `expired_at` (unix
     seconds), or `second_factor` (an owner token while the owner's second factor is on: use an
     agent token). Do not retry: an expired token works again only once the owner extends it.

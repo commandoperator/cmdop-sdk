@@ -22,6 +22,8 @@ export interface Vector {
   cancel_after_pieces?: number;
   expect: { outcome: string; pieces?: { stream: string; data: string }[]; result?: Record<string, unknown>; sent?: { tool: string; args: unknown }[] };
   live: boolean;
+  /** Sent through the machine's typed method, not `call`. */
+  typed?: boolean;
 }
 
 export interface Seen {
@@ -32,6 +34,12 @@ export interface Seen {
 
 const file = fileURLToPath(new URL("../../vectors/carrier.json", import.meta.url));
 export const vectors = (JSON.parse(readFileSync(file, "utf8")) as { vectors: Vector[] }).vectors;
+
+/** A server newer than the SDK (`vectors/newer.json`): run through the typed methods, `box.fs_stat(…)` and `box.stream(…)`. */
+const newer = fileURLToPath(new URL("../../vectors/newer.json", import.meta.url));
+export const newerVectors = (JSON.parse(readFileSync(newer, "utf8")) as { vectors: { name: string; tool: string; args: unknown; stream: boolean; door: StreamLine[]; expect: Vector["expect"] }[] }).vectors.map(
+  ({ tool, args, ...v }): Vector => ({ ...v, call: { tool, args } as CallRequest, live: false, typed: true }),
+);
 
 /** Sends the vector's call through `c` (to `machine` when given) and says what the caller saw. */
 export async function runVector(v: Vector, c: Client, machine?: string): Promise<Seen> {
@@ -45,6 +53,10 @@ export async function runVector(v: Vector, c: Client, machine?: string): Promise
     if (v.form) {
       const { name, args: own } = v.call.args as { name: string; args?: Record<string, unknown> };
       return { outcome: "ok", pieces, result: (await c[v.form](name, own, opts)) as Record<string, unknown> };
+    }
+    if (v.typed && !v.stream) {
+      const box = c.machine(machine) as unknown as Record<string, (a: unknown) => Promise<Record<string, unknown>>>;
+      return { outcome: "ok", pieces, result: await box[tool]!(args) };
     }
     if (!v.stream) return { outcome: "ok", pieces, result: (await c.call(tool, args as never, opts)) as Record<string, unknown> };
     const r = c.stream(tool, args as never, opts);

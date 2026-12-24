@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 """The tools the server answers itself, as methods of `Client` and `AsyncClient`. No machine, never sealed.
 `capability_call` goes on to a machine, so a client that seals refuses it."""
 
@@ -41,7 +41,7 @@ class ServerTools:
         raise NotImplementedError
 
     def access_get(self, *, deadline: float | None = None, **args: Unpack[sa.AccessGetArgs]) -> sm.AccessGetOut:
-        """Your own access: classes, machines, expiry. Look here when denied."""
+        """Your own access: classes, machines, expiry, what is missing. Look here when denied."""
         return self._server("access_get", dict(args), sm.AccessGetOut, deadline)
 
     def access_reduce(self, *, deadline: float | None = None, **args: Unpack[sa.AccessReduceArgs]) -> sm.AccessReduceOut:
@@ -122,7 +122,7 @@ class AsyncServerTools:
         raise NotImplementedError
 
     async def access_get(self, *, deadline: float | None = None, **args: Unpack[sa.AccessGetArgs]) -> sm.AccessGetOut:
-        """Your own access: classes, machines, expiry. Look here when denied."""
+        """Your own access: classes, machines, expiry, what is missing. Look here when denied."""
         return await self._server("access_get", dict(args), sm.AccessGetOut, deadline)
 
     async def access_reduce(self, *, deadline: float | None = None, **args: Unpack[sa.AccessReduceArgs]) -> sm.AccessReduceOut:

@@ -14,7 +14,7 @@ import pytest
 import cmdop
 from cmdop.carriers import Carrier, HttpCarrier, Json, MemoryCarrier
 
-from vectors import VECTORS, differences, door_at, run_vector
+from vectors import NEWER, VECTORS, differences, door_at, run_vector
 
 def is_answer(line: Json) -> bool:
     return "ok" in line or "error" in line or "sealed" in line
@@ -52,7 +52,7 @@ def http(v: dict[str, Any], sent: list[Json]) -> Carrier:
 
 
 @pytest.mark.parametrize("make", [memory, http], ids=["memory", "http"])
-@pytest.mark.parametrize("v", VECTORS, ids=[v["name"] for v in VECTORS])
+@pytest.mark.parametrize("v", [*VECTORS, *NEWER], ids=lambda v: v["name"])
 def test_vector(v: dict[str, Any], make: Any) -> None:
     sent: list[Json] = []
     assert differences(v, run_vector(v, cmdop.connect(carrier=make(v, sent)))) == []

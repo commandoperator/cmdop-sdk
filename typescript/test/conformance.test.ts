@@ -7,7 +7,7 @@ import { httpCarrier } from "../src/carriers/http.ts";
 import { memoryCarrier } from "../src/carriers/memory.ts";
 import { connect } from "../src/client.ts";
 import type { CallRequest, StreamLine } from "../src/generated/call.gen.ts";
-import { differences, doorAt, runVector, vectors, type Vector } from "./vectors.ts";
+import { differences, doorAt, newerVectors, runVector, vectors, type Vector } from "./vectors.ts";
 
 const isAnswer = (l: StreamLine) => "ok" in l || "error" in l || "sealed" in l;
 const ended = (v: Vector) => v.door.some(isAnswer);
@@ -60,7 +60,7 @@ describe.each([
   ["memory", memory],
   ["http", http],
 ] as const)("carrier %s", (_name, make) => {
-  it.each(vectors.map((v) => [v.name, v] as const))("%s", async (_n, v) => {
+  it.each([...vectors, ...newerVectors].map((v) => [v.name, v] as const))("%s", async (_n, v) => {
     const sent: CallRequest[] = [];
     expect(differences(v, await runVector(v, connect({ carrier: make(v, sent) })))).toEqual([]);
     if (v.expect.sent) expect(sent.map(({ tool, args }) => ({ tool, args }))).toEqual(v.expect.sent);

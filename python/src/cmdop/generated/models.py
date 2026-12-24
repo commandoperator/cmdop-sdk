@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ class AgentPromptOut(BaseModel):
     """
     The page of `task` in the owner's Workspace, for the user; the server adds it.
     """
-    reason: Literal["signed_out"] | None = None
+    reason: Literal["signed_out"] | str | None = None
     """
     The kind of failure, when the agent's own output names one.
     """
@@ -37,7 +37,7 @@ class AgentPromptOut(BaseModel):
     """
     Pass it back as `session` to continue.
     """
-    state: Literal["running", "done", "failed", "stopped", "paused"] = Field(
+    state: Literal["running", "done", "failed", "stopped", "paused"] | str = Field(
         ..., title="RunState"
     )
     """
@@ -56,7 +56,7 @@ class AgentPromptOut(BaseModel):
     """
     The agent's final answer.
     """
-    tier: Literal["text_only", "read_only"] = Field(..., title="Tier")
+    tier: Literal["text_only", "read_only"] | str = Field(..., title="Tier")
     """
     The tier the run had.
     """
@@ -178,8 +178,8 @@ class DiskItem(BaseModel):
     """
     Bytes on disk (blocks, a hard-linked file once).
     """
-    class_: Literal["cache", "regenerable", "feature", "user-data", "secret"] = Field(
-        ..., alias="class", title="DiskClass"
+    class_: Literal["cache", "regenerable", "feature", "user-data", "secret"] | str = (
+        Field(..., alias="class", title="DiskClass")
     )
     """
     What removing an item costs.
@@ -346,7 +346,7 @@ class FsEditOut(BaseModel):
 
 class FsReadOut(BaseModel):
     data: str
-    encoding: Literal["utf8", "base64"] = Field(..., title="Encoding")
+    encoding: Literal["utf8", "base64"] | str = Field(..., title="Encoding")
     """
     `utf8` when `data` is the text itself, `base64` when the bytes are not valid UTF-8.
     """
@@ -366,7 +366,9 @@ class FsReadOut(BaseModel):
 
 
 class SearchMatch(BaseModel):
-    kind: Literal["file", "dir", "symlink", "other"] = Field(..., title="EntryKind")
+    kind: Literal["file", "dir", "symlink", "other"] | str = Field(
+        ..., title="EntryKind"
+    )
     line: int | None = Field(None, ge=0)
     """
     With `content`: the first matching line's number, from 1.
@@ -403,7 +405,9 @@ class FsStatOut(BaseModel):
     """
     Unix seconds, where the file system keeps it.
     """
-    kind: Literal["file", "dir", "symlink", "other"] = Field(..., title="EntryKind")
+    kind: Literal["file", "dir", "symlink", "other"] | str = Field(
+        ..., title="EntryKind"
+    )
     link_target: str | None = None
     """
     When `path` itself is a symlink: where it points.
@@ -497,7 +501,7 @@ class FsUploadAbortOut(BaseModel):
     """
     Expected whole-file decoded bytes.
     """
-    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+    state: Literal["uploading", "committed", "aborted", "expired"] | str = Field(
         ..., title="UploadState"
     )
     """
@@ -552,7 +556,7 @@ class FsUploadBeginOut(BaseModel):
     """
     Expected whole-file decoded bytes.
     """
-    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+    state: Literal["uploading", "committed", "aborted", "expired"] | str = Field(
         ..., title="UploadState"
     )
     """
@@ -607,7 +611,7 @@ class FsUploadChunkOut(BaseModel):
     """
     Expected whole-file decoded bytes.
     """
-    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+    state: Literal["uploading", "committed", "aborted", "expired"] | str = Field(
         ..., title="UploadState"
     )
     """
@@ -662,7 +666,7 @@ class FsUploadCommitOut(BaseModel):
     """
     Expected whole-file decoded bytes.
     """
-    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+    state: Literal["uploading", "committed", "aborted", "expired"] | str = Field(
         ..., title="UploadState"
     )
     """
@@ -717,7 +721,7 @@ class FsUploadStatusOut(BaseModel):
     """
     Expected whole-file decoded bytes.
     """
-    state: Literal["uploading", "committed", "aborted", "expired"] = Field(
+    state: Literal["uploading", "committed", "aborted", "expired"] | str = Field(
         ..., title="UploadState"
     )
     """
@@ -763,6 +767,37 @@ class KeyPressOut(BaseModel):
     settled_ms: int = Field(..., ge=0)
     """
     How long the screen took to go quiet after the action, in milliseconds.
+    """
+
+
+class PersonAskOut(BaseModel):
+    answer: str | None = None
+    """
+    The `id` of the option picked; null unless `outcome` is `answered`. A choice on the screen
+    about this question only: no permission for anything.
+    """
+    ask: str | None = None
+    """
+    While `waiting`: call again with this alone to wait on.
+    """
+    label: str | None = None
+    """
+    The words on that button.
+    """
+    note: str | None = None
+    """
+    What happened and what to do, unless it is `answered` or `shown`.
+    """
+    outcome: Literal["answered", "closed", "timeout", "shown", "waiting"] | str = Field(
+        ..., title="PersonOutcome"
+    )
+    """
+    How it stands.
+    `answered`: The person picked an option.
+    `closed`: The person chose "Not now". Do not ask again at once.
+    `timeout`: Nobody answered within 5 minutes.
+    `shown`: Words without a question are on the screen now.
+    `waiting`: The question is still on the screen: see `note`.
     """
 
 
@@ -860,7 +895,7 @@ class ProcKillOut(BaseModel):
     The process was gone within `wait_secs`.
     """
     pid: int = Field(..., ge=0)
-    signal: Literal["term", "int", "hup", "kill"] = Field(..., title="KillSignal")
+    signal: Literal["term", "int", "hup", "kill"] | str = Field(..., title="KillSignal")
 
 
 class Proc(BaseModel):
@@ -1000,23 +1035,6 @@ class SysInfoOut(BaseModel):
     user: str | None = None
     """
     The user the machine program runs as.
-    """
-
-
-class StageShowOut(BaseModel):
-    answer: str | None = None
-    """
-    The `id` of the option the person picked; null unless `outcome` is `answered`.
-    """
-    machine: SysInfoOut | None = None
-    """
-    The machine, as `sys_info` reports it; null when this caller may not read it.
-    """
-    outcome: Literal["answered", "closed", "timeout", "paused"] = Field(
-        ..., title="StageOutcome"
-    )
-    """
-    How the stage ended.
     """
 
 
@@ -1237,7 +1255,9 @@ class AgentRow(BaseModel):
     """
     The product name.
     """
-    protocol: Literal["headless_json", "acp", "pty_only"] = Field(..., title="Protocol")
+    protocol: Literal["headless_json", "acp", "pty_only"] | str = Field(
+        ..., title="Protocol"
+    )
     """
     How the machine talks to an agent program (the manifest's `bridge.protocol`).
     `headless_json`: The prompt on standard input, an event stream of JSON lines back, with a session id.
@@ -1248,13 +1268,13 @@ class AgentRow(BaseModel):
     """
     A run can be continued by passing back its `session`.
     """
-    sign_in: Literal["ok", "signed_out", "unknown"] | None = Field(
+    sign_in: Literal["ok", "signed_out", "unknown"] | str | None = Field(
         "unknown", title="SignIn"
     )
     """
     Its sign-in as the last run of it showed.
     """
-    tier: Literal["text_only", "read_only"] = Field(..., title="Tier")
+    tier: Literal["text_only", "read_only"] | str = Field(..., title="Tier")
     """
     The most a prompt to it may do here.
     """
@@ -1294,7 +1314,7 @@ class AgentSession(BaseModel):
     The name the person gave it, at most 80 characters. This, `title`, `group` and `branch` are
     the person's own text: present only for a caller with the `agent` class.
     """
-    program: Literal["cli", "desktop", "exec"] | None = None
+    program: Literal["cli", "desktop", "exec"] | str | None = None
     """
     Where it was started.
     """
@@ -1317,7 +1337,9 @@ class AgentSessionsOut(BaseModel):
 
 
 class Entry(BaseModel):
-    kind: Literal["file", "dir", "symlink", "other"] = Field(..., title="EntryKind")
+    kind: Literal["file", "dir", "symlink", "other"] | str = Field(
+        ..., title="EntryKind"
+    )
     modified: int | None = Field(None, ge=0)
     """
     Unix seconds.

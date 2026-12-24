@@ -10,7 +10,7 @@ from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
 
-from ._client import Piece, carrier_name, piece, refuse_unsealed, request, settle, token_of, url_of
+from ._client import Piece, carrier_name, piece, refuse_unsealed, request, settle, still_asked, token_of, url_of
 from ._diagnostics import inherit_observation
 from ._errors import CarrierError, CmdopError
 from ._long_call import PAUSE_SECS, STOP_SECS, LongCall
@@ -101,6 +101,12 @@ class AsyncClient(AsyncServerTools):
         return AsyncMachine(self, name)
 
     async def call(self, tool: str, args: dict[str, Any], *, machine: str | None = None, deadline: float | None = None) -> Any:
+        out = await self._once(tool, args, machine, deadline)
+        while ask := still_asked(tool, out):
+            out = await self._once(tool, {"ask": ask}, machine, deadline)
+        return out
+
+    async def _once(self, tool: str, args: dict[str, Any], machine: str | None, deadline: float | None) -> Any:
         req = request(tool, args, machine, deadline)
         if self._sealer is None:
             return settle(await self.carrier_impl.call(req))

@@ -33,7 +33,7 @@ export interface Carrier {
   call(req: CallRequest, o: CallOptions): Promise<Answer>;
   /** One call, its pieces as they come, its answer as the last line. */
   stream(req: CallRequest, o: CallOptions): AsyncIterable<StreamLine>;
-  /** The machines of the contour, a server-answered operation: `ok` is a `MachineRow[]`. */
+  /** The machines of the workspace, a server-answered operation: `ok` is a `MachineRow[]`. */
   machines(o: CallOptions): Promise<Answer>;
   close(): Promise<void>;
 }

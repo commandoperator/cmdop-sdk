@@ -10,7 +10,7 @@ from .carriers import Json
 
 class Sealing(Protocol):
     def seal(self, req: Json, rows: list[Json], now: float) -> tuple[Json, Any]:
-        """The request to send for one call (`rows`: the contour's machines), and how to open what comes back."""
+        """The request to send for one call (`rows`: the workspace's machines), and how to open what comes back."""
         ...
 
     def open_answer(self, answer: Json, replies: Any) -> Json: ...

@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -454,6 +454,37 @@ class KeyPressArgs(TypedDict):
     """
 
 
+class PersonOption(TypedDict):
+    id: str
+    """
+    Returned as `answer` when the person picks it: 1 to 32 of `a-z`, `0-9`, `_`, `-`.
+    """
+    label: str
+    """
+    The button's words, at most 24 characters.
+    """
+
+
+class PersonAskArgs(TypedDict):
+    ask: NotRequired[str | None]
+    """
+    Only to wait on: the `ask` of an answer that said `waiting`, and nothing else with it.
+    """
+    options: NotRequired[list[PersonOption]]
+    """
+    The answers to pick from, 2 to 4, shown as buttons in this order. Needs `question`.
+    """
+    question: NotRequired[str | None]
+    """
+    A question. Needs `options`.
+    """
+    text: NotRequired[str | None]
+    """
+    Your words: plain text, at most 300 characters and 4 lines together with `question`. Alone
+    they are shown for 15 seconds.
+    """
+
+
 class PointerClickArgs(TypedDict):
     """
     Where a pointer action lands: an element from `ui_snapshot`, or image pixels.
@@ -650,33 +681,6 @@ class ScreenCaptureArgs(TypedDict):
 class ScreenInfoArgs(TypedDict):
     """
     No arguments.
-    """
-
-
-class StageOption(TypedDict):
-    id: str
-    """
-    Returned as `answer` when the person picks it: 1 to 32 of `a-z`, `0-9`, `_`, `-`.
-    """
-    label: str
-    """
-    The button's words, at most 40 characters.
-    """
-
-
-class StageShowArgs(TypedDict):
-    options: NotRequired[list[StageOption]]
-    """
-    The answers the person can pick, 2 to 4, shown as buttons in this order. Needs `question`.
-    """
-    question: NotRequired[str | None]
-    """
-    A question for the person at the machine, at most 120 characters. Needs `options`.
-    """
-    text: NotRequired[str | None]
-    """
-    Your words, shown under the logo once the opening ends: plain text, at most 160
-    characters, one or two short sentences.
     """
 
 

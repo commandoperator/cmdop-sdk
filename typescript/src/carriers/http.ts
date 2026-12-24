@@ -9,7 +9,7 @@ import { readNdjson } from "./ndjson.ts";
 import { VERSION } from "../version.ts";
 
 export interface HttpOptions {
-  /** The contour's base URL, or a local server's. */
+  /** The workspace's base URL, or a local server's. */
   url: string;
   token: string;
   /** For tests and other runtimes; the global `fetch` by default. */

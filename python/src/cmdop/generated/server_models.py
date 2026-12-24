@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 2773520f987fb6bc, cmdop 0.1.65) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -311,13 +311,18 @@ class LinkView(BaseModel):
     """
     Unix seconds when the server received it.
     """
-    cause: Literal["far", "uneven", "losing", "slow_now", "unknown"] | None = None
+    cause: Literal["far", "uneven", "losing", "slow_now", "unknown"] | str | None = None
     """
     Why, beside `fair` and `poor`: `far` (it is always this slow: nothing is wrong), `uneven`,
     `losing` (pings get no answer) or `slow_now` (slower than it can be). Left out when it is
     not known, and from an older program.
     """
-    grade: Literal["measuring", "good", "fair", "poor", "unknown"] = Field(
+    dropping: bool | None = None
+    """
+    The connection keeps breaking and comes back, whatever the numbers say; then the grade is
+    `poor` with no cause. Left out otherwise.
+    """
+    grade: Literal["measuring", "good", "fair", "poor", "unknown"] | str = Field(
         ..., title="Grade"
     )
     """
@@ -400,7 +405,7 @@ class ShareView(BaseModel):
     last_used_at: int | None = Field(None, ge=0)
     note: str
     revoked_at: int | None = Field(None, ge=0)
-    state: Literal["live", "expired", "revoked"] = Field(..., title="ShareState")
+    state: Literal["live", "expired", "revoked"] | str = Field(..., title="ShareState")
     """
     Where a share link stands.
     """
@@ -443,7 +448,7 @@ class ShownTask(BaseModel):
     command, so `argv` is empty.
     """
     signal: int | None = None
-    state: Literal["running", "starting", "ended", "failed", "lost"] = Field(
+    state: Literal["running", "starting", "ended", "failed", "lost"] | str = Field(
         ..., title="TaskState"
     )
     """
@@ -486,7 +491,7 @@ class Place(BaseModel):
     """
     Unix seconds.
     """
-    source: Literal["edge", "server"] = Field(..., title="PlaceSource")
+    source: Literal["edge", "server"] | str = Field(..., title="PlaceSource")
     """
     Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
     server directly, past the edge, and has the country the server's operator set (`place` in
@@ -508,18 +513,21 @@ class PreviewResponse(BaseModel):
     Not to be shown after this, Unix seconds; always later than `checked_at`. For `checking`
     and `not_checked`, when to ask again.
     """
-    outcome: Literal[
-        "answers",
-        "app_stopped",
-        "timeout",
-        "bad_answer",
-        "machine_offline",
-        "machine_paused",
-        "busy",
-        "unavailable",
-        "checking",
-        "not_checked",
-    ] = Field(..., title="ResponseOutcome")
+    outcome: (
+        Literal[
+            "answers",
+            "app_stopped",
+            "timeout",
+            "bad_answer",
+            "machine_offline",
+            "machine_paused",
+            "busy",
+            "unavailable",
+            "checking",
+            "not_checked",
+        ]
+        | str
+    ) = Field(..., title="ResponseOutcome")
     """
     What a check found. Only `answers` says the app answered; only `app_stopped` says it did not.
     `answers`: The app answered `HEAD /` through the gate, with `status`. Any status: a 404 or a 500 is an
@@ -606,7 +614,7 @@ class PreviewRow(BaseModel):
     """
     Of `signed_in`, the browsers signed in as an agent (http-gate G5j).
     """
-    source: Literal["expose", "label"] | None = None
+    source: Literal["expose", "label"] | str | None = None
     """
     Where it comes from on its machine: `cmdop expose` or a container's label; none when the
     machine has not said (an older program, or not announced since the server started).
@@ -621,9 +629,9 @@ class PreviewRow(BaseModel):
     """
     url: str
     """
-    `https://<name>-<address>.<gate zone>`.
+    `https://<name>-<workspace>.<gate zone>`.
     """
-    visibility: Literal["private", "public"] = Field(..., title="Visibility")
+    visibility: Literal["private", "public"] | str = Field(..., title="Visibility")
     """
     Who may open a preview.
     `private`: Sign-in, or a share link.
@@ -688,7 +696,9 @@ class MachineRow(BaseModel):
     The commit its program was built from (12 hex digits), as it said on its current or last
     link since the server started; null from an older program or before it dialled in.
     """
-    container_runtime: Literal["docker", "podman", "lxc", "kubernetes"] | None = None
+    container_runtime: Literal["docker", "podman", "lxc", "kubernetes"] | str | None = (
+        None
+    )
     """
     What runs it when `kind` is `container` (`docker`, `podman`, `lxc`, `kubernetes`), as it
     said on its last link. Left out when it did not say: an older program, another kind, or it
@@ -701,7 +711,7 @@ class MachineRow(BaseModel):
     """
     epoch: int = Field(..., ge=0)
     id: str
-    kind: Literal["laptop", "desktop", "container", "vm", "server"] | None = None
+    kind: Literal["laptop", "desktop", "container", "vm", "server"] | str | None = None
     """
     What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`), as it said
     on its last link. Left out when it did not say: an older program, or it could not tell.
@@ -754,14 +764,14 @@ class MachineRow(BaseModel):
     """
     Unix seconds: when the current link came up, or when the machine was last seen.
     """
-    state: Literal["online", "stale", "offline", "paused"] = Field(
+    state: Literal["online", "stale", "offline", "paused"] | str = Field(
         ..., title="Presence"
     )
     """
     Whether it can take a call now: `online`, `stale`, `offline` or `paused`. Only `online`
     takes calls; for any other, tell the user instead of retrying.
     """
-    stop: Literal["stopping", "stopped", "not_confirmed"] | None = None
+    stop: Literal["stopping", "stopped", "not_confirmed"] | str | None = None
     """
     How far that stop has come, as the machine checked it; null while it is not paused, and when
     it did not say (an older program, or a stop from before its start): then it is plain paused.
