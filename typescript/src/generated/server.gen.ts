@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 f779aa3a33de3c4b, cmdop 0.1.67) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `access_get`. No arguments. */
 export type AccessGetArgs = Record<string, never>;
@@ -657,8 +657,8 @@ export type LinkView = {
 export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server";
 
 /**
- * Where the edge saw a machine or a caller. Never "where you are": the edge's country of the
- * address it served, which a VPN or a relay moves.
+ * Where the edge saw a machine. Never "where you are": the edge's country and town of the address
+ * it served, which a VPN or a relay moves.
  */
 export type Place = {
   /** ISO 3166-1 alpha-2, as the edge gave it. */
@@ -752,8 +752,8 @@ export type LinkSpeed = {
 
 /**
  * Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
- * server directly, past the edge, and has the country the server's operator set (`place` in
- * `server.toml`): "beside the server", not an observation of the machine.
+ * server directly, past the edge, and has the place the server's operator set (`place` and
+ * `city` in `server.toml`): "beside the server", not an observation of the machine.
  */
 export type PlaceSource = "edge" | "server";
 
