@@ -1,0 +1,37 @@
+[package]
+name = "cmdop"
+version = "0.1.0"
+edition = "2024"
+# The lowest that every dependency declares (icu_* 1.88). Raising it is a minor release.
+rust-version = "1.88"
+description = "Your computers' tools from a program: the same tools AI agents use through MCP, typed."
+license = "MIT"
+homepage = "https://cmdop.ai"
+documentation = "https://docs.rs/cmdop"
+repository = "https://github.com/commandoperator/cmdop-sdk"
+readme = "README.md"
+keywords = ["cmdop", "remote", "ssh", "agent", "mcp"]
+categories = ["api-bindings", "asynchronous"]
+include = ["src/**", "examples/hello.rs", "README.md", "LICENSE"]
+
+[dependencies]
+bytes = "1"
+futures-core = "0.3"
+# No TLS provider of its own: the crate brings ring, or takes the one the program installed (`src/http.rs`).
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "stream"] }
+# Already there for rustls; also the sums of an upload.
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread"] }
+
+[lints.rust]
+missing_debug_implementations = "warn"
+unsafe_code = "forbid"
+
+[workspace]
