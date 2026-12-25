@@ -1,0 +1,50 @@
+{
+  "$comment": "What a server newer than the SDK may say. Written by hand: the contract's own Rust types cannot say a word they do not know, so carrier.json cannot hold these. Every language runs every vector through its typed methods, on every carrier.",
+  "vectors": [
+    {
+      "name": "newer_field",
+      "about": "A field this SDK does not know is ignored, in the result and beside it.",
+      "tool": "fs_stat",
+      "args": { "path": "/x" },
+      "stream": false,
+      "door": [{ "ok": { "path": "/x", "kind": "file", "size": 1, "writable": true, "a_field_from_2030": { "deep": [1] } }, "a_mark_from_2030": true }],
+      "expect": { "outcome": "ok", "result": { "path": "/x", "kind": "file", "size": 1 } }
+    },
+    {
+      "name": "newer_word",
+      "about": "A word this SDK does not know, in a list of words, reaches the caller as it came.",
+      "tool": "fs_stat",
+      "args": { "path": "/x" },
+      "stream": false,
+      "door": [{ "ok": { "path": "/x", "kind": "a_kind_from_2030", "size": 1, "writable": true } }],
+      "expect": { "outcome": "ok", "result": { "kind": "a_kind_from_2030" } }
+    },
+    {
+      "name": "newer_error_code",
+      "about": "An error code this SDK does not know is still a refusal with that code.",
+      "tool": "fs_stat",
+      "args": { "path": "/x" },
+      "stream": false,
+      "door": [{ "error": { "code": "a_code_from_2030", "message": "no", "a_field_from_2030": 1 } }],
+      "expect": { "outcome": "a_code_from_2030" }
+    },
+    {
+      "name": "newer_stream",
+      "about": "A stream with a new kind of output, a new field in a piece and a new kind of line: the pieces arrive, the unknown line is passed over, the result stands.",
+      "tool": "exec_run",
+      "args": { "command": "make" },
+      "stream": true,
+      "door": [
+        { "chunk": { "stream": "stdout", "data": "a", "a_field_from_2030": 1 }, "seq": 0 },
+        { "a_line_from_2030": { "percent": 50 } },
+        { "chunk": { "stream": "a_stream_from_2030", "data": "b" }, "seq": 1 },
+        { "ok": { "exit_code": 0, "stdout": "a", "stderr": "", "timed_out": false, "cancelled": false, "truncated": false, "duration_ms": 1 } }
+      ],
+      "expect": {
+        "outcome": "ok",
+        "pieces": [{ "stream": "stdout", "data": "a" }, { "stream": "a_stream_from_2030", "data": "b" }],
+        "result": { "exit_code": 0 }
+      }
+    }
+  ]
+}
