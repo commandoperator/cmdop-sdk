@@ -8,7 +8,7 @@ pip install cmdop
 ```
 
 Requires Python 3.10+. [Install CMDOP](https://cmdop.ai/download) on a computer, bring it online on
-your page and create an agent token in the Agents tab. Set `CMDOP_URL` to your page's address
+your page and create an agent token on its Developers page. Set `CMDOP_URL` to your page's address
 (`https://<workspace>.cmdop.dev`) and `CMDOP_TOKEN` through your environment.
 The SDK does not install the machine program. Start with the `read` risk class.
 

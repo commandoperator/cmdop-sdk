@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
 """Every machine tool as a method, on `Machine` and `AsyncMachine`. The clients implement `_tool`."""
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from typing_extensions import Unpack
 from .._screen import Screenshot, to_screenshot
 from . import args as a
 from . import models as m
+from . import server_models as sm
 
 if TYPE_CHECKING:
     from .._async import AsyncRun
@@ -93,6 +94,9 @@ GROUPS: dict[str, dict[str, str]] = {
 
 FORMS: tuple[str, ...] = ("run", "stream", "screenshot")
 """The short forms of `exports/sdk/gen/forms.json`."""
+
+MACHINE_FORMS: dict[str, str] = {"info": "machine_info"}
+"""The short forms that ask the server about the machine, each with the tool it calls."""
 
 
 class AgentGroup:
@@ -676,6 +680,9 @@ class Tools:
     def _stream(self, name: str, args: dict[str, Any], out: type[T], deadline: float | None) -> Run[T]:
         raise NotImplementedError
 
+    def _on_server(self, name: str, out: type[T], deadline: float | None) -> T:
+        raise NotImplementedError
+
     @property
     def agent(self) -> AgentGroup:
         """The `agent_*` tools: `box.agent.<name>`."""
@@ -772,6 +779,10 @@ class Tools:
     def screenshot(self, *, deadline: float | None = None, **args: Unpack[a.ScreenCaptureArgs]) -> Screenshot:
         """`screen_capture` with the picture decoded. Needs the `screen` grant and `screen` in the machine's ceiling."""
         return to_screenshot(self._tool("screen_capture", dict(args), m.ScreenCaptureOut, deadline))
+
+    def info(self, *, deadline: float | None = None) -> sm.MachineInfoOut:
+        """Everything about this machine in one call: its name, state, place and `ip`, and in `system` what `sys_info` answers. A machine that is offline is an answer too: the part that is not there is null, and `missing` says why."""
+        return self._on_server("machine_info", sm.MachineInfoOut, deadline)
 
     def agent_cancel(self, *, deadline: float | None = None, **args: Unpack[a.AgentCancelArgs]) -> m.AgentCancelOut:
         """Stops a running agent_prompt by its task. What the agent did until then stays done.
@@ -1033,6 +1044,9 @@ class AsyncTools:
     def _stream(self, name: str, args: dict[str, Any], out: type[T], deadline: float | None) -> AsyncRun[T]:
         raise NotImplementedError
 
+    async def _on_server(self, name: str, out: type[T], deadline: float | None) -> T:
+        raise NotImplementedError
+
     @property
     def agent(self) -> AsyncAgentGroup:
         """The `agent_*` tools: `box.agent.<name>`."""
@@ -1129,6 +1143,10 @@ class AsyncTools:
     async def screenshot(self, *, deadline: float | None = None, **args: Unpack[a.ScreenCaptureArgs]) -> Screenshot:
         """`screen_capture` with the picture decoded. Needs the `screen` grant and `screen` in the machine's ceiling."""
         return to_screenshot(await self._tool("screen_capture", dict(args), m.ScreenCaptureOut, deadline))
+
+    async def info(self, *, deadline: float | None = None) -> sm.MachineInfoOut:
+        """Everything about this machine in one call: its name, state, place and `ip`, and in `system` what `sys_info` answers. A machine that is offline is an answer too: the part that is not there is null, and `missing` says why."""
+        return await self._on_server("machine_info", sm.MachineInfoOut, deadline)
 
     async def agent_cancel(self, *, deadline: float | None = None, **args: Unpack[a.AgentCancelArgs]) -> m.AgentCancelOut:
         """Stops a running agent_prompt by its task. What the agent did until then stays done.

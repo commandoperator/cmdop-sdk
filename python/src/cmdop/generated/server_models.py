@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -251,20 +251,10 @@ class SessionView(BaseModel):
     vendor: str
 
 
-class Activity(BaseModel):
-    calls: int = Field(..., ge=0)
-    """
-    Tool calls the server could read made to it since `since`; calls from a paired client,
-    encrypted end to end, are not counted.
-    """
-    since: int = Field(..., ge=0)
-    """
-    Unix seconds.
-    """
-    tasks: int = Field(..., ge=0)
-    """
-    Tasks started on the machine since `since`.
-    """
+class Disk(BaseModel):
+    available: int = Field(..., ge=0)
+    mount: str
+    total: int = Field(..., ge=0)
 
 
 class LinkRate(BaseModel):
@@ -349,6 +339,68 @@ class LinkView(BaseModel):
     """
     How fast the line between the computer and this server is, learned from files and previews
     that crossed it. Left out until one was large enough to show it: not known, not slow.
+    """
+
+
+class SysInfoOut(BaseModel):
+    arch: str
+    """
+    `aarch64`, `x86_64`.
+    """
+    commit: str | None = None
+    """
+    The commit that program was built from, 12 hex digits. Absent from an older program and
+    from a build made outside git.
+    """
+    cpus: int = Field(..., ge=0)
+    dirty: bool | None = None
+    """
+    That build had changes not in `commit` (a developer's build).
+    """
+    disks: list[Disk]
+    """
+    Mounted file systems with their space, in bytes.
+    """
+    home: str | None = None
+    hostname: str
+    kernel: str | None = None
+    memory_available: int = Field(..., ge=0)
+    memory_total: int = Field(..., ge=0)
+    os: str
+    """
+    `macos`, `linux`, `windows`.
+    """
+    os_version: str | None = None
+    """
+    OS release, for example `15.5` or `Ubuntu 24.04`.
+    """
+    program: str | None = None
+    """
+    The version of the cmdop program that answered, `0.1.18`. Absent from an older program.
+    """
+    uptime: int = Field(..., ge=0)
+    """
+    Seconds since boot.
+    """
+    user: str | None = None
+    """
+    The user the machine program runs as.
+    """
+
+
+class Activity(BaseModel):
+    calls: int = Field(..., ge=0)
+    """
+    Tool calls the server could read made to it since `since`; calls from a paired client,
+    encrypted end to end, are not counted.
+    """
+    since: int = Field(..., ge=0)
+    """
+    Unix seconds.
+    """
+    tasks: int = Field(..., ge=0)
+    """
+    Tasks started on the machine since `since`.
     """
 
 
@@ -477,6 +529,23 @@ class HistorySearchOut(BaseModel):
     tasks: list[ShownTask] | None = None
 
 
+class Missing(BaseModel):
+    """
+    Why a part of the answer is null. A part that is there has no word here.
+    """
+
+    ip: (
+        Literal[
+            "needs_sdk", "needs_exec", "needs_network", "offline", "paused", "not_seen"
+        ]
+        | str
+        | None
+    ) = None
+    system: (
+        Literal["offline", "paused", "denied", "timed_out", "failed"] | str | None
+    ) = None
+
+
 class Place(BaseModel):
     """
     Where the edge saw a machine. Never "where you are": the edge's country and town of the address
@@ -496,6 +565,194 @@ class Place(BaseModel):
     Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
     server directly, past the edge, and has the place the server's operator set (`place` and
     `city` in `server.toml`): "beside the server", not an observation of the machine.
+    """
+
+
+class MachineInfoOut(BaseModel):
+    """
+    What `machine_info` returns.
+    """
+
+    arch: str
+    """
+    `aarch64`, `x86_64`.
+    """
+    id: str
+    ip: str | None = None
+    """
+    The internet address its link comes from: at home the router's, behind a VPN the VPN's, so it
+    is not always one to connect to. Null when `missing.ip` says why.
+    """
+    kind: Literal["laptop", "desktop", "container", "vm", "server"] | str | None = None
+    """
+    What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`); null when it
+    did not say.
+    """
+    label: str | None = None
+    """
+    The name its owner gave it on the page; null when none, and `name` is `own_name`.
+    """
+    last_seen: int = Field(..., ge=0)
+    """
+    Unix seconds of the last message from the machine.
+    """
+    link: LinkView | None = None
+    """
+    How good its link is; null while it is offline and when it was not measured lately.
+    """
+    missing: Missing
+    """
+    Why a part above is null.
+    """
+    name: str
+    """
+    What to call it: the name its owner gave it on the page, else the machine's own.
+    """
+    os: str
+    """
+    `macos`, `linux`, `windows`.
+    """
+    own_name: str
+    """
+    The name the machine gives itself.
+    """
+    place: Place | None = None
+    """
+    The country its link comes from; null while it is offline and when it is not known.
+    """
+    program: str
+    """
+    The version of the cmdop program there.
+    """
+    state: Literal["online", "stale", "offline", "paused"] | str = Field(
+        ..., title="Presence"
+    )
+    """
+    Whether it can take a call now: `online`, `stale`, `offline` or `paused`. Only `online`
+    takes calls; for any other, tell the user instead of retrying.
+    """
+    system: SysInfoOut | None = None
+    """
+    What the computer says of itself, as `sys_info` answers; null when `missing.system` says why.
+    """
+
+
+class MachineRow(BaseModel):
+    """
+    One row of `machines_list`: the machine as `/api/v1/machines` shows it, and its activity.
+    """
+
+    activity: Activity | None = None
+    """
+    The last 7 days' counts; absent when the server's store could not count them.
+    """
+    arch: str
+    behind: bool | None = None
+    """
+    Whether a newer CMDOP release than `program` is published. Null when this server cannot
+    say (it does not follow releases, as a self-hosted server may not) or `program` is not a
+    release version.
+    """
+    box_key: str | None = None
+    """
+    The machine's key for sealed calls. A client trusts it only with `box_sig`, checked
+    against the machine id it pinned.
+    """
+    box_sig: str | None = None
+    commit: str | None = None
+    """
+    The commit its program was built from (12 hex digits), as it said on its current or last
+    link since the server started; null from an older program or before it dialled in.
+    """
+    container_runtime: Literal["docker", "podman", "lxc", "kubernetes"] | str | None = (
+        None
+    )
+    """
+    What runs it when `kind` is `container` (`docker`, `podman`, `lxc`, `kubernetes`), as it
+    said on its last link. Left out when it did not say: an older program, another kind, or it
+    could not tell (containerd alone, systemd-nspawn).
+    """
+    dirty: bool
+    """
+    Its program had changes not in `commit` (a developer's build). Not required in the
+    document, so a client also reads a row from an older server, which sends none.
+    """
+    epoch: int = Field(..., ge=0)
+    id: str
+    kind: Literal["laptop", "desktop", "container", "vm", "server"] | str | None = None
+    """
+    What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`), as it said
+    on its last link. Left out when it did not say: an older program, or it could not tell.
+    """
+    label: str | None = None
+    """
+    The name its owner gave it on the page; null when none, and `name` is `own_name`.
+    """
+    last_seen: int = Field(..., ge=0)
+    """
+    Unix seconds of the last message from the machine.
+    """
+    link: LinkView | None = None
+    """
+    How good its link is, as the machine measured its keepalive round trips (machine presence
+    P6). Left out while it is offline, before its first measurement on this link, when the last
+    one is older than three minutes, and from a program that does not measure (before 0.1.32).
+    """
+    name: str
+    """
+    What to call it: the name its owner gave it on the page, else the machine's own.
+    """
+    newest_release: str | None = None
+    """
+    The newest published CMDOP release this server knows, `0.1.10`; null when it knows none.
+    The same on every row.
+    """
+    online: bool
+    """
+    It has a live link (it may still be `stale` or `paused`; `state` says whether it can
+    take a call).
+    """
+    os: str
+    own_name: str
+    """
+    The name the machine gives itself (`machine.json` `name`), from its last `Hello`.
+    """
+    paused: bool | None = None
+    """
+    Whether its owner paused it (no tool runs there), as the machine reported on its live
+    link; null while it is offline, or when its program is too old to report.
+    """
+    place: Place | None = None
+    """
+    Where the edge saw its live link (world map R2); null while offline or when the edge gave
+    no country. Not required: an older server sends none.
+    """
+    program: str
+    since: int = Field(..., ge=0)
+    """
+    Unix seconds: when the current link came up, or when the machine was last seen.
+    """
+    state: Literal["online", "stale", "offline", "paused"] | str = Field(
+        ..., title="Presence"
+    )
+    """
+    Whether it can take a call now: `online`, `stale`, `offline` or `paused`. Only `online`
+    takes calls; for any other, tell the user instead of retrying.
+    """
+    stop: Literal["stopping", "stopped", "not_confirmed"] | str | None = None
+    """
+    How far that stop has come, as the machine checked it; null while it is not paused, and when
+    it did not say (an older program, or a stop from before its start): then it is plain paused.
+    """
+    tools: list[str]
+    """
+    Tools the machine runs, as it announced them on its current or last link.
+    """
+    unpaired_risks: list[str] | None = None
+    """
+    Risk classes a call from the page or MCP may use on this machine: what its own ceiling
+    allows, which no agent's grant can exceed. As the machine reported on its live link; null
+    while it is offline, or when its program is too old to report.
     """
 
 
@@ -666,124 +923,5 @@ class TasksListOut(BaseModel):
     tasks: list[ShownTask]
     """
     Tasks started through cmdop that still run.
-    """
-
-
-class MachineRow(BaseModel):
-    """
-    One row of `machines_list`: the machine as `/api/v1/machines` shows it, and its activity.
-    """
-
-    activity: Activity | None = None
-    """
-    The last 7 days' counts; absent when the server's store could not count them.
-    """
-    arch: str
-    behind: bool | None = None
-    """
-    Whether a newer CMDOP release than `program` is published. Null when this server cannot
-    say (it does not follow releases, as a self-hosted server may not) or `program` is not a
-    release version.
-    """
-    box_key: str | None = None
-    """
-    The machine's key for sealed calls. A client trusts it only with `box_sig`, checked
-    against the machine id it pinned.
-    """
-    box_sig: str | None = None
-    commit: str | None = None
-    """
-    The commit its program was built from (12 hex digits), as it said on its current or last
-    link since the server started; null from an older program or before it dialled in.
-    """
-    container_runtime: Literal["docker", "podman", "lxc", "kubernetes"] | str | None = (
-        None
-    )
-    """
-    What runs it when `kind` is `container` (`docker`, `podman`, `lxc`, `kubernetes`), as it
-    said on its last link. Left out when it did not say: an older program, another kind, or it
-    could not tell (containerd alone, systemd-nspawn).
-    """
-    dirty: bool
-    """
-    Its program had changes not in `commit` (a developer's build). Not required in the
-    document, so a client also reads a row from an older server, which sends none.
-    """
-    epoch: int = Field(..., ge=0)
-    id: str
-    kind: Literal["laptop", "desktop", "container", "vm", "server"] | str | None = None
-    """
-    What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`), as it said
-    on its last link. Left out when it did not say: an older program, or it could not tell.
-    """
-    label: str | None = None
-    """
-    The name its owner gave it on the page; null when none, and `name` is `own_name`.
-    """
-    last_seen: int = Field(..., ge=0)
-    """
-    Unix seconds of the last message from the machine.
-    """
-    link: LinkView | None = None
-    """
-    How good its link is, as the machine measured its keepalive round trips (machine presence
-    P6). Left out while it is offline, before its first measurement on this link, when the last
-    one is older than three minutes, and from a program that does not measure (before 0.1.32).
-    """
-    name: str
-    """
-    What to call it: the name its owner gave it on the page, else the machine's own.
-    """
-    newest_release: str | None = None
-    """
-    The newest published CMDOP release this server knows, `0.1.10`; null when it knows none.
-    The same on every row.
-    """
-    online: bool
-    """
-    It has a live link (it may still be `stale` or `paused`; `state` says whether it can
-    take a call).
-    """
-    os: str
-    own_name: str
-    """
-    The name the machine gives itself (`machine.json` `name`), from its last `Hello`.
-    """
-    paused: bool | None = None
-    """
-    Whether its owner paused it (no tool runs there), as the machine reported on its live
-    link; null while it is offline, or when its program is too old to report.
-    """
-    place: Place | None = None
-    """
-    Where the edge saw its live link (world map R2); null while offline or when the edge gave
-    no country. Not required: an older server sends none.
-    """
-    program: str
-    since: int = Field(..., ge=0)
-    """
-    Unix seconds: when the current link came up, or when the machine was last seen.
-    """
-    state: Literal["online", "stale", "offline", "paused"] | str = Field(
-        ..., title="Presence"
-    )
-    """
-    Whether it can take a call now: `online`, `stale`, `offline` or `paused`. Only `online`
-    takes calls; for any other, tell the user instead of retrying.
-    """
-    stop: Literal["stopping", "stopped", "not_confirmed"] | str | None = None
-    """
-    How far that stop has come, as the machine checked it; null while it is not paused, and when
-    it did not say (an older program, or a stop from before its start): then it is plain paused.
-    """
-    tools: list[str]
-    """
-    Tools the machine runs, as it announced them on its current or last link.
-    """
-    unpaired_risks: list[str] | None = None
-    """
-    Risk classes a call from the page or MCP may use on this machine: what its own ceiling
-    allows, which no agent's grant can exceed. As the machine reported on its live link; null
-    while it is offline, or when its program is too old to report.
     """
 

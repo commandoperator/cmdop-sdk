@@ -22,6 +22,7 @@ from ._sealing import Sealing
 from .carriers import Carrier, HttpCarrier, Json
 from .carriers._carrier import is_answer
 from .generated.call import OutputChunk
+from .generated.rows import MachineRow
 from .generated.server import ServerTools
 from .generated.tools import Tools
 
@@ -68,12 +69,17 @@ def request(tool: str, args: dict[str, Any], machine: str | None, deadline: floa
 
 
 def refuse_unsealed(tool: str) -> None:
-    """On a client that seals: refuses the one server tool that goes on to a machine. It cannot be sealed yet, and this
-    client was asked to send nothing in clear."""
+    """On a client that seals: refuses the server tools that go on to a machine. They cannot be sealed yet, and this
+    client was asked to have nothing in clear."""
     if tool == "capability_call":
         raise CmdopError(
             "not_sealable",
             "a capability cannot be called end to end yet; refusing to send it in clear. Call it from a client without e2e",
+        )
+    if tool == "machine_info":
+        raise CmdopError(
+            "not_sealable",
+            "machine_info cannot be answered end to end yet; call sys_info, or use a client without e2e",
         )
 
 
@@ -170,7 +176,7 @@ def still_asked(tool: str, out: Any) -> str | None:
 
 class Machine(Tools):
     """One machine: every tool as a method (`box.fs_read(path=...)`), under its group (`box.fs.read(path=...)`), and the
-    short forms (`run`, `stream`, `screenshot`), all generated (`generated/tools.py`)."""
+    short forms (`run`, `stream`, `screenshot`, `info`), all generated (`generated/tools.py`)."""
 
     def __init__(self, client: Client, name: str | None) -> None:
         self._client = client
@@ -181,6 +187,10 @@ class Machine(Tools):
 
     def _stream(self, name: str, args: dict[str, Any], out: type[T], deadline: float | None) -> Run[T]:
         return self._client.stream(name, args, machine=self.name, deadline=deadline, out=out)
+
+    def _on_server(self, name: str, out: type[T], deadline: float | None) -> T:
+        found: T = self._client._server(name, {} if self.name is None else {"machine": self.name}, out, deadline)  # pyright: ignore[reportPrivateUsage]
+        return found
 
 
 class Client(ServerTools):
@@ -198,8 +208,13 @@ class Client(ServerTools):
         """Which carrier is in use (`"http"`, …): what `auto` picked."""
         return self.carrier_impl.name
 
-    def machines(self) -> list[Json]:
-        """The workspace's machines: name, id, online, os, tools."""
+    def machines(self) -> list[MachineRow]:
+        """The workspace's machines, each a dictionary: `row["name"]`, `row["id"]`, `row["online"]`. For one of them,
+        with its system and address: `machine(name).info()`."""
+        rows: list[MachineRow] = settle(self.carrier_impl.machines())
+        return rows
+
+    def _rows(self) -> list[Json]:
         rows: list[Json] = settle(self.carrier_impl.machines())
         return rows
 
@@ -218,7 +233,7 @@ class Client(ServerTools):
         req = request(tool, args, machine, deadline)
         if self._sealer is None:
             return settle(self.carrier_impl.call(req))
-        sealed, replies = self._sealer.seal(req, self.machines(), time.time())
+        sealed, replies = self._sealer.seal(req, self._rows(), time.time())
         answer = self.carrier_impl.call(sealed)
         return settle(inherit_observation(answer, self._sealer.open_answer(answer, replies)))
 
@@ -259,7 +274,7 @@ class Client(ServerTools):
             lines = iter(self.carrier_impl.stream(req))
         else:
             sealer = self._sealer
-            sealed, replies = sealer.seal(req, self.machines(), time.time())
+            sealed, replies = sealer.seal(req, self._rows(), time.time())
             lines = (inherit_observation(line, sealer.open_line(line, replies)) for line in self.carrier_impl.stream(sealed))
         return Run(lines, out.model_validate if out is not None else (lambda v: v))
 

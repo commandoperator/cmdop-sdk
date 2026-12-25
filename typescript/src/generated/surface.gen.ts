@@ -1,9 +1,10 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Every tool under its group (`box.fs.read` is `fs_read`), and the short forms of `gen/forms.json`. */
 
 import type { Run } from "../client.ts";
 import type { Screenshot } from "../screen.ts";
+import type { ServerToolMap, ServerToolName } from "./server.gen.ts";
 import type { ToolMap, ToolName } from "./tools.gen.ts";
 
 /** Group, then method, then the tool it calls. */
@@ -53,6 +54,9 @@ export const FORMS = [
   { name: "screenshot", tool: "screen_capture", positional: [], stream: false, result: "screenshot" },
 ] as const satisfies readonly FormSpec[];
 
+/** The short forms that ask the server about the machine, each with the tool it calls. */
+export const MACHINE_FORMS = [{"name":"info","tool":"machine_info"}] as const satisfies readonly { name: string; tool: ServerToolName }[];
+
 /** The short forms as methods; `O` is the per-call options type. */
 export type Forms<O> = {
   /** `exec_run` with a shell command line. */
@@ -61,4 +65,6 @@ export type Forms<O> = {
   stream(command: string, args?: Omit<ToolMap["exec_run"]["args"], "command" | "argv">, opts?: O): Run<ToolMap["exec_run"]["out"]>;
   /** `screen_capture` with the picture decoded. Needs the `screen` grant and `screen` in the machine's ceiling. */
   screenshot(args?: ToolMap["screen_capture"]["args"], opts?: O): Promise<Screenshot>;
+  /** Everything about this machine in one call: its name, state, place and `ip`, and in `system` what `sys_info` answers. A machine that is offline is an answer too: the part that is not there is null, and `missing` says why. */
+  info(opts?: O): Promise<ServerToolMap["machine_info"]["out"]>;
 };

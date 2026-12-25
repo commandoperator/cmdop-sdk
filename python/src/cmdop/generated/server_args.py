@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -227,6 +227,13 @@ class HistorySearchArgs(TypedDict):
     """
 
 
+class MachineInfoArgs(TypedDict):
+    machine: NotRequired[str | None]
+    """
+    The computer: its name or id. Left out: the only one that is online.
+    """
+
+
 class MachinesListArgs(TypedDict):
     """
     No arguments.
@@ -236,12 +243,11 @@ class MachinesListArgs(TypedDict):
 class PageLinkArgs(TypedDict):
     id: NotRequired[str | None]
     """
-    One record in it, by the id other tools give: a task's, a preview's, a computer's; in
-    `activity` a call as `call-<id>`.
+    One record in it, by the id other tools give: a task's, a preview's, a computer's.
     """
     machine: NotRequired[str | None]
     """
-    Only this computer's part of the page, by its id: for activity, tasks and the like.
+    Only this computer's part of the page, by its id: for activity, previews and the like.
     """
     page: str
     """

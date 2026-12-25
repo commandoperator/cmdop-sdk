@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
 """The tools the server answers itself, as methods of `Client` and `AsyncClient`. No machine, never sealed.
 `capability_call` goes on to a machine, so a client that seals refuses it."""
 
@@ -23,6 +23,7 @@ SERVER_TOOLS: dict[str, str] = {
     "feedback_send": "Tell CMDOP's developers",
     "fs_share": "Share a file",
     "history_search": "Search history",
+    "machine_info": "Show one machine",
     "machines_list": "List machines",
     "page_link": "Link to Workspace",
     "preview_open": "Open a preview in your browser",
@@ -77,8 +78,12 @@ class ServerTools:
         return self._server("fs_share", dict(args), sm.FsShareOut, deadline)
 
     def history_search(self, *, deadline: float | None = None, **args: Unpack[sa.HistorySearchArgs]) -> sm.HistorySearchOut:
-        """Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search."""
+        """Past tasks, calls and agent sessions by machine, author, task, time and text. Call arguments: journal_search."""
         return self._server("history_search", dict(args), sm.HistorySearchOut, deadline)
+
+    def machine_info(self, *, deadline: float | None = None, **args: Unpack[sa.MachineInfoArgs]) -> sm.MachineInfoOut:
+        """One machine: its row and sys_info, offline too."""
+        return self._server("machine_info", dict(args), sm.MachineInfoOut, deadline)
 
     def machines_list(self, *, deadline: float | None = None, **args: Unpack[sa.MachinesListArgs]) -> list[sm.MachineRow]:
         """The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`, `link`. Only online ones take calls."""
@@ -89,11 +94,11 @@ class ServerTools:
         return self._server("page_link", dict(args), sm.PageLinkOut, deadline)
 
     def preview_open(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewOpenArgs]) -> sm.PreviewOpenOut:
-        """Open a name from previews_list in your own browser. Navigate to the returned URL directly. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min."""
+        """Open a name from previews_list in your own browser. Navigate to the returned URL. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min."""
         return self._server("preview_open", dict(args), sm.PreviewOpenOut, deadline)
 
     def previews_list(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewsListArgs]) -> list[sm.PreviewRow]:
-        """Find previews on machines you can reach. Needs 'Open previews' (http). To test one in your browser, pass its name to preview_open."""
+        """Find previews on machines you can reach. Needs 'Open previews' (http). To test one, pass its name to preview_open."""
         return self._server("previews_list", dict(args), list[sm.PreviewRow], deadline)
 
     def showtime_guide(self, *, deadline: float | None = None, **args: Unpack[sa.ShowtimeGuideArgs]) -> str:
@@ -158,8 +163,12 @@ class AsyncServerTools:
         return await self._server("fs_share", dict(args), sm.FsShareOut, deadline)
 
     async def history_search(self, *, deadline: float | None = None, **args: Unpack[sa.HistorySearchArgs]) -> sm.HistorySearchOut:
-        """Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search."""
+        """Past tasks, calls and agent sessions by machine, author, task, time and text. Call arguments: journal_search."""
         return await self._server("history_search", dict(args), sm.HistorySearchOut, deadline)
+
+    async def machine_info(self, *, deadline: float | None = None, **args: Unpack[sa.MachineInfoArgs]) -> sm.MachineInfoOut:
+        """One machine: its row and sys_info, offline too."""
+        return await self._server("machine_info", dict(args), sm.MachineInfoOut, deadline)
 
     async def machines_list(self, *, deadline: float | None = None, **args: Unpack[sa.MachinesListArgs]) -> list[sm.MachineRow]:
         """The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`, `link`. Only online ones take calls."""
@@ -170,11 +179,11 @@ class AsyncServerTools:
         return await self._server("page_link", dict(args), sm.PageLinkOut, deadline)
 
     async def preview_open(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewOpenArgs]) -> sm.PreviewOpenOut:
-        """Open a name from previews_list in your own browser. Navigate to the returned URL directly. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min."""
+        """Open a name from previews_list in your own browser. Navigate to the returned URL. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min."""
         return await self._server("preview_open", dict(args), sm.PreviewOpenOut, deadline)
 
     async def previews_list(self, *, deadline: float | None = None, **args: Unpack[sa.PreviewsListArgs]) -> list[sm.PreviewRow]:
-        """Find previews on machines you can reach. Needs 'Open previews' (http). To test one in your browser, pass its name to preview_open."""
+        """Find previews on machines you can reach. Needs 'Open previews' (http). To test one, pass its name to preview_open."""
         return await self._server("previews_list", dict(args), list[sm.PreviewRow], deadline)
 
     async def showtime_guide(self, *, deadline: float | None = None, **args: Unpack[sa.ShowtimeGuideArgs]) -> str:

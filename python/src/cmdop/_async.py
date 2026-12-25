@@ -17,6 +17,7 @@ from ._long_call import PAUSE_SECS, STOP_SECS, LongCall
 from ._sealing import Sealing
 from .carriers import AsyncCarrier, AsyncHttpCarrier, Json
 from .carriers._carrier import is_answer
+from .generated.rows import MachineRow
 from .generated.server import AsyncServerTools
 from .generated.tools import AsyncTools
 
@@ -81,6 +82,10 @@ class AsyncMachine(AsyncTools):
     def _stream(self, name: str, args: dict[str, Any], out: type[T], deadline: float | None) -> AsyncRun[T]:
         return self._client.stream(name, args, machine=self.name, deadline=deadline, out=out)
 
+    async def _on_server(self, name: str, out: type[T], deadline: float | None) -> T:
+        found: T = await self._client._server(name, {} if self.name is None else {"machine": self.name}, out, deadline)  # pyright: ignore[reportPrivateUsage]
+        return found
+
 
 class AsyncClient(AsyncServerTools):
     """`Client`, awaited. The server's own tools are its methods (`await cmdop.showtime_guide()`)."""
@@ -93,7 +98,11 @@ class AsyncClient(AsyncServerTools):
     def carrier(self) -> str:
         return self.carrier_impl.name
 
-    async def machines(self) -> list[Json]:
+    async def machines(self) -> list[MachineRow]:
+        rows: list[MachineRow] = settle(await self.carrier_impl.machines())
+        return rows
+
+    async def _rows(self) -> list[Json]:
         rows: list[Json] = settle(await self.carrier_impl.machines())
         return rows
 
@@ -110,7 +119,7 @@ class AsyncClient(AsyncServerTools):
         req = request(tool, args, machine, deadline)
         if self._sealer is None:
             return settle(await self.carrier_impl.call(req))
-        sealed, replies = self._sealer.seal(req, await self.machines(), time.time())
+        sealed, replies = self._sealer.seal(req, await self._rows(), time.time())
         answer = await self.carrier_impl.call(sealed)
         return settle(inherit_observation(answer, self._sealer.open_answer(answer, replies)))
 
@@ -153,7 +162,7 @@ class AsyncClient(AsyncServerTools):
     async def _sealed_lines(self, req: Json) -> AsyncIterator[Json]:
         sealer = self._sealer
         assert sealer is not None
-        sealed, replies = sealer.seal(req, await self.machines(), time.time())
+        sealed, replies = sealer.seal(req, await self._rows(), time.time())
         async for line in self.carrier_impl.stream(sealed):
             yield inherit_observation(line, sealer.open_line(line, replies))
 

@@ -19,7 +19,7 @@
 
 import type { Answer, CallRequest, ErrorCode, OutputChunk, StreamLine } from "./generated/call.gen.ts";
 import { SERVER_FORMS, SERVER_TOOL_NAMES, type ServerMethods, type ServerToolMap, type ServerToolName } from "./generated/server.gen.ts";
-import { FORMS, GROUPS, type Forms, type Groups } from "./generated/surface.gen.ts";
+import { FORMS, GROUPS, MACHINE_FORMS, type Forms, type Groups } from "./generated/surface.gen.ts";
 import { TOOL_NAMES, type ExecRunOut, type ToolMap, type ToolName } from "./generated/tools.gen.ts";
 import { CarrierError, type Carrier, type MachineRow } from "./carriers/carrier.ts";
 import { httpCarrier } from "./carriers/http.ts";
@@ -102,7 +102,7 @@ type ToolMethods = {
 
 /**
  * One machine: every tool as a method (`box.fs_read({ path })`), under its group (`box.fs.read({ path })`), and the
- * short forms (`run`, `stream`, `screenshot`), all generated (`generated/surface.gen.ts`).
+ * short forms (`run`, `stream`, `screenshot`, `info`), all generated (`generated/surface.gen.ts`).
  */
 export type Machine = ToolMethods & Groups<Omit<CallOpts, "machine">> & Forms<Omit<CallOpts, "machine">>;
 
@@ -322,13 +322,20 @@ export function connect(opts: ConnectOptions = {}): Client {
         return f.stream ? stream(f.tool, args, o) : call(f.tool, args, o).then((r) => DECODE[f.result](r as never));
       };
     }
+    for (const f of MACHINE_FORMS) {
+      out[f.name] = (o?: Omit<CallOpts, "machine">) => server(f.tool, (name === undefined ? {} : { machine: name }) as never, o);
+    }
     return out as Machine;
   }
 
-  /** The one server tool that goes on to a machine. It cannot be sealed yet, and a client that seals sends nothing in clear. */
+  /** The server tools that go on to a machine. They cannot be sealed yet, and a client that seals has nothing in clear. */
   function refuseUnsealed(tool: ServerToolName): void {
-    if (tool === "capability_call" && opts.e2e) {
+    if (!opts.e2e) return;
+    if (tool === "capability_call") {
       throw new CmdopError("not_sealable", "a capability cannot be called end to end yet; refusing to send it in clear. Call it from a client without e2e");
+    }
+    if (tool === "machine_info") {
+      throw new CmdopError("not_sealable", "machine_info cannot be answered end to end yet; call sys_info, or use a client without e2e");
     }
   }
 

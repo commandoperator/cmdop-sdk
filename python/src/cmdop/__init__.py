@@ -18,6 +18,7 @@ from ._upload import UploadError, UploadProgress, upload_file, upload_file_async
 from ._version import __version__
 from .carriers import AsyncMemoryCarrier, MemoryCarrier
 from .generated.call import ENVELOPE_MAX_BYTES, ERROR_CODES, PIECE_MAX_BYTES
+from .generated.rows import MachineRow
 from .generated.server import SERVER_TOOLS
 from .generated.tools import GROUPS, TOOLS
 
@@ -38,6 +39,7 @@ __all__ = [
     "CmdopError",
     "DecodedImage",
     "Machine",
+    "MachineRow",
     "MemoryCarrier",
     "Piece",
     "Run",

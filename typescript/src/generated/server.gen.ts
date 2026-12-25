@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 a4c5ae99f27f2fec, cmdop 0.1.69) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `access_get`. No arguments. */
 export type AccessGetArgs = Record<string, never>;
@@ -228,6 +228,54 @@ export type HistorySearchOut = {
   tasks?: ShownTask[] | null;
 };
 
+/** Arguments of `machine_info`. */
+export type MachineInfoArgs = {
+  /** The computer: its name or id. Left out: the only one that is online. */
+  machine?: string | null;
+};
+
+/** What `machine_info` returns. */
+export type MachineInfoOut = {
+  /** `aarch64`, `x86_64`. */
+  arch: string;
+  id: string;
+  /**
+   * The internet address its link comes from: at home the router's, behind a VPN the VPN's, so it
+   * is not always one to connect to. Null when `missing.ip` says why.
+   */
+  ip?: string | null;
+  /**
+   * What kind of computer it is (`container`, `vm`, `laptop`, `desktop`, `server`); null when it
+   * did not say.
+   */
+  kind?: MachineKind | null;
+  /** The name its owner gave it on the page; null when none, and `name` is `own_name`. */
+  label?: string | null;
+  /** Unix seconds of the last message from the machine. */
+  last_seen: number;
+  /** How good its link is; null while it is offline and when it was not measured lately. */
+  link?: LinkView | null;
+  /** Why a part above is null. */
+  missing: Missing;
+  /** What to call it: the name its owner gave it on the page, else the machine's own. */
+  name: string;
+  /** `macos`, `linux`, `windows`. */
+  os: string;
+  /** The name the machine gives itself. */
+  own_name: string;
+  /** The country its link comes from; null while it is offline and when it is not known. */
+  place?: Place | null;
+  /** The version of the cmdop program there. */
+  program: string;
+  /**
+   * Whether it can take a call now: `online`, `stale`, `offline` or `paused`. Only `online`
+   * takes calls; for any other, tell the user instead of retrying.
+   */
+  state: Presence;
+  /** What the computer says of itself, as `sys_info` answers; null when `missing.system` says why. */
+  system?: SysInfoOut | null;
+};
+
 /** Arguments of `machines_list`. No arguments. */
 export type MachinesListArgs = Record<string, never>;
 
@@ -236,12 +284,9 @@ export type MachinesListOut = MachineRow[];
 
 /** Arguments of `page_link`. */
 export type PageLinkArgs = {
-  /**
-   * One record in it, by the id other tools give: a task's, a preview's, a computer's; in
-   * `activity` a call as `call-<id>`.
-   */
+  /** One record in it, by the id other tools give: a task's, a preview's, a computer's. */
   id?: string | null;
-  /** Only this computer's part of the page, by its id: for activity, tasks and the like. */
+  /** Only this computer's part of the page, by its id: for activity, previews and the like. */
   machine?: string | null;
   /** The page. */
   page: string;
@@ -366,6 +411,44 @@ export type Kind = "problem" | "friction" | "idea" | "docs";
 /** A link's lifetime. */
 export type Lifetime = "1h" | "1d" | "7d";
 
+/** One measurement of a machine's link, as the server last received it. */
+export type LinkView = {
+  /** Unix seconds when the server received it. */
+  at: number;
+  /**
+   * Why, beside `fair` and `poor`: `far` (it is always this slow: nothing is wrong), `uneven`,
+   * `losing` (pings get no answer) or `slow_now` (slower than it can be). Left out when it is
+   * not known, and from an older program.
+   */
+  cause?: Cause | null;
+  /**
+   * The connection keeps breaking and comes back, whatever the numbers say; then the grade is
+   * `poor` with no cause. Left out otherwise.
+   */
+  dropping?: boolean;
+  /**
+   * `measuring`, `good`, `fair` or `poor`; the machine worsens it at once and improves it only
+   * after it held.
+   */
+  grade: Grade;
+  /** How much the round trip varies, milliseconds. */
+  jitter_ms: number;
+  /** Share of the machine's last 20 pings that got no answer in time, 0–100. */
+  loss_pct: number;
+  /** The fastest round trip since it connected, milliseconds: what the distance alone takes. */
+  min_rtt_ms?: number | null;
+  /** The smoothed round trip from the machine to this server and back, milliseconds. */
+  rtt_ms: number;
+  /**
+   * How fast the line between the computer and this server is, learned from files and previews
+   * that crossed it. Left out until one was large enough to show it: not known, not slow.
+   */
+  speed?: LinkSpeed | null;
+};
+
+/** The kind of computer a machine runs on. */
+export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server";
+
 /** One row of `machines_list`: the machine as `/api/v1/machines` shows it, and its activity. */
 export type MachineRow = {
   /** The last 7 days' counts; absent when the server's store could not count them. */
@@ -464,6 +547,12 @@ export type MachineRow = {
   unpaired_risks?: string[] | null;
 };
 
+/** Why a part of the answer is null. A part that is there has no word here. */
+export type Missing = {
+  ip?: NoIp | null;
+  system?: NoSystem | null;
+};
+
 /** The operating systems with notes. Windows has none until it has a machine program (V4). */
 export type Os = "macos" | "linux";
 
@@ -476,6 +565,26 @@ export type Picture = {
   others: number;
   procs: ProcView[];
 };
+
+/**
+ * Where the edge saw a machine. Never "where you are": the edge's country and town of the address
+ * it served, which a VPN or a relay moves.
+ */
+export type Place = {
+  /** ISO 3166-1 alpha-2, as the edge gave it. */
+  country: string;
+  /** Unix seconds. */
+  observed_at: number;
+  source: PlaceSource;
+};
+
+/**
+ * Whether a machine can take a call now, the one answer the page, the app, MCP, the SDK and the
+ * refusals give (machine-presence V1). It is derived from the time of the machine's last
+ * envelope, never from WebSocket control frames, so a proxy that pings cannot keep a gone
+ * machine looking alive.
+ */
+export type Presence = "online" | "stale" | "offline" | "paused";
 
 /**
  * One preview with its share links, as the server tool `previews_list` gives it to an agent
@@ -590,6 +699,36 @@ export type ShownTask = {
   state: TaskState;
 };
 
+export type SysInfoOut = {
+  /** `aarch64`, `x86_64`. */
+  arch: string;
+  /**
+   * The commit that program was built from, 12 hex digits. Absent from an older program and
+   * from a build made outside git.
+   */
+  commit?: string | null;
+  cpus: number;
+  /** That build had changes not in `commit` (a developer's build). */
+  dirty?: boolean;
+  /** Mounted file systems with their space, in bytes. */
+  disks: Disk[];
+  home?: string | null;
+  hostname: string;
+  kernel?: string | null;
+  memory_available: number;
+  memory_total: number;
+  /** `macos`, `linux`, `windows`. */
+  os: string;
+  /** OS release, for example `15.5` or `Ubuntu 24.04`. */
+  os_version?: string | null;
+  /** The version of the cmdop program that answered, `0.1.18`. Absent from an older program. */
+  program?: string | null;
+  /** Seconds since boot. */
+  uptime: number;
+  /** The user the machine program runs as. */
+  user?: string | null;
+};
+
 export type Activity = {
   /**
    * Tool calls the server could read made to it since `since`; calls from a paired client,
@@ -602,8 +741,17 @@ export type Activity = {
   tasks: number;
 };
 
+/** Why a link is `fair` or `poor`. */
+export type Cause = "far" | "uneven" | "losing" | "slow_now" | "unknown";
+
 /** The runtime a container machine runs under. */
 export type ContainerRuntime = ("docker" | "podman") | "lxc" | "kubernetes";
+
+export type Disk = {
+  available: number;
+  mount: string;
+  total: number;
+};
 
 /**
  * A run of the owner's agent dock on that machine (persistent context S4), from the app's
@@ -618,63 +766,32 @@ export type DockRunView = {
   started: number;
 };
 
-/** One measurement of a machine's link, as the server last received it. */
-export type LinkView = {
-  /** Unix seconds when the server received it. */
-  at: number;
-  /**
-   * Why, beside `fair` and `poor`: `far` (it is always this slow: nothing is wrong), `uneven`,
-   * `losing` (pings get no answer) or `slow_now` (slower than it can be). Left out when it is
-   * not known, and from an older program.
-   */
-  cause?: Cause | null;
-  /**
-   * The connection keeps breaking and comes back, whatever the numbers say; then the grade is
-   * `poor` with no cause. Left out otherwise.
-   */
-  dropping?: boolean;
-  /**
-   * `measuring`, `good`, `fair` or `poor`; the machine worsens it at once and improves it only
-   * after it held.
-   */
-  grade: Grade;
-  /** How much the round trip varies, milliseconds. */
-  jitter_ms: number;
-  /** Share of the machine's last 20 pings that got no answer in time, 0–100. */
-  loss_pct: number;
-  /** The fastest round trip since it connected, milliseconds: what the distance alone takes. */
-  min_rtt_ms?: number | null;
-  /** The smoothed round trip from the machine to this server and back, milliseconds. */
-  rtt_ms: number;
-  /**
-   * How fast the line between the computer and this server is, learned from files and previews
-   * that crossed it. Left out until one was large enough to show it: not known, not slow.
-   */
-  speed?: LinkSpeed | null;
-};
-
-/** The kind of computer a machine runs on. */
-export type MachineKind = ("laptop" | "desktop") | "container" | "vm" | "server";
+/** The link in one word. `measuring` until the machine has enough round trips to say. */
+export type Grade = ("measuring" | "good" | "fair" | "poor") | "unknown";
 
 /**
- * Where the edge saw a machine. Never "where you are": the edge's country and town of the address
- * it served, which a VPN or a relay moves.
+ * The speed of the line between a computer and its server, learned from transfers that happened
+ * anyway. A side that is absent is not known.
  */
-export type Place = {
-  /** ISO 3166-1 alpha-2, as the edge gave it. */
-  country: string;
-  /** Unix seconds. */
-  observed_at: number;
-  source: PlaceSource;
+export type LinkSpeed = {
+  /** Toward the computer. */
+  down?: LinkRate | null;
+  /** From the computer. */
+  up?: LinkRate | null;
 };
 
+/** Why the address is not told. */
+export type NoIp = "needs_sdk" | "needs_exec" | "needs_network" | "offline" | "paused" | "not_seen";
+
+/** Why the computer did not say its part. */
+export type NoSystem = "offline" | "paused" | "denied" | "timed_out" | "failed";
+
 /**
- * Whether a machine can take a call now, the one answer the page, the app, MCP, the SDK and the
- * refusals give (machine-presence V1). It is derived from the time of the machine's last
- * envelope, never from WebSocket control frames, so a proxy that pings cannot keep a gone
- * machine looking alive.
+ * Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
+ * server directly, past the edge, and has the place the server's operator set (`place` and
+ * `city` in `server.toml`): "beside the server", not an observation of the machine.
  */
-export type Presence = "online" | "stale" | "offline" | "paused";
+export type PlaceSource = "edge" | "server";
 
 /** A preview's machine. */
 export type PreviewMachine = {
@@ -733,36 +850,6 @@ export type TaskState = "running" | "starting" | "ended" | "failed" | "lost";
 /** Who may open a preview. */
 export type Visibility = "private" | "public";
 
-/** Why a link is `fair` or `poor`. */
-export type Cause = "far" | "uneven" | "losing" | "slow_now" | "unknown";
-
-/** The link in one word. `measuring` until the machine has enough round trips to say. */
-export type Grade = ("measuring" | "good" | "fair" | "poor") | "unknown";
-
-/**
- * The speed of the line between a computer and its server, learned from transfers that happened
- * anyway. A side that is absent is not known.
- */
-export type LinkSpeed = {
-  /** Toward the computer. */
-  down?: LinkRate | null;
-  /** From the computer. */
-  up?: LinkRate | null;
-};
-
-/**
- * Who says where: `edge` (Cloudflare's `CF-IPCountry`), or `server`: the machine linked to the
- * server directly, past the edge, and has the place the server's operator set (`place` and
- * `city` in `server.toml`): "beside the server", not an observation of the machine.
- */
-export type PlaceSource = "edge" | "server";
-
-/** What a check found. Only `answers` says the app answered; only `app_stopped` says it did not. */
-export type ResponseOutcome = "answers" | "app_stopped" | "timeout" | "bad_answer" | "machine_offline" | "machine_paused" | "busy" | "unavailable" | "checking" | "not_checked";
-
-/** Where a share link stands. */
-export type ShareState = "live" | "expired" | "revoked";
-
 /** The speed of the line one way. */
 export type LinkRate = {
   /** Unix seconds of the transfer that showed it. */
@@ -772,6 +859,12 @@ export type LinkRate = {
   /** Bits a second. A file of `size` bytes takes about `size * 11 / bits_per_s` seconds. */
   bits_per_s: number;
 };
+
+/** What a check found. Only `answers` says the app answered; only `app_stopped` says it did not. */
+export type ResponseOutcome = "answers" | "app_stopped" | "timeout" | "bad_answer" | "machine_offline" | "machine_paused" | "busy" | "unavailable" | "checking" | "not_checked";
+
+/** Where a share link stands. */
+export type ShareState = "live" | "expired" | "revoked";
 
 /** Every tool the server answers itself: its arguments and its result. */
 export interface ServerToolMap {
@@ -785,6 +878,7 @@ export interface ServerToolMap {
   feedback_send: { args: FeedbackSendArgs; out: FeedbackSendOut };
   fs_share: { args: FsShareArgs; out: FsShareOut };
   history_search: { args: HistorySearchArgs; out: HistorySearchOut };
+  machine_info: { args: MachineInfoArgs; out: MachineInfoOut };
   machines_list: { args: MachinesListArgs; out: MachinesListOut };
   page_link: { args: PageLinkArgs; out: PageLinkOut };
   preview_open: { args: PreviewOpenArgs; out: PreviewOpenOut };
@@ -806,16 +900,17 @@ export const SERVER_TOOLS = {
   docs_read: { title: "Read the docs", description: "Call before answering how CMDOP works, is set up or is priced: no `path` lists the pages of docs.cmdop.ai; a `path` returns one as Markdown." },
   feedback_send: { title: "Tell CMDOP's developers", description: "Report a problem, friction, idea or wrong docs you hit while using CMDOP to its developers. Read docs_read help/agent-feedback first; never include secrets or file contents." },
   fs_share: { title: "Share a file", description: "A link for the user to one file of a computer, opened on their CMDOP page; audio and video play there. Lasts 1h, 1d (default) or 7d." },
-  history_search: { title: "Search history", description: "Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search." },
+  history_search: { title: "Search history", description: "Past tasks, calls and agent sessions by machine, author, task, time and text. Call arguments: journal_search." },
+  machine_info: { title: "Show one machine", description: "One machine: its row and sys_info, offline too." },
   machines_list: { title: "List machines", description: "The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`, `link`. Only online ones take calls." },
   page_link: { title: "Link to Workspace", description: "Link to a Workspace page or record, for the user." },
-  preview_open: { title: "Open a preview in your browser", description: "Open a name from previews_list in your own browser. Navigate to the returned URL directly. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min." },
-  previews_list: { title: "List previews", description: "Find previews on machines you can reach. Needs 'Open previews' (http). To test one in your browser, pass its name to preview_open." },
+  preview_open: { title: "Open a preview in your browser", description: "Open a name from previews_list in your own browser. Navigate to the returned URL. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min." },
+  previews_list: { title: "List previews", description: "Find previews on machines you can reach. Needs 'Open previews' (http). To test one, pass its name to preview_open." },
   showtime_guide: { title: "Showtime guide", description: "Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines." },
   tasks_list: { title: "List running work", description: "Running work by author: `tasks` started through cmdop, `outside` other processes per machine (agent:claude-code, agent:codex, user). Ended: history_search." },
 } as const satisfies Record<ServerToolName, { title: string; description: string }>;
 
-export const SERVER_TOOL_NAMES = ["access_get","access_reduce","capabilities_list","capability_call","capability_describe","capability_result","docs_read","feedback_send","fs_share","history_search","machines_list","page_link","preview_open","previews_list","showtime_guide","tasks_list"] as const satisfies readonly ServerToolName[];
+export const SERVER_TOOL_NAMES = ["access_get","access_reduce","capabilities_list","capability_call","capability_describe","capability_result","docs_read","feedback_send","fs_share","history_search","machine_info","machines_list","page_link","preview_open","previews_list","showtime_guide","tasks_list"] as const satisfies readonly ServerToolName[];
 
 /** The short forms of the client (`gen/forms.json`, `client_forms`), each with the tool it calls. */
 export const SERVER_FORMS = [{"name":"capability","tool":"capability_call"}] as const satisfies readonly { name: string; tool: ServerToolName }[];
@@ -843,15 +938,17 @@ export interface ServerMethods<O> {
   feedback_send(args: FeedbackSendArgs, opts?: O): Promise<FeedbackSendOut>;
   /** A link for the user to one file of a computer, opened on their CMDOP page; audio and video play there. Lasts 1h, 1d (default) or 7d. */
   fs_share(args: FsShareArgs, opts?: O): Promise<FsShareOut>;
-  /** Past tasks, calls and agent sessions by machine, author, task, time and text, newest first. Call arguments: journal_search. */
+  /** Past tasks, calls and agent sessions by machine, author, task, time and text. Call arguments: journal_search. */
   history_search(args?: HistorySearchArgs, opts?: O): Promise<HistorySearchOut>;
+  /** One machine: its row and sys_info, offline too. */
+  machine_info(args?: MachineInfoArgs, opts?: O): Promise<MachineInfoOut>;
   /** The owner's machines: name, id, `state` (online, stale, paused, offline), `last_seen`, `activity`, `tools`, build, `behind`, `link`. Only online ones take calls. */
   machines_list(args?: MachinesListArgs, opts?: O): Promise<MachinesListOut>;
   /** Link to a Workspace page or record, for the user. */
   page_link(args: PageLinkArgs, opts?: O): Promise<PageLinkOut>;
-  /** Open a name from previews_list in your own browser. Navigate to the returned URL directly. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min. */
+  /** Open a name from previews_list in your own browser. Navigate to the returned URL. A private link signs you in as this agent for that preview. Keep it secret; open within 10 min. */
   preview_open(args: PreviewOpenArgs, opts?: O): Promise<PreviewOpenOut>;
-  /** Find previews on machines you can reach. Needs 'Open previews' (http). To test one in your browser, pass its name to preview_open. */
+  /** Find previews on machines you can reach. Needs 'Open previews' (http). To test one, pass its name to preview_open. */
   previews_list(args?: PreviewsListArgs, opts?: O): Promise<PreviewsListOut>;
   /** Call when the user asks to see what CMDOP can do (a demo or a show), or offer it to a user new to CMDOP: returns a guide for a short live demonstration on their machines. */
   showtime_guide(args?: ShowtimeGuideArgs, opts?: O): Promise<ShowtimeGuideOut>;
