@@ -13,6 +13,7 @@ Source availability does not establish live integration verification.
 | [List a machine's files](../docs/files-and-screen.md) | [files.py](python/files.py) | [files.ts](typescript/files.ts) | `read` | outcome |
 | [Read the demo guide and task summary](../docs/examples.md) | [showtime.py](python/showtime.py) | [showtime.ts](typescript/showtime.ts) | `read` | outcome |
 | [Discover installed agents without prompting](../docs/agents.md) | [agents.py](python/agents.py) | [agents.ts](typescript/agents.ts) | `read` | smoke |
+| [Ask the person at a computer to choose](../docs/machines-and-tools.md) | [ask-person.py](python/ask-person.py) | [ask-person.ts](typescript/ask-person.ts) | `read` | outcome |
 | [List the previews your machines offer](../docs/examples/previews.md) | [previews.py](python/previews.py) | [previews.ts](typescript/previews.ts) | `read` | outcome |
 | [Give the user one file of a computer as a link](../docs/files-and-screen.md) | [fs-share.py](python/fs-share.py) | [fs-share.ts](typescript/fs-share.ts) | `write` | outcome |
 | [Read a build report from a machine-local MCP server](../docs/commands-and-tasks.md) | [local-mcp.py](python/local-mcp.py) | [local-mcp.ts](typescript/local-mcp.ts) | `exec` | outcome |

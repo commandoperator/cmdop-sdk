@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sdkVersion": "3.11.0",
+  "sdkVersion": "4.0.2",
   "examples": [
     {
       "id": "hello",
@@ -79,6 +79,19 @@
       "requiresMachine": false,
       "assertion": "smoke",
       "docsRoute": "/reference/sdk/agents"
+    },
+    {
+      "id": "ask-person",
+      "title": "Ask the person at a computer to choose",
+      "python": "python/ask-person.py",
+      "typescript": "typescript/ask-person.ts",
+      "effects": [
+        "read"
+      ],
+      "default": false,
+      "requiresMachine": true,
+      "assertion": "outcome",
+      "docsRoute": "/reference/sdk/machines-and-tools"
     },
     {
       "id": "previews",

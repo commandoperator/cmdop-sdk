@@ -26,6 +26,11 @@ try {
       console.log(`  ${label}: ${info.os} ${info.arch}, ${info.cpus} CPUs, ${gib(info.memory_available)} of ${gib(info.memory_total)} GiB available${quality}`);
     } catch (error) {
       if (!(error instanceof CmdopError || error instanceof CarrierError)) throw error;
+      if (error instanceof CmdopError && error.code === "denied") {
+        // A normal member of a fleet: its owner lets nothing be read there.
+        console.log(`  ${label}: its settings do not allow reading${quality}`);
+        continue;
+      }
       console.log(`  ${label}: ${error instanceof CmdopError ? error.code : "connection error"}`);
       process.exitCode = 1;
     }

@@ -28,6 +28,9 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(ids["long-command"]["effects"], ["exec"])
         with self.assertRaisesRegex(CatalogError, "opt_in_required"):
             select(self.data, "long-command", {"CMDOP_MACHINE": "fixture"})
+        self.assertFalse(ids["ask-person"]["default"])
+        with self.assertRaisesRegex(CatalogError, "explicit_machine"):
+            select(self.data, "ask-person", {})
         self.assertEqual(ids["fs-share"]["effects"], ["write"])
         with self.assertRaisesRegex(CatalogError, "opt_in_required"):
             select(self.data, "fs-share", {"CMDOP_MACHINE": "fixture"})

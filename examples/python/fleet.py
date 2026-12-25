@@ -20,6 +20,10 @@ with cmdop.connect() as client:
         try:
             info = client.machine(machine.id).sys.info(deadline=15)
         except (cmdop.CmdopError, cmdop.CarrierError) as error:
+            if isinstance(error, cmdop.CmdopError) and error.code == "denied":
+                # A normal member of a fleet: its owner lets nothing be read there.
+                print(f"  {label}: its settings do not allow reading{quality}")
+                continue
             reason = error.code if isinstance(error, cmdop.CmdopError) else "connection error"
             print(f"  {label}: {reason}")
             failed = True
