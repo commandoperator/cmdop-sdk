@@ -10,6 +10,39 @@ Choose a target once, then call its typed tool methods.
 `machine()` without a name asks the server to choose the one online machine; when the choice
 is ambiguous, specify a name or id. An offline machine cannot answer a call.
 
+## Everything about one computer
+
+`info()` gives what CMDOP knows about a computer, in one call. It is in version 4.1.0 and newer for Python and
+TypeScript, and in the Go and Rust betas as `box.Info(ctx)` and `server.info().await?`.
+
+```python
+info = client.machine("<machine>").info()
+print(info.name, info.state, info.os, info.ip)
+if info.system:
+    print(info.system.hostname, info.system.memory_available)
+```
+
+```typescript
+const info = await client.machine("<machine>").info();
+console.log(info.name, info.state, info.os, info.ip, info.system?.hostname);
+```
+
+You get `name`, `own_name`, `os`, `arch`, `kind`, `state`, `program`, `last_seen`, `link` and `place`, the internet address in `ip`,
+and in `system` what [`sys_info`](https://docs.cmdop.ai/reference/tools/sys_info) answers. An offline computer is an answer too, not an error.
+
+What cannot be given is null, and `missing` says why:
+
+| Part | Reason | What it means |
+|---|---|---|
+| `ip` | `needs_exec`, `needs_network` | The token or the computer does not allow running commands, or using the network. A token that only reads gets no address. |
+| `ip` | `needs_sdk` | Asked over MCP. AI apps are not given the address. |
+| `ip` | `not_seen` | The server does not know the address. |
+| `system` | `denied`, `timed_out`, `failed` | The computer does not allow it, did not answer in time, or could not answer. |
+| both | `offline`, `paused` | The computer is not connected, or its owner paused it. |
+
+`ip` is the public address that the computer's connection comes from: at home the router's, behind a VPN the VPN's. It is not always
+an address you can connect to.
+
 ## Machine methods
 
 In TypeScript, `box.fs.read({ path: "/tmp/notes.txt" })` and
@@ -23,32 +56,35 @@ Use `client.call("sys_info", {}, { machine: "<machine>" })` in TypeScript or
 
 ## Ask the person at a machine to choose
 
-When someone requests an on-screen demo, select their online machine and check its
-advertised tools for `stage_show`. This control operation plays the CMDOP opening and
-displays two to four buttons. Give each option a stable ID so changing its label preserves
-the meaning of the response. Here `box` is the selected machine from the quickstart.
+[`person_ask`](https://docs.cmdop.ai/reference/tools/person_ask) shows your question and two to four buttons in a small panel on a Mac. The Mac runs
+CMDOP 0.1.66 or newer with CMDOP Desktop, and its row lists the tool. Reading access is enough. Give each option a stable ID, so
+changing its label keeps the meaning of the answer.
+
+Call it by name. A question that waits longer than 45 seconds returns `waiting` with an `ask`: call again with that `ask` alone.
 
 ```python
-reply = box.stage.show(
-    question="Which demo would you like?",
-    options=[{"id": "files", "label": "Files"}, {"id": "apps", "label": "Apps"}],
-)
-print(reply.answer if reply.outcome == "answered" else reply.outcome)
+args = {"question": "Which report do you want?", "options": [{"id": "day", "label": "Today"}, {"id": "week", "label": "This week"}]}
+reply = client.call("person_ask", args, machine="<machine>")
+while reply["outcome"] == "waiting":
+    reply = client.call("person_ask", {"ask": reply["ask"]}, machine="<machine>")
+print(reply["answer"] if reply["outcome"] == "answered" else reply["outcome"])
 ```
 
 ```typescript
-const reply = await box.stage.show({
-  question: "Which demo would you like?",
-  options: [{ id: "files", label: "Files" }, { id: "apps", label: "Apps" }],
-});
+type Reply = { outcome: string; answer?: string | null; ask?: string | null };
+const args = { question: "Which report do you want?", options: [{ id: "day", label: "Today" }, { id: "week", label: "This week" }] };
+let reply = (await client.call("person_ask", args, { machine: "<machine>" })) as Reply;
+while (reply.outcome === "waiting") {
+  reply = (await client.call("person_ask", { ask: reply.ask }, { machine: "<machine>" })) as Reply;
+}
 console.log(reply.outcome === "answered" ? reply.answer : reply.outcome);
 ```
 
-A connected MCP caller supplies the same question and options in `tools/call`,
-using `params.name = "stage_show"` and the selected `machine` in `params.arguments`.
-The stage waits up to 45 seconds. Handle `closed`, `timeout` and `paused` as outcomes
-without a selection. An answer records the button ID. The identity of the person at
-the screen is unknown.
+The question stays for up to 5 minutes. `closed` means that the person chose "Not now", and `timeout` that nobody answered: go on
+without an answer. An answer is a choice about this question and no permission for anything. The identity of the person at the
+screen is unknown.
+
+The question and `text` together have up to 300 characters, a button up to 24; more is refused. The machine needs CMDOP 0.1.66 or newer.
 
 ## Client methods
 

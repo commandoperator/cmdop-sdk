@@ -4,10 +4,10 @@
 
 ## Upgrade the reference application
 
-From the SDK checkout used for enrollment, open the same Compose directory and rebuild the application:
+From the checkout you enrolled from, open the same Compose directory and rebuild the application:
 
 ```sh
-cd docker/reference
+cd cmdop-docker/reference
 docker compose up -d --build report-app
 docker compose exec -T report-app cmdop --version
 docker compose exec -T report-app python /opt/report/wait_online.py
@@ -53,6 +53,6 @@ docker compose exec -T report-app python /opt/report/wait_online.py
 
 Recreation restores the executable from the image and reattaches the existing
 machine-home volume. Files kept only in the container's writable layer are
-discarded. Confirm the same machine ID is online in your contour.
+discarded. Confirm the same machine ID is online in your workspace.
 
 [Docker overview](../docker.md) · [Enroll a container](connect.md)

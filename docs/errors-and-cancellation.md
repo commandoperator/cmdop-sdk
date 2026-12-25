@@ -2,7 +2,7 @@
 
 A refused tool call and a broken connection need different handling.
 
-**In short:** Branch on `CmdopError.code`. `CarrierError` means no answer arrived. Deadlines use milliseconds in TypeScript and seconds in Python.
+**In short:** Branch on `CmdopError.code`. `CarrierError` means no answer arrived. Deadlines use milliseconds in TypeScript and seconds in Python; for [Go](go.md#deadlines-and-errors) and [Rust](rust.md#deadlines-and-errors) see their pages.
 
 ## TypeScript
 

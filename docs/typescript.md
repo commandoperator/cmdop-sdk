@@ -27,8 +27,8 @@ const machines = await cmdop.machines();     // name, id, online, os, tools
 | Option | Default | Meaning |
 |---|---|---|
 | `token` | `CMDOP_TOKEN` | the agent token; the program can do what the agent's grant allows |
-| `url` | `CMDOP_URL` | your page's address, `https://<address>.cmdop.dev` |
-| `contour` | — | the address alone (`m7xg5cgy`) instead of `url` |
+| `url` | `CMDOP_URL` | your page's address, `https://<workspace>.cmdop.dev` |
+| `contour` | — | the address alone (`abcd1234`) instead of `url` |
 
 ## Run a command
 
@@ -59,7 +59,7 @@ Every tool is also under its group, the part of its name before the first `_`:
 `box.fs.read({ path })` is `box.fs_read({ path })`, `box.task.start(…)` is `box.task_start(…)`. Both spellings stay.
 `box.screenshot()` returns the picture decoded (`image.bytes`, `image.mime`, `geometry`).
 
-The tools about the whole contour, not one machine, are methods of the client:
+The tools about the whole workspace, not one machine, are methods of the client:
 
 ```ts
 const guide = await cmdop.showtime_guide({ language: "English" });   // the demo guide, as text

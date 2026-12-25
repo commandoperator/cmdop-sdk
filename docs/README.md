@@ -10,16 +10,18 @@ the same grant and ceiling, each call recorded under the agent whose token the p
 |---|---|---|
 | TypeScript, Node 20+ | npm [`@cmdop/sdk`](https://www.npmjs.com/package/@cmdop/sdk) | [TypeScript](typescript.md) |
 | Python 3.10+ | PyPI [`cmdop`](https://pypi.org/project/cmdop/) | [Python](python.md) |
+| Go 1.26+, beta | Go module [`github.com/commandoperator/cmdop-sdk/go`](https://pkg.go.dev/github.com/commandoperator/cmdop-sdk/go) | [Go](go.md) |
+| Rust 1.88+, beta | crates.io [`cmdop`](https://docs.rs/cmdop) | [Rust](rust.md) |
 
-The current version is the one npm and PyPI show; what changed in each: [changelog](https://docs.cmdop.ai/help/changelog).
+The current version is the one the registry shows; what changed in each: [changelog](https://docs.cmdop.ai/help/changelog).
 
 Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperator/cmdop-sdk). License: MIT.
 
 ## Start here
 
-- [Quickstart](quickstart.md): install, connect and read a machine in either language.
+- [Quickstart](quickstart.md): install, connect and read a machine.
 - [Authentication](authentication.md): settings, agent grants and revocation.
-- [TypeScript](typescript.md) and [Python](python.md): language API and lifecycle.
+- [TypeScript](typescript.md), [Python](python.md), [Go](go.md) and [Rust](rust.md): language API and lifecycle.
 - [Machines and tools](machines-and-tools.md): selection, method groups and client tools.
 - [Commands and tasks](commands-and-tasks.md): results, streaming and work you revisit.
 - [Files and screenshots](files-and-screen.md): encoding, truncation and screen permissions.
@@ -37,7 +39,7 @@ Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperato
 - **`run` and `stream`** for commands: `run` waits for the result; `stream` gives the output as it
   comes, then the same result. Leaving the loop early stops the command.
 - **`call(tool, args)`** reaches any tool by name.
-- **The contour's own tools** as methods of the client, with no machine: `machines_list`, `tasks_list`,
+- **The workspace's own tools** as methods of the client, with no machine: `machines_list`, `tasks_list`,
   `history_search`, `docs_read` (this documentation, the contents first, then a page by path) and `showtime_guide`,
   the guide an agent follows for a short live demo on your machines.
   They are the same tools an agent sees over MCP.
@@ -51,8 +53,8 @@ Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperato
 
 ## Before you start
 
-A machine online on your page and an agent token for your program from the Agents tab, in the
-environment as `CMDOP_TOKEN`; your page's address (`https://<address>.cmdop.dev`) as `CMDOP_URL`.
+A machine online on your page and an agent token for your program (**Developers**, in the menu), in the
+environment as `CMDOP_TOKEN`; your page's address (`https://<workspace>.cmdop.dev`) as `CMDOP_URL`.
 The token is held to the agent's grant. Never put it in code you commit, in a URL or in a log.
 
 The SDK uses the [HTTP API](https://docs.cmdop.ai/reference/http): `/api/v1/machines`, `/api/v1/call` and
@@ -61,7 +63,7 @@ packages yet: [sealed calls](https://docs.cmdop.ai/concepts/sealed-calls).
 
 ## The same tools over MCP
 
-CMDOP is also an MCP server. An agent reaches the same tools at `https://<address>.cmdop.dev/mcp`
+CMDOP is also an MCP server. An agent reaches the same tools at `https://<workspace>.cmdop.dev/mcp`
 (streamable HTTP) with an agent token as `Authorization: Bearer`: the kind of token the SDK takes,
 held to the same grant, each call recorded the same way. Give each program and each agent its own
 token, so the record says which one acted. The command or settings for each client:
@@ -69,11 +71,11 @@ token, so the record says which one acted. The command or settings for each clie
 
 ## Versions
 
-One version for both languages. Within a major version, tools, arguments, result fields and error
-codes are only added; a program written against 3.x keeps working. A machine with an older `cmdop`
+TypeScript and Python share one version; Go and Rust are in beta and have versions of their own. Within a major version, tools, arguments, result fields and error
+codes are only added; in a beta, names may still change. A machine with an older `cmdop`
 program answers a tool it does not have yet with `unknown_tool`.
 
 ---
 
 Documentation snapshot from the [CMDOP documentation](https://docs.cmdop.ai/reference/sdk).
-Source revision: de7a84f48636c5d7ed831ac9ebf4f641414acc5b. The live site may contain newer changes.
+Source revision: 8ab310377c6a7f460e0599fc4f7c6671cc5f1d80. The live site may contain newer changes.

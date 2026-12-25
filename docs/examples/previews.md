@@ -4,7 +4,7 @@
 how many browsers are signed in. `preview_open` gives you a one-time link to open a private preview in your own browser.
 
 Both are server tools: they need no machine to be selected, and work with SDK 3.9.1 or later. The token needs the
-`http` permission, which the owner turns on as "Open your previews" for the agent; without it the call is refused
+`http` permission, which the owner turns on as "Open previews" for the agent; without it the call is refused
 with `denied`. To offer an app as a preview in the first place, see [previews](https://docs.cmdop.ai/guides/previews).
 
 ```ts

@@ -5,8 +5,8 @@ Start with an [enrolled container](connect.md) that is online.
 ## Read the report with the Python SDK
 
 For an application that only needs the report, give its agent token the
-`read` grant. Set `CMDOP_URL` to your contour URL, `CMDOP_TOKEN` to that token.
-From the SDK checkout’s `docker/reference/` directory, read the registered container's public
+`read` grant. Set `CMDOP_URL` to your workspace URL, `CMDOP_TOKEN` to that token.
+From the `reference/` directory of your cmdop-docker checkout, read the registered container's public
 machine ID and pass it directly to the caller:
 
 ```sh
@@ -23,7 +23,7 @@ allowed directories. The next example exercises the application's MCP server.
 ## Read the container's report from your agent
 
 Use a container running the full reference application, enrolled and online in your
-contour. Its machine name in the following prompt is `my-product-demo`. The caller
+workspace. Its machine name in the following prompt is `my-product-demo`. The caller
 needs the CMDOP command execution grant on that machine.
 
 > Using CMDOP, find the online machine named my-product-demo. If the name is

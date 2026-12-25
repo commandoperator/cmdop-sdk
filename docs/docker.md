@@ -2,7 +2,7 @@
 
 **In short:** Build the SDK's sample application and read a build report over MCP inside a container. The example runs offline after the image is built.
 
-To run the full application from your SDK checkout, [connect the Docker demo](docker/connect.md). For a local test of the report tool alone, use the fixture below.
+To run the full application, [connect the Docker demo](docker/connect.md). For a local test of the report tool alone, use the fixture below.
 
 ## Try the report application
 
@@ -31,7 +31,7 @@ command as `docker` with these arguments:
 Keep stdin open with `-i` and leave TTY allocation off so the client can exchange
 protocol messages with the server. This example runs locally without a CMDOP account.
 
-## Connect a container to your contour
+## Connect a container to your workspace
 
 [Enroll the container](docker/connect.md) to see it as an online machine in your CMDOP account.
 

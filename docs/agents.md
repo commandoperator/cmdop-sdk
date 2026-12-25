@@ -45,7 +45,21 @@ The answer contains a state, task id and, when available, text and a session.
 A `running` state means the answer is not finished: use `task.output` to follow it and
 `agent.cancel` to stop it. Do not print an absent `text` as a successful final answer.
 
+## Find an existing session
+
+On machines running CMDOP 0.1.34 or later, [`agent_sessions`](https://docs.cmdop.ai/reference/tools/agent_sessions)
+accepts `find` (a session id, name, branch, group or text from its title).
+The search and personal session labels require the `agent` class. The existing SDK's
+`box.agent.sessions()` lists sessions; use the typed search once your installed SDK exposes
+`find`. If it does not, use MCP or the [HTTP call reference](https://docs.cmdop.ai/reference/http/post-call)
+for the search instead. Pass the chosen session id to the SDK's existing
+`box.agent.prompt` method. The [guide](https://docs.cmdop.ai/guides/ask-an-agent#find-an-existing-session)
+explains matching order and how to choose safely.
+
 ## Errors
+
+[`ambiguous`](https://docs.cmdop.ai/reference/errors/ambiguous) means a session name matched more than one
+session and no run started. Choose a specific session id before retrying.
 
 [tool_refused](https://docs.cmdop.ai/reference/errors/tool_refused) means the requested action was refused.
 [sandbox_unavailable](https://docs.cmdop.ai/reference/errors/sandbox_unavailable) means the required confinement is

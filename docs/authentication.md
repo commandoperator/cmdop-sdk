@@ -7,7 +7,7 @@ Give each program its own agent token so its calls have a distinct name in your 
 ## Settings
 
 ```bash
-export CMDOP_URL="https://<address>.cmdop.dev"
+export CMDOP_URL="https://<workspace>.cmdop.dev"
 # Supply CMDOP_TOKEN through your shell environment or secret manager.
 ```
 

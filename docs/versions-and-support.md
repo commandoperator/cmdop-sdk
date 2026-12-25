@@ -1,6 +1,6 @@
 # Versions and support
 
-Both languages share a version; the machine program has a separate version and tool availability.
+TypeScript and Python share a version, Go and Rust in beta have their own; the machine program has a separate version and tool availability.
 
 **In short:** Check your installed package version, the selected machine's advertised tools and the public release notes before reporting an issue.
 
@@ -9,6 +9,8 @@ Both languages share a version; the machine program has a separate version and t
 ```bash
 npm list @cmdop/sdk
 python -m pip show cmdop
+go list -m github.com/commandoperator/cmdop-sdk/go
+cargo tree --package cmdop --depth 0
 ```
 
 A program can read the version it runs with: `VERSION` from `@cmdop/sdk`, and `cmdop.__version__` in Python
@@ -26,11 +28,10 @@ print(cmdop.__version__)
 Get releases from [npm](https://www.npmjs.com/package/@cmdop/sdk),
 [PyPI](https://pypi.org/project/cmdop/) and the
 [SDK repository](https://github.com/commandoperator/cmdop-sdk).
-The 3.x SDK uses `connect()`; examples for the older 2.x client API do not apply.
 
 ## Runtimes and machines
 
-The TypeScript package targets Node.js 20+. Python requires 3.10+.
+The TypeScript package targets Node.js 20+. Python requires 3.10+, Go 1.26+ and Rust 1.88+.
 A program's runtime is separate from the remote computer's operating system.
 The machine program is available on macOS and Linux; see
 [feature status](https://docs.cmdop.ai/help/feature-status) for platform and client availability.
@@ -41,12 +42,12 @@ with the `commit` it was built from. An older machine leaves both out.
 An older machine may not provide a tool added by a newer SDK.
 Check its advertised tools and handle `unknown_tool`. Within a major SDK release,
 public contract changes are additive; see the [changelog](https://docs.cmdop.ai/help/changelog).
+An answer may hold a word that your SDK does not know yet: give a `match` or `switch` over `outcome` or `state` a branch for anything else.
 
-## Docker (planned)
+## Docker
 
-The SDK includes a [runnable Docker example](docker.md) for a local MCP report
-server. The CMDOP machine image is in development. For the supported machine setup, use the
-[SDK quickstart](quickstart.md).
+A container can be one of your computers: [build the image and connect it](docker/connect.md)
+with two commands, on Linux amd64 and arm64. A ready image to pull is planned.
 
 ## Public source
 

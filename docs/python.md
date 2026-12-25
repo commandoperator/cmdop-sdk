@@ -21,7 +21,7 @@ with cmdop.connect() as c:                   # CMDOP_TOKEN, CMDOP_URL
 ```
 
 `connect(token=None, url=None, *, contour=None)`: the agent token, your page's address
-(`https://<address>.cmdop.dev`), or the address alone as `contour`. `cmdop.connect_async()` takes the
+(`https://<workspace>.cmdop.dev`), or the address alone as `contour`. `cmdop.connect_async()` takes the
 same and is used with `async with` and `await`.
 
 ## Async client
@@ -80,7 +80,7 @@ Every tool is also under its group, the part of its name before the first `_`:
 `box.fs.read(path=...)` is `box.fs_read(path=...)`, `box.task.start(...)` is `box.task_start(...)`. Both spellings
 stay. `box.screenshot()` returns the picture decoded (`image.data` as bytes, `image.mime`, `geometry`).
 
-The tools about the whole contour, not one machine, are methods of the client:
+The tools about the whole workspace, not one machine, are methods of the client:
 
 ```python
 guide = c.showtime_guide(language="English")   # the demo guide, as text
