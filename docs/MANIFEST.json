@@ -2,7 +2,7 @@
   "schema": 1,
   "source": {
     "repository": "cmdop_web",
-    "revision": "8ab310377c6a7f460e0599fc4f7c6671cc5f1d80",
+    "revision": "eabf889d6c5ff09aaa245be3b3eeb80d76b3030b",
     "dirty": false,
     "inputs": {
       "content/reference/sdk/agents.mdx": "f78adf5b07392f141fe859ed23c9b6a65aed192dc6bbc1a6d72fd0318f1822e2",
@@ -21,12 +21,12 @@
       "content/reference/sdk/examples/previews.mdx": "5f560a0af75fc4b1ffe4c77918342dc7c24eecd0dcc8ea4e05ed680adfa2afb3",
       "content/reference/sdk/examples/run.mdx": "02ac50a347ba3a0f36342dedd2dc46082b9d4fb1413e365a5f4f6568e8191f23",
       "content/reference/sdk/files-and-screen.mdx": "72823a99affecc2954261aadec37f92998a5ac50370bd78bd99e1598194b90d9",
-      "content/reference/sdk/go.mdx": "a6895d046fc2a369a0108b3333ccc27ebd98c8421cb441c7f25cce95dea4d86f",
+      "content/reference/sdk/go.mdx": "3c4cd9f9b73a17341f9b34910be76002b229cf4f6bd21ab276988760290a0f64",
       "content/reference/sdk/index.mdx": "91e06bc53825ff70b5aa74f6167d3c5d273f2d9759b866ef3d3848d73db5602e",
       "content/reference/sdk/machines-and-tools.mdx": "cd5afdb23e3bf2b9dc5e25a49c2226bdf390e525a2d463a9014bb9c2a5e51f3f",
-      "content/reference/sdk/python.mdx": "e17487745e26b1e062cc4b3783472afc2fd4fd3fd3028993a823881a8d2e65f2",
-      "content/reference/sdk/quickstart.mdx": "de79b24e12563b7e8705d0acaa9dc48678276e81a339d88b2d24b2a884aed0e3",
-      "content/reference/sdk/rust.mdx": "09c267c97906b88b8902e367b79ff5ca3169aa446915508f739880aa9a5c3e3b",
+      "content/reference/sdk/python.mdx": "fe4cb7706543d39a2a8276434e8e2499926889f73e91e7f9655e7bd341542606",
+      "content/reference/sdk/quickstart.mdx": "7afa75303816464ba50dd56b4d9f748717bfc0a25ee9d98be246560642dd446b",
+      "content/reference/sdk/rust.mdx": "a76db39040677fa5de14cbe3100a0816cffefff2917e7324689621601285ab9c",
       "content/reference/sdk/typescript.mdx": "561283db5aed7f0973673d1f03be75b906f4aa6fef78748b8e70a375cb3fadd9",
       "content/reference/sdk/versions-and-support.mdx": "f49cbecc9b6b8620aaff4546f9217e1991f27de8ebe7141d3fdcb711ef9b20fc"
     }
@@ -62,12 +62,12 @@
     "examples/previews.md": "cfe44e54fde99a9cf2b5550581567a826eef73c22d4fe33a4030243179852c64",
     "examples/run.md": "a51830856ccdf9e47ec838691ea4a825efb6842d13d18b1edeac5dcb671b87a5",
     "files-and-screen.md": "d785f332eddd73dbebef762b75c3a0635ddadde7c2f63c94a25c9b12481ca764",
-    "go.md": "e4b8a9f3df7cec13a3b29a16f9ab50d002c5fdb9694b20a5ff5815c39cc04c6f",
+    "go.md": "6af40c31bc50c2c39b4271687109180bbf761db6ce039f1ded522a3d88d1a492",
     "machines-and-tools.md": "c73dd79db3e8657895d9374aa26fb69931e2df9edb36c26f4b8abb6645d8101c",
-    "python.md": "2fb7b7ae25c4e65ac7ba5afc4760829bea9c685139ca0b81bff1704b296b5c60",
-    "quickstart.md": "00615dbec28be1d21b0bcd9c3b992cbf1a93a96e9472b37900eefd9b798a1b3a",
-    "README.md": "03e1ab18c719d7aa89fe8a7a2d95720c770dbfe8f49b1179581e02c211927dd3",
-    "rust.md": "1acadfeeaa135138a79bc2faf9b562aa5030e67dde9c3bf9a91549b2252d37b7",
+    "python.md": "34e35d5b9a08ada98914d624f3e5382735593d3bdcce2596bfcc67c5f9049871",
+    "quickstart.md": "4b37babb3fbf203314c608dcaab5313a5b9db0df44732dd5f75831334f48e671",
+    "README.md": "6f13a11d0beb5100ed2d9b4f101ce2fc542c2818337128d044a23b66e49c4929",
+    "rust.md": "32b031f6d11756eae14b7ea89d09a3f5a9c262e5a6bf4d1a40ca065f0564308e",
     "typescript.md": "25f5ccd08de6aa2c2b23aa306a8458a152c8d27fdbf13ac03ba01103c5998588",
     "versions-and-support.md": "70f0cfbd13dd232c12e4db9da46ff0a087c14629cd8ee11e1653087fcc020f98"
   }

@@ -30,7 +30,7 @@ import (
 )
 
 func main() {
-	client, err := cmdop.Connect() // CMDOP_TOKEN, CMDOP_URL
+	client, err := cmdop.Connect()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -42,17 +42,12 @@ func main() {
 		log.Fatal(err)
 	}
 	for _, m := range machines {
-		if !m.Online {
-			continue
-		}
-		info, err := client.Machine(m.ID).Sys.Info(ctx)
+		info, err := client.Machine(m.ID).Info(ctx)
 		if err != nil {
 			log.Fatal(err)
 		}
-		fmt.Println(m.Name, info.OS, info.Arch, info.CPUs)
-		return
+		fmt.Println(info.Name, info.State, info.OS, info.Arch)
 	}
-	log.Fatal("Bring a computer online on your CMDOP page.")
 }
 ```
 
@@ -60,10 +55,11 @@ func main() {
 go mod init hello && go get github.com/commandoperator/cmdop-sdk/go && go run .
 ```
 
-It prints the name, OS, architecture and CPU count of the first computer online, for example:
+It prints the name, state, OS and architecture of each of your computers, an offline one too, for example:
 
 ```text
-studio macos aarch64 8
+studio online macos aarch64
+home-server offline linux x86_64
 ```
 
 ## Connect

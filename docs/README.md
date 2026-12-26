@@ -78,4 +78,4 @@ program answers a tool it does not have yet with `unknown_tool`.
 ---
 
 Documentation snapshot from the [CMDOP documentation](https://docs.cmdop.ai/reference/sdk).
-Source revision: 8ab310377c6a7f460e0599fc4f7c6671cc5f1d80. The live site may contain newer changes.
+Source revision: eabf889d6c5ff09aaa245be3b3eeb80d76b3030b. The live site may contain newer changes.

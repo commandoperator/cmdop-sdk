@@ -34,12 +34,9 @@ import cmdop
 
 async def main():
     async with cmdop.connect_async() as client:
-        machines = await client.machines()
-        online = next((machine for machine in machines if machine["online"]), None)
-        if online is None:
-            raise RuntimeError("Bring a machine online on your CMDOP page.")
-        info = await client.machine(online["id"]).sys.info()
-        print(info.os, info.arch, info.cpus)
+        for machine in await client.machines():
+            info = await client.machine(machine["id"]).info()
+            print(info.name, info.state, info.os, info.arch)
 
 asyncio.run(main())
 ```

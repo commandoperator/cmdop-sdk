@@ -1,8 +1,8 @@
 # SDK quickstart
 
-List your computers and read system information before enabling command execution.
+List your computers and read what CMDOP knows about each before enabling command execution.
 
-**In short:** Install `@cmdop/sdk` or `cmdop` (or use curl), set `CMDOP_URL` and `CMDOP_TOKEN`, then call `machines()` and `sys.info`.
+**In short:** Install `@cmdop/sdk` or `cmdop` (or use curl), set `CMDOP_URL` and `CMDOP_TOKEN`, then call `machines()` and `info()`.
 
 ## Before you start
 
@@ -29,11 +29,10 @@ import { connect } from "@cmdop/sdk";
 
 const client = connect();
 try {
-  const machines = await client.machines();
-  const online = machines.find((machine) => machine.online);
-  if (!online) throw new Error("Bring a computer online on your CMDOP page.");
-  const info = await client.machine(online.id).sys.info({});
-  console.log(online.name, info.os, info.arch, info.cpus);
+  for (const machine of await client.machines()) {
+    const info = await client.machine(machine.id).info();
+    console.log(info.name, info.state, info.os, info.arch);
+  }
 } finally {
   await client.close();
 }
@@ -59,23 +58,20 @@ Save this as `cmdop_hello.py`:
 import cmdop
 
 with cmdop.connect() as client:
-    machines = client.machines()
-    online = next((m for m in machines if m["online"]), None)
-    if online is None:
-        raise SystemExit("Bring a computer online on your CMDOP page.")
-    info = client.machine(online["id"]).sys.info()
-    print(online["name"], info.os, info.arch, info.cpus)
+    for machine in client.machines():
+        info = client.machine(machine["id"]).info()
+        print(info.name, info.state, info.os, info.arch)
 ```
 
 ```bash
 cmdop-env/bin/python cmdop_hello.py
 ```
 
-Both programs print the selected computer's name, OS, architecture and CPU count.
-An illustrative output on an Apple Silicon Mac is:
+Both programs print the name, state, OS and architecture of each of your computers, an offline one too, for example:
 
 ```text
-studio macos aarch64 8
+studio online macos aarch64
+home-server offline linux x86_64
 ```
 
 ## Go and Rust, in beta
@@ -102,8 +98,8 @@ echo
 Replace `<name>` with a computer name from the first answer. The server refuses a call without a name while
 more than one computer is online. See [POST /api/v1/call](https://docs.cmdop.ai/reference/http/post-call).
 
-Your values depend on the selected computer. If more than one computer is online, the TypeScript and
-Python examples choose the first; use an explicit name or id when the target matters.
+Your values depend on the selected computer. `info()` tells more:
+[everything about one computer](machines-and-tools.md#everything-about-one-computer).
 
 ## Next
 

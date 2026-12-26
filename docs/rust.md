@@ -21,15 +21,12 @@ It needs the `read` risk class. Make a project with `cargo new hello`, add both 
 
 ```rust
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = cmdop::connect()?; // CMDOP_TOKEN, CMDOP_URL
-    let machines = client.machines().await?;
-    let online = machines
-        .iter()
-        .find(|m| m.online)
-        .ok_or("Bring a computer online on your CMDOP page.")?;
-    let info = client.machine(&online.id).sys().info().await?;
-    println!("{} {} {} {}", online.name, info.os, info.arch, info.cpus);
+async fn main() -> Result<(), cmdop::Error> {
+    let client = cmdop::connect()?;
+    for machine in client.machines().await? {
+        let info = client.machine(&machine.id).info().await?;
+        println!("{} {} {} {}", info.name, info.state, info.os, info.arch);
+    }
     Ok(())
 }
 ```
@@ -38,10 +35,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 cargo run
 ```
 
-It prints the name, OS, architecture and CPU count of the first computer online, for example:
+It prints the name, state, OS and architecture of each of your computers, an offline one too, for example:
 
 ```text
-studio macos aarch64 8
+studio online macos aarch64
+home-server offline linux x86_64
 ```
 
 ## Connect
