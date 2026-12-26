@@ -16,14 +16,19 @@ create an agent token on its Developers page. Set `CMDOP_URL` to your page's add
 #[tokio::main]
 async fn main() -> Result<(), cmdop::Error> {
     let client = cmdop::connect()?;
-    let info = client.only_machine().sys().info().await?;
-    println!("{} {} {}", info.os, info.arch, info.cpus);
+    for machine in client.machines().await? {
+        let info = client.machine(&machine.id).info().await?;
+        println!("{} {} {} {}", info.name, info.state, info.os, info.arch);
+    }
     Ok(())
 }
 ```
 
-The program prints the operating system, architecture and CPU count of the one computer that is online. With several
-online, name one: `client.machine("box")`.
+The program prints the name, state, operating system and architecture of each of your computers, an offline one too.
+`info` also has the kind of computer, its link and its `system`: memory, disks, uptime. What it cannot tell is named in
+`missing`; the internet address `ip` needs `exec` and `network` for the agent and the machine.
+
+`client.machine("box")` names one computer. `client.only_machine()` is the only one online, and refused when there are several.
 
 ## Commands and streaming
 

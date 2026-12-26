@@ -1,6 +1,6 @@
 [package]
 name = "cmdop"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 # The lowest that every dependency declares (icu_* 1.88). Raising it is a minor release.
 rust-version = "1.88"
