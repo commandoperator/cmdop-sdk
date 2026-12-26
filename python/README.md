@@ -16,14 +16,14 @@ The SDK does not install the machine program. Start with the `read` risk class.
 import cmdop
 
 with cmdop.connect() as client:
-    online = next((machine for machine in client.machines() if machine["online"]), None)
-    if online is None:
-        raise RuntimeError("Bring a machine online on your CMDOP page.")
-    info = client.machine(online["id"]).sys.info()
-    print(info.os, info.arch, info.cpus)
+    for machine in client.machines():
+        info = client.machine(machine["id"]).info()
+        print(info.name, info.state, info.os, info.arch)
 ```
 
-The program prints the selected computer's OS, architecture and CPU count.
+The program prints the name, state, operating system and architecture of each of your computers, an offline one too.
+`info` also has the kind of computer, its link and its `system`: memory, disks, uptime. What it cannot tell is named in
+`info.missing`; the internet address `ip` needs `exec` and `network` for the agent and the machine.
 
 ## Async
 
@@ -34,9 +34,8 @@ import cmdop
 async def main():
     async with cmdop.connect_async() as client:
         for machine in await client.machines():
-            if machine["online"]:
-                info = await client.machine(machine["id"]).sys.info()
-                print(info.os, info.arch, info.cpus)
+            info = await client.machine(machine["id"]).info()
+            print(info.name, info.state, info.os, info.arch)
 
 asyncio.run(main())
 ```

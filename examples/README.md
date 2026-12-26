@@ -7,7 +7,7 @@ Source availability does not establish live integration verification.
 
 | Example | Python | TypeScript | Access | Local check |
 |---|---|---|---|---|
-| [Read a machine's OS and CPU](../docs/quickstart.md) | [hello.py](python/hello.py) | [hello.ts](typescript/hello.ts) | `read` | outcome |
+| [List your computers: name, state, system](../docs/quickstart.md) | [hello.py](python/hello.py) | [hello.ts](typescript/hello.ts) | `read` | outcome |
 | [Inspect online computers and their connection quality](../docs/examples.md) | [fleet.py](python/fleet.py) | [fleet.ts](typescript/fleet.ts) | `read` | outcome |
 | [Check free space on one mount](../docs/quickstart.md) | [disk-space.py](python/disk-space.py) | [disk-space.ts](typescript/disk-space.ts) | `read` | outcome |
 | [List a machine's files](../docs/files-and-screen.md) | [files.py](python/files.py) | [files.ts](typescript/files.ts) | `read` | outcome |

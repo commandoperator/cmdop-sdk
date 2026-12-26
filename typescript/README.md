@@ -17,17 +17,18 @@ import { connect } from "@cmdop/sdk";
 
 const client = connect();
 try {
-  const online = (await client.machines()).find((machine) => machine.online);
-  if (!online) throw new Error("Bring a machine online on your CMDOP page.");
-  const info = await client.machine(online.id).sys.info({});
-  console.log(info.os, info.arch, info.cpus);
+  for (const machine of await client.machines()) {
+    const info = await client.machine(machine.id).info();
+    console.log(info.name, info.state, info.os, info.arch);
+  }
 } finally {
   await client.close();
 }
 ```
 
-The program prints the selected computer's OS, architecture and CPU count.
-Use an explicit machine id when the target matters.
+The program prints the name, state, operating system and architecture of each of your computers, an offline one too.
+`info` also has the kind of computer, its link and its `system`: memory, disks, uptime. What it cannot tell is named in
+`info.missing`; the internet address `ip` needs `exec` and `network` for the agent and the machine.
 
 ## Commands and streaming
 

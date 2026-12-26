@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "sdkVersion": "4.0.2",
+  "sdkVersion": "4.1.0",
   "examples": [
     {
       "id": "hello",
-      "title": "Read a machine's OS and CPU",
+      "title": "List your computers: name, state, system",
       "python": "python/hello.py",
       "typescript": "typescript/hello.ts",
       "effects": [

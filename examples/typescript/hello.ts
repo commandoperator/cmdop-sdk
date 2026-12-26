@@ -2,10 +2,10 @@ import { connect } from "@cmdop/sdk";
 
 const client = connect();
 try {
-  const online = (await client.machines()).find((machine) => machine.online);
-  if (!online) throw new Error("Bring a machine online on your CMDOP page.");
-  const info = await client.machine(online.id).sys.info({});
-  console.log(info.os, info.arch, info.cpus);
+  for (const machine of await client.machines()) {
+    const info = await client.machine(machine.id).info();
+    console.log(info.name, info.state, info.os, info.arch);
+  }
 } finally {
   await client.close();
 }

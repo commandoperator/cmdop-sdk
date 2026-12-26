@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 ec2eb2e78a3adb88, cmdop 0.1.70) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `agent_cancel`. */
 export type AgentCancelArgs = {
@@ -58,6 +58,8 @@ export type AgentPromptOut = {
   error?: string | null;
   /** The page of `task` in the owner's Workspace, for the user; the server adds it. */
   link?: string | null;
+  /** Something about the run that the user should know. */
+  note?: string | null;
   /** The kind of failure, when the agent's own output names one. */
   reason?: FailReason | null;
   /** Pass it back as `session` to continue. */

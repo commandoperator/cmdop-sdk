@@ -52,6 +52,8 @@ class UploadError(Exception):
     The original exception is available through Python's exception chaining.
     """
 
+    __module__ = "cmdop"
+
     def __init__(self, message: str, transfer: str, last: UploadProgress | None = None) -> None:
         super().__init__(message)
         self.transfer = transfer
