@@ -29,16 +29,26 @@ func main() {
 	}
 	defer client.Close()
 
-	info, err := client.Machine("").Sys.Info(context.Background())
+	ctx := context.Background()
+	machines, err := client.Machines(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(info.OS, info.Arch, info.CPUs)
+	for _, m := range machines {
+		info, err := client.Machine(m.ID).Info(ctx)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(info.Name, info.State, info.OS, info.Arch)
+	}
 }
 ```
 
-The program prints the operating system, architecture and CPU count of the one computer that is online. With several
-online, name one: `client.Machine("box")`.
+The program prints the name, state, operating system and architecture of each of your computers, an offline one too.
+`Info` also has the kind of computer, its link and its `System`: memory, disks, uptime. What it cannot tell is named in
+`Missing`; the internet address `IP` needs `exec` and `network` for the agent and the machine.
+
+`client.Machine("box")` names one computer. `client.Machine("")` is the only one online, and refused when there are several.
 
 ## Commands and streaming
 

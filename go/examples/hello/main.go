@@ -15,9 +15,16 @@ func main() {
 	}
 	defer client.Close()
 
-	info, err := client.Machine("").Sys.Info(context.Background())
+	ctx := context.Background()
+	machines, err := client.Machines(ctx)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(info.OS, info.Arch, info.CPUs)
+	for _, m := range machines {
+		info, err := client.Machine(m.ID).Info(ctx)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(info.Name, info.State, info.OS, info.Arch)
+	}
 }
