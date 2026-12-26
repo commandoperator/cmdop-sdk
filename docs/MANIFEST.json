@@ -2,7 +2,7 @@
   "schema": 1,
   "source": {
     "repository": "cmdop_web",
-    "revision": "eabf889d6c5ff09aaa245be3b3eeb80d76b3030b",
+    "revision": "e4d720305c1b66f4c7bc52d31530a24faa8c2211",
     "dirty": false,
     "inputs": {
       "content/reference/sdk/agents.mdx": "f78adf5b07392f141fe859ed23c9b6a65aed192dc6bbc1a6d72fd0318f1822e2",
@@ -66,7 +66,7 @@
     "machines-and-tools.md": "c73dd79db3e8657895d9374aa26fb69931e2df9edb36c26f4b8abb6645d8101c",
     "python.md": "34e35d5b9a08ada98914d624f3e5382735593d3bdcce2596bfcc67c5f9049871",
     "quickstart.md": "4b37babb3fbf203314c608dcaab5313a5b9db0df44732dd5f75831334f48e671",
-    "README.md": "6f13a11d0beb5100ed2d9b4f101ce2fc542c2818337128d044a23b66e49c4929",
+    "README.md": "287a58bbf2777a96dbc25a871893c1e66eb3fa66697abfddf4203477fd4d7a2b",
     "rust.md": "32b031f6d11756eae14b7ea89d09a3f5a9c262e5a6bf4d1a40ca065f0564308e",
     "typescript.md": "25f5ccd08de6aa2c2b23aa306a8458a152c8d27fdbf13ac03ba01103c5998588",
     "versions-and-support.md": "70f0cfbd13dd232c12e4db9da46ff0a087c14629cd8ee11e1653087fcc020f98"
