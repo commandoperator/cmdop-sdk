@@ -60,7 +60,7 @@ def upper(entry):
         case = next(case for case in cases if case.get("name") == name)
         out += f"\n{title}, here in Python:\n\n```sh\n{command('python', example, case['args'])}\n```\n\n" + shown(example, case)
     out += "\n## Access\n\n"
-    if example == "capability":
+    if entry["effects"] == ["function"]:
         out += "The token needs that one function, and nothing else: no commands, no files.\n"
     else:
         out += "".join(f"- `{effect}`: {ACCESS[effect]}\n" for effect in entry["effects"])
@@ -75,7 +75,7 @@ def page(entry):
 
 
 def access(entry):
-    if entry["id"] == "capability":
+    if entry["effects"] == ["function"]:
         return "one approved function"
     return ", ".join([f"`{effect}`" for effect in entry["effects"]] + [f"(`{effect}`)" for effect in entry["optionalEffects"]])
 

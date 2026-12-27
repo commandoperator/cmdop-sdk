@@ -301,7 +301,7 @@
       "page": "scenarios/capability.md",
       "expected": "tools/expected/capability.txt",
       "effects": [
-        "exec"
+        "function"
       ],
       "optionalEffects": [],
       "docsRoute": "/reference/sdk/commands-and-tasks",

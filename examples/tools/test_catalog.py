@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 LANGUAGES = {"typescript": "typescript/{}.ts", "python": "python/{}.py", "go": "go/{}/main.go", "rust": "rust/{}.rs"}
-EFFECTS = {"read", "write", "exec", "network", "screen", "control", "agent", "destructive"}
+EFFECTS = {"read", "write", "exec", "network", "screen", "control", "agent", "destructive", "function"}
 KEYS = {"id", "title", "level", "summary", *LANGUAGES, "page", "expected", "effects", "optionalEffects", "docsRoute", "replaces"}
 
 
