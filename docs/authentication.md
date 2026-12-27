@@ -11,7 +11,8 @@ export CMDOP_URL="https://<workspace>.cmdop.dev"
 # Supply CMDOP_TOKEN through your shell environment or secret manager.
 ```
 
-TypeScript `connect({ url, token })` and Python `connect(url=..., token=...)` can receive settings
+TypeScript `connect({ url, token })`, Python `connect(url=..., token=...)`, [Go](go.md#connect) with
+`WithURL` and `WithToken`, and [Rust](rust.md#connect) with `Client::builder()` can receive settings
 explicitly. Read secrets from the environment; do not hardcode them. Use `contour` instead of `url`
 when supplying the address label alone. Giving both is an error.
 

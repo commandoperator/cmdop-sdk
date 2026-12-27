@@ -13,8 +13,8 @@ go list -m github.com/commandoperator/cmdop-sdk/go
 cargo tree --package cmdop --depth 0
 ```
 
-A program can read the version it runs with: `VERSION` from `@cmdop/sdk`, and `cmdop.__version__` in Python
-(`None` for a copy that is not installed as a package).
+A program can read the version it runs with: `VERSION` from `@cmdop/sdk`, `cmdop.__version__` in Python
+(`None` for a copy that is not installed as a package), `cmdop.Version` in Go and `cmdop::VERSION` in Rust.
 
 ```ts
 import { VERSION } from "@cmdop/sdk";

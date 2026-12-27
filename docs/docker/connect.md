@@ -21,14 +21,7 @@ again, run `docker compose stop report-app && ./connect --sign-in`. The home
 volume retains its identity. If the workspace has reached its machine limit,
 review the limit in the dashboard.
 
-This revision built successfully on native Linux amd64 and arm64. Each runner
-matched the packaged binary to the stable release checksum and read the sample report with the network disabled.
-[View both Docker checks](https://github.com/commandoperator/cmdop-docker/actions/runs/45822269392).
-On November 26, 2026, an owner enrolled the Linux ARM64 build in a hosted
-workspace. An external MCP client selected the online container, read the report
-with `fs_read`, and used `exec_run` to call its local `latest_build` tool.
-Both calls appeared in the container's Activity view. Both returned the packaged
-report for `demo-build` with three passed tests and zero failures.
-It is distributed as source: you build the image yourself. A ready image to pull is planned.
+The image builds on Linux amd64 and arm64. It is distributed as source: you build it yourself. A ready image to
+pull is planned.
 
 [Read the report from the connected container](call.md).

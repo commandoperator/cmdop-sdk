@@ -15,25 +15,23 @@ docker compose exec -T report-app python /opt/report/wait_online.py
 
 The installer verifies the release binary during the build. The home volume holds
 the identity and registration. Use the registered machine ID to confirm that your
-application can still read the report after the container reconnects. In a hosted
-Linux ARM64 run with CMDOP 0.1.16, Compose replaced the container while retaining
-its home volume. The same machine ID came online without another sign-in and
-answered the [MCP report request](call.md).
+application can still [read the report](call.md) after the container reconnects:
+the same machine comes online without another sign-in.
 
 ## Updates while the container is running
 
-The reference running CMDOP 0.1.16 needs the rebuild procedure above.
-Its foreground client can check for a release, but its supervisor detection
-recognizes launchd and systemd. Docker restart policies need explicit client
-support. The reference keeps the executable in a directory owned by the service user,
-runs CMDOP as PID 1 and sets `CMDOP_RESTARTED_BY_CONTAINER=1` alongside
-`restart: unless-stopped`. A client release that supports this setting is required.
+The client in the container updates itself: it replaces its own file, ends, and Docker starts the container again
+with the new version. The reference application is set up for that. In an image of your own it takes four things:
 
-For runtime updates an integrating image needs a writable executable directory
-for the service user, a supervisor that restarts the client after installation,
-and a client release that recognizes that supervisor. Keep the app and the
-surrounding system directories read-only to that user. Rebuilding the image also
-updates the baseline used when a container is replaced.
+- `CMDOP_RESTARTED_BY_CONTAINER=1` in the environment: your word that the container is started again.
+- `restart: unless-stopped`, or another policy that does start it again.
+- `cmdop run` as process 1, or directly under `tini` or Docker's own init (`init: true`). Not behind a shell or another init:
+  the client then does not update itself.
+- The folder of the program writable for the user it runs as. Keep your application and the system folders read-only
+  to that user.
+
+An update lives in the container, not in the image: a new container starts with the version that the image was built
+with. Rebuild the image from time to time.
 
 ## Recover a client that exits at startup
 

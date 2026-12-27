@@ -77,7 +77,7 @@ const reply = await client.machine("<machine>").person.ask({
 console.log(reply.outcome === "answered" ? reply.answer : reply.outcome);
 ```
 
-The whole program in four languages: [Ask whoever is at the computer](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/ask-person.md).
+The whole program in four languages: [Ask whoever is at the computer](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/ask-person.md).
 
 The question stays for up to 5 minutes. `closed` means that the person chose "Not now", and `timeout` that nobody answered: go on
 without an answer. An answer is a choice about this question and no permission for anything. The identity of the person at the

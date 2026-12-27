@@ -47,7 +47,7 @@ and structured result before using it. The permission applies to the outer comma
 a fresh stdio server creates a separate session from the one an agent may already be using.
 
 Without the right to run commands, the owner can approve the tool as one named function, and your
-program calls only that: [Run only what the owner approved](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/capability.md).
+program calls only that: [Run only what the owner approved](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/capability.md).
 
 ## Streaming
 
@@ -66,7 +66,7 @@ print(run.result.exit_code)
 
 Output pieces include a stream name and sequence number. Chunk boundaries are not line boundaries.
 Leaving the stream early cancels the command; see [cancellation](errors-and-cancellation.md).
-The whole program in four languages: [Run a command and watch it live](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/command.md).
+The whole program in four languages: [Run a command and watch it live](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/command.md).
 
 ## A long command goes on as a task
 
@@ -121,6 +121,6 @@ Tasks continue when the call or chat closes. Output retention is bounded and end
 program restarts; see [task_output](https://docs.cmdop.ai/reference/tools/task_output). Once the task has ended, its answer has the `exit_code`.
 Closing a client does not stop a task created with `task.start`.
 
-The whole program in four languages: [Start it, close the laptop, come back](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/long-command.md).
+The whole program in four languages: [Start it, close the laptop, come back](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/long-command.md).
 
 [SDK](README.md) · [Task concepts](https://docs.cmdop.ai/concepts/tasks)

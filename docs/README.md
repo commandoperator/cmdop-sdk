@@ -27,7 +27,7 @@ Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperato
 - [Files and screenshots](files-and-screen.md): encoding, truncation and screen permissions.
 - [Installed AI agents](agents.md): prompts, sessions and longer runs.
 - [Errors and cancellation](errors-and-cancellation.md): deadlines, codes and safe recovery.
-- [Examples](examples.md): choose a workflow by required access.
+- [Examples](examples/catalog.md): 15 programs, each in all four languages, with what they print.
 - [Versions and support](versions-and-support.md): compatibility and reproducible issues.
 - [Docker](docker.md): run the local MCP report example and check machine image availability.
 
@@ -45,9 +45,8 @@ Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperato
   They are the same tools an agent sees over MCP.
 - **A deadline per call.** The call keeps the shorter of yours and the tool's own time; past it the
   answer is `timed_out`.
-- **It names itself.** Each request says which SDK and version sent it (`x-cmdop-client: python/<version>` or
-  `node/<version>`), so a machine on `cmdop` 0.1.16 or later shows "Python SDK" or "Node SDK" as the caller in its
-  Activity. Nothing else about your program is sent.
+- **It names itself.** Each request says which SDK and version sent it (`x-cmdop-client: python/<version>`, `node/…`,
+  `go/…` or `rust/…`), so Activity shows "Python SDK" or "Go SDK" as the caller. Nothing else about your program is sent.
 - **One error type** with the [error code](https://docs.cmdop.ai/reference/errors) as `code`. Decide by the code, never by
   the message. A connection that breaks is a separate error, not a result.
 
@@ -78,4 +77,4 @@ program answers a tool it does not have yet with `unknown_tool`.
 ---
 
 Documentation snapshot from the [CMDOP documentation](https://docs.cmdop.ai/reference/sdk).
-Source revision: 0019c5fb5691418df053960fbcb217328e4d193c. The live site may contain newer changes.
+Source revision: ce96817275f55b2aa5f57714d5f55ec90cf75c9b. The live site may contain newer changes.
