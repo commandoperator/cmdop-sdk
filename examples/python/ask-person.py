@@ -1,5 +1,5 @@
 """Asks the person at a computer to choose, and goes on with the answer. Needs CMDOP Desktop open on that computer.
-An answer is a choice about this question only, never a permission."""
+The question stays for five minutes. An answer is a choice about this question only, never a permission."""
 
 import os
 
@@ -8,7 +8,6 @@ import cmdop
 with cmdop.connect() as client:
     box = client.machine(os.environ["CMDOP_MACHINE"])
     reply = box.person.ask(
-        deadline=90,
         question="Which report would you like?",
         options=[{"id": "week", "label": "This week"}, {"id": "month", "label": "This month"}],
     )
