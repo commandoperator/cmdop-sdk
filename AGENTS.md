@@ -1,6 +1,6 @@
 # Editing the CMDOP SDK repository
 
-This repository contains the TypeScript and Python SDKs, runnable examples and exported technical
+This repository contains the TypeScript, Python, Go and Rust SDKs, runnable examples and exported technical
 documentation. For editorial work, read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Editorial scope

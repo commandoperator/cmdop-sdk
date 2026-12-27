@@ -16,7 +16,7 @@ made no changes to the machine.
 
 ## Use the result in an application
 
-Choose the machine ID from `machines_list`. The Python and TypeScript SDKs
+Choose the machine ID from `machines_list`. The SDKs
 return the mount, available bytes and total bytes for each filesystem in
 `sys.info`. Match the requested mount exactly. For a build on a separate data
 volume, use that mount instead of `/`.
@@ -27,21 +27,11 @@ volume, use that mount instead of `/`.
 - If the mount is absent, the total is zero or the call fails, report the
   measurement as unavailable. A missing measurement cannot clear an alert.
 
-## Run the SDK example
+## Run an SDK example
 
-Open the [Python program](https://github.com/commandoperator/cmdop-sdk/blob/a9f856edeba61e18d09c1f20e500b44b7ad054b0/examples/python/disk-space.py) or
-the [TypeScript program](https://github.com/commandoperator/cmdop-sdk/blob/a9f856edeba61e18d09c1f20e500b44b7ad054b0/examples/typescript/disk-space.ts).
-Both run one read-only check. In an SDK checkout at that revision, follow the
-[connection setup](../docs/examples/run.md) and set `CMDOP_MACHINE` to the
-selected machine ID. To see the measurement from Python, run:
-
-```sh
-CMDOP_MOUNT=/ uv run --with cmdop==3.6.0 python examples/python/disk-space.py
-```
-
-The JSON result includes the mount, free GiB and `below_10_percent`. Set
-`CMDOP_MOUNT` to the mounted volume holding your builds. To check that both
-language entry points run, use `ONLY=disk-space bash examples/run.sh` from
-the same checkout. The runner reports pass or failure for each language.
+[One page about all your computers](../examples/scenarios/fleet.md) shows the free space of
+each computer's largest volume. When space is short, [cleanup](../examples/scenarios/cleanup.md)
+measures old developer caches and removes them only after a person there agrees.
+Both exist in TypeScript, Python, Go and Rust.
 
 [System information tool reference](https://docs.cmdop.ai/reference/tools/sys_info)

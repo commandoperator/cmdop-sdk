@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Check the public examples catalog and runner
+      - name: Check that every example is there in every language
         run: python -m unittest discover -s examples -p test_catalog.py
       - run: python -m pip install build
       - run: python -m build python
@@ -60,6 +60,19 @@ jobs:
             await client.close();
           }
           JS
+
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Run every example in four languages against the stand-in
+        run: python examples/tools/check.py
 
   docker-reference:
     runs-on: ubuntu-latest

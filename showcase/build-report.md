@@ -7,10 +7,10 @@ starts when you ask the question.
 
 ## Try it locally
 
-From the root of this repository, with Docker running:
+With Docker running:
 
 ```sh
-docker build -t cmdop-build-report:local examples/python/local_mcp
+docker build -t cmdop-build-report:local https://github.com/commandoperator/cmdop-sdk.git#1c0fd94d266e957135476d5cc372b9698626dac0:examples/python/local_mcp
 docker run --rm --network none --cap-drop ALL cmdop-build-report:local python /opt/report/read_report.py
 ```
 
@@ -41,5 +41,4 @@ on my-product-demo and summarize it.” In the same run, that request returned t
 same report and appeared separately as `fs_read` in Activity.
 
 [SDK and chat setup for this container](https://github.com/commandoperator/cmdop-sdk/blob/09543b0/docs/docker/call.md) ·
-[Python caller](../examples/python/local-mcp.py) ·
-[TypeScript caller](../examples/typescript/local-mcp.ts)
+[Call one approved function instead](../examples/scenarios/capability.md)

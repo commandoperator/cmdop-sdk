@@ -60,21 +60,20 @@ The computer's access limits and operating system permissions still apply.
 
 ## Build with the SDK
 
-Use the same computer tools from Python or TypeScript. Start with a read: find an online
-computer and print its OS, architecture and CPU count.
+Use the same computer tools from TypeScript, Python, Go or Rust. Start by listing your computers.
 
-| TypeScript / Node.js 20+ | Python 3.10+ |
-|---|---|
-| `npm install @cmdop/sdk` | `pip install cmdop` |
+| TypeScript, Node.js 20+ | Python 3.10+ | Go 1.26+, beta | Rust 1.88+, beta |
+|---|---|---|---|
+| `npm install @cmdop/sdk` | `pip install cmdop` | `go get github.com/commandoperator/cmdop-sdk/go` | `cargo add cmdop` |
 
 [Set up your computer and token](docs/quickstart.md), then try a first program.
 The SDK connects to CMDOP; install the machine program separately.
 
 <details>
-<summary>First read in TypeScript and Python</summary>
+<summary>First program in TypeScript and Python</summary>
 
 These programs use `CMDOP_URL` and `CMDOP_TOKEN` from your environment and need read access.
-They choose the first online computer; select an explicit id when the target matters.
+They print the name, state, operating system and architecture of each of your computers.
 
 **TypeScript**
 
@@ -83,10 +82,10 @@ import { connect } from "@cmdop/sdk";
 
 const client = connect();
 try {
-  const online = (await client.machines()).find((machine) => machine.online);
-  if (!online) throw new Error("Bring a machine online on your CMDOP page.");
-  const info = await client.machine(online.id).sys.info({});
-  console.log(info.os, info.arch, info.cpus);
+  for (const machine of await client.machines()) {
+    const info = await client.machine(machine.id).info();
+    console.log(info.name, info.state, info.os, info.arch);
+  }
 } finally {
   await client.close();
 }
@@ -98,32 +97,38 @@ try {
 import cmdop
 
 with cmdop.connect() as client:
-    online = next((machine for machine in client.machines() if machine["online"]), None)
-    if online is None:
-        raise RuntimeError("Bring a machine online on your CMDOP page.")
-    info = client.machine(online["id"]).sys.info()
-    print(info.os, info.arch, info.cpus)
+    for machine in client.machines():
+        info = client.machine(machine["id"]).info()
+        print(info.name, info.state, info.os, info.arch)
 ```
 
-[Run the executable examples](examples/README.md) · [Complete quickstart](docs/quickstart.md)
-
-To send a prompt to an agent installed on your machine, follow the [Codex](docs/examples/codex.md) or [Claude Code](docs/examples/claude-code.md) example.
+The same in [Go](go/README.md) and [Rust](rust/README.md) · [Complete quickstart](docs/quickstart.md)
 
 </details>
 
+### Jobs for your computers
+
+[Fifteen examples](examples/README.md), each in all four languages, with the output you will see:
+
+- [Which computer has that file?](examples/scenarios/files.md) One search over all of them.
+- [Start it, close the laptop, come back](examples/scenarios/long-command.md) for the result.
+- [Free disk space, with a human stop](examples/scenarios/cleanup.md): look, ask the person there, then clean.
+- [Build on the strong computer, get a link](examples/scenarios/build-elsewhere.md) to the result.
+- [Ask the AI agent on that computer](examples/scenarios/agents.md) a question from your program.
+
 ## Bring the tools you already use
 
-ChatGPT, Claude Code and Codex connections have been verified over MCP. The Python and Node.js
-SDKs are published on PyPI and npm. The machine program is available for **macOS and Linux**;
+ChatGPT, Claude Code and Codex connections have been verified over MCP. The SDKs are
+published on npm, PyPI, crates.io and as a Go module. The machine program is available for **macOS and Linux**;
 see [feature status](https://docs.cmdop.ai/help/feature-status) for other platforms.
 
 Bring your existing AI account and your computers. CMDOP offers a free core;
-see [pricing](https://cmdop.ai/pricing) for current plan terms and limits.
+see [pricing](https://cmdop.ai/prices) for current plan terms and limits.
 
 ## Go further
 
-[Run the Docker demo](docker/) · [SDK documentation](docs/README.md) · [Workflow showcase](showcase/README.md) · [Examples](docs/examples.md) ·
-[TypeScript](docs/typescript.md) · [Python](docs/python.md) ·
+[Run the Docker demo](docker/) · [SDK documentation](docs/README.md) · [Workflow showcase](showcase/README.md) · [Examples](examples/README.md) ·
+[TypeScript](docs/typescript.md) · [Python](docs/python.md) · [Go](docs/go.md) · [Rust](docs/rust.md) ·
 [Versions and support](docs/versions-and-support.md) ·
 [Releases](https://github.com/commandoperator/cmdop-sdk/releases)
 

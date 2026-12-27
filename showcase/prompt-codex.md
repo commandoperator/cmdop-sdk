@@ -17,9 +17,7 @@ answer appeared. The final read showed the task had finished with
 
 ## Try it from your application
 
-The [Python example](../examples/python/agents/codex.py) and
-[TypeScript example](../examples/typescript/agents/codex.ts) select the same
-agent by ID. Both check whether Codex is available and preserve the task number
-when the prompt outlasts the initial wait. Use that number with the same machine
-ID to read the output. [SDK checkout instructions](../docs/examples/run.md) ·
-[Installed agent reference](../docs/agents.md)
+[The example](../examples/scenarios/agents.md) lists the agents of a computer and
+prompts the one you name, in TypeScript, Python, Go or Rust. When the prompt
+outlasts the wait, it prints the task number: use it with the same computer to
+read the output. [Installed agent reference](../docs/agents.md)
