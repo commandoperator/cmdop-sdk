@@ -1,0 +1,4 @@
+compiling
+linking
+wrote app 2.1 MB
+--- exit 0

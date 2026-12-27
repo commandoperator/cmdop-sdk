@@ -1,0 +1,3 @@
+studio online macos aarch64
+box online linux x86_64
+attic offline linux aarch64

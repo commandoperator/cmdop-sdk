@@ -1,0 +1,176 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "start",
+    "box",
+    "make",
+    "release"
+   ],
+   "calls": [
+    {
+     "tool": "sys_info",
+     "machine": "box",
+     "ok": {
+      "hostname": "box",
+      "os": "linux",
+      "os_version": "Debian 13",
+      "arch": "x86_64",
+      "cpus": 8,
+      "memory_total": 34359738368,
+      "memory_available": 27917287424,
+      "uptime": 90000,
+      "home": "/home/ann",
+      "disks": [
+       {
+        "mount": "/",
+        "total": 512000000000,
+        "available": 97000000000
+       }
+      ]
+     }
+    },
+    {
+     "tool": "task_start",
+     "machine": "box",
+     "args": {
+      "command": "make release",
+      "cwd": "/home/ann"
+     },
+     "ok": {
+      "task": 41,
+      "pid": 900
+     }
+    }
+   ]
+  },
+  {
+   "name": "follow",
+   "args": [
+    "follow",
+    "box",
+    "41"
+   ],
+   "calls": [
+    {
+     "tool": "task_output",
+     "machine": "box",
+     "args": {
+      "task": 41,
+      "lines": 20
+     },
+     "replies": [
+      {
+       "ok": {
+        "task": 41,
+        "text": "compiling\n",
+        "running": true,
+        "exit_code": null
+       }
+      },
+      {
+       "ok": {
+        "task": 41,
+        "text": "compiling\nlinking\n",
+        "running": true,
+        "exit_code": null
+       }
+      },
+      {
+       "ok": {
+        "task": 41,
+        "text": "compiling\nlinking\nwrote app 2.1 MB\n",
+        "running": false,
+        "exit_code": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "failed",
+   "args": [
+    "follow",
+    "box",
+    "41"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "task_output",
+     "machine": "box",
+     "args": {
+      "task": 41,
+      "lines": 20
+     },
+     "ok": {
+      "task": 41,
+      "text": "no space left\n",
+      "running": false,
+      "exit_code": 2
+     }
+    }
+   ]
+  }
+ ]
+}

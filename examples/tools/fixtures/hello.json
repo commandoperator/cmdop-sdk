@@ -1,0 +1,127 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "calls": [
+    {
+     "tool": "machine_info",
+     "args": {
+      "machine": "id-studio"
+     },
+     "ok": {
+      "id": "id-studio",
+      "name": "studio",
+      "own_name": "studio",
+      "os": "macos",
+      "arch": "aarch64",
+      "state": "online",
+      "program": "0.1.73",
+      "last_seen": 1798360000,
+      "missing": {
+       "ip": "needs_exec",
+       "system": "denied"
+      }
+     }
+    },
+    {
+     "tool": "machine_info",
+     "args": {
+      "machine": "id-box"
+     },
+     "ok": {
+      "id": "id-box",
+      "name": "box",
+      "own_name": "box",
+      "os": "linux",
+      "arch": "x86_64",
+      "state": "online",
+      "program": "0.1.73",
+      "last_seen": 1798360000,
+      "missing": {
+       "ip": "needs_exec",
+       "system": "denied"
+      }
+     }
+    },
+    {
+     "tool": "machine_info",
+     "args": {
+      "machine": "id-attic"
+     },
+     "ok": {
+      "id": "id-attic",
+      "name": "attic",
+      "own_name": "attic",
+      "os": "linux",
+      "arch": "aarch64",
+      "state": "offline",
+      "program": "0.1.73",
+      "last_seen": 1798360000,
+      "missing": {
+       "ip": "needs_exec",
+       "system": "offline"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

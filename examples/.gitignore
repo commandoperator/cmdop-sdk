@@ -1,0 +1,6 @@
+__pycache__/
+.work/
+node_modules/
+target/
+.venv/
+package-lock.json

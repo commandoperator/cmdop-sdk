@@ -1,0 +1,5 @@
+studio  macOS 27.3  18 CPUs  21 GiB of 48 GiB memory free  412 GB of 994 GB disk free
+box  Debian <13>  8 CPUs  26 GiB of 32 GiB memory free  97 GB of 512 GB disk free
+attic  offline
+saved: /Volumes/Data/ann/cmdop-examples/fleet-1798360000.html
+open within an hour, signed in to CMDOP: https://ann.cmdop.dev/share/fleet.html

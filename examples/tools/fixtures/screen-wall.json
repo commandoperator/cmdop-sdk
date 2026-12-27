@@ -1,0 +1,173 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "{work}/wall"
+   ],
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "screen_capture",
+     "machine": "id-studio",
+     "ok": {
+      "audit_id": "a1",
+      "geometry": {
+       "display": 1,
+       "image_w": 8,
+       "image_h": 5,
+       "origin_x": 0,
+       "origin_y": 0,
+       "scale": 1.0
+      },
+      "image": {
+       "data": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAFCAIAAAD38zoCAAAAEUlEQVR4nGMwTpuJFTHQQQIAnXov0eQXvZYAAAAASUVORK5CYII=",
+       "format": "png",
+       "width": 8,
+       "height": 5
+      }
+     }
+    },
+    {
+     "tool": "screen_capture",
+     "machine": "id-box",
+     "error": {
+      "code": "unknown_tool",
+      "message": "no"
+     }
+    }
+   ],
+   "files": {
+    "wall/1.png": {
+     "base64": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAFCAIAAAD38zoCAAAAEUlEQVR4nGMwTpuJFTHQQQIAnXov0eQXvZYAAAAASUVORK5CYII="
+    },
+    "wall/index.html": {
+     "has": [
+      "<img src=1.png><figcaption>studio</figcaption>",
+      "<p>unknown_tool</p><figcaption>box</figcaption>",
+      "<p>offline</p><figcaption>attic</figcaption>"
+     ]
+    }
+   }
+  }
+ ]
+}

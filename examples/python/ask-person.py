@@ -1,19 +1,26 @@
-"""Asks the person at a computer to choose, and goes on with the answer. Needs CMDOP Desktop open on that computer.
-The question stays for five minutes. An answer is a choice about this question only, never a permission."""
+"""Ask whoever is at the computer, and go on with the answer. Needs CMDOP Desktop open on that computer.
 
-import os
+    python ask-person.py <computer>
+"""
+
+import sys
 
 import cmdop
 
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
+
 with cmdop.connect() as client:
-    box = client.machine(os.environ["CMDOP_MACHINE"])
-    reply = box.person.ask(
+    # The question stays on the screen for five minutes, and this call waits for it.
+    reply = client.machine(sys.argv[1]).person.ask(
         question="Which report would you like?",
         options=[{"id": "week", "label": "This week"}, {"id": "month", "label": "This month"}],
     )
-    if reply.outcome == "answered":
-        if reply.answer not in ("week", "month"):
-            raise SystemExit("person_ask gave an answer that was not offered")
-        print(f"chosen: {reply.answer}")
-    else:  # "closed" (Not now), "timeout", or a word that a newer computer sends
-        print(f"no choice: {reply.outcome}")
+
+# An answer is a choice about this question only, never a permission: anybody at the screen may have pressed.
+if reply.outcome == "answered":
+    print(f"chosen: {reply.answer}")
+elif reply.outcome == "closed":
+    print("no choice: the person said not now")
+else:
+    print("no choice: nobody answered")

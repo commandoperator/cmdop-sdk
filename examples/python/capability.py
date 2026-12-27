@@ -1,31 +1,27 @@
-"""Run one function the owner of a machine approved and granted to this token, such as a tool of a local MCP server.
-Requires EXAMPLES_EXEC=1 (the function is the owner's program), CMDOP_MACHINE and CMDOP_CAPABILITY, its name;
-CMDOP_CAPABILITY_ARGS holds its arguments as a JSON object. The token needs no exec, only the grant of this function."""
+"""Run only what the owner approved: a function of a computer, without access to its commands or files.
+
+    python capability.py                              lists the approved functions
+    python capability.py <function> [JSON arguments]  runs one
+"""
 
 import json
-import os
+import sys
 
 import cmdop
 
+with cmdop.connect() as client:
+    if len(sys.argv) < 2:
+        for row in client.capabilities_list():
+            print(f"{row.name} on {row.machine}: {row.description} ({row.state})")
+        raise SystemExit(0)
 
-def main():
-    if os.environ.get("EXAMPLES_EXEC") != "1":
-        raise SystemExit("opt_in_required: EXAMPLES_EXEC=1")
-    target = os.environ.get("CMDOP_MACHINE", "").strip()
-    name = os.environ.get("CMDOP_CAPABILITY", "").strip()
-    if not target or not name:
-        raise SystemExit("explicit_machine_id_and_capability_required")
-    args = json.loads(os.environ.get("CMDOP_CAPABILITY_ARGS") or "{}")
-    with cmdop.connect() as client:
-        if name not in [row.name for row in client.capabilities_list(machine=target)]:
-            raise RuntimeError("not_granted_or_machine_offline")
-        try:
-            print(json.dumps(client.capability(name, args, machine=target)))
-        except cmdop.CmdopError as error:
-            if error.code == "capability_changed":
-                raise SystemExit(error.message) from None  # The owner approves it again; a retry does not help.
+    name, args = sys.argv[1], json.loads(sys.argv[2] if len(sys.argv) > 2 else "{}")
+    try:
+        # It waits up to ten minutes, also when the function takes its time.
+        print(json.dumps(client.capability(name, args), ensure_ascii=False, separators=(",", ":")))
+    except cmdop.CmdopError as error:
+        if error.code != "capability_changed":
             raise
-
-
-if __name__ == "__main__":
-    main()
+        # The program behind the function is not the one the owner approved. Trying again does not help.
+        print(f"{name} has changed; its owner has to approve it again")
+        raise SystemExit(1) from None

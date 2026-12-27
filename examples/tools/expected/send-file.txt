@@ -1,0 +1,2 @@
+studio: /Volumes/Data/ann/cmdop-examples/hello.txt, 29 bytes, checksum verified
+box: /home/ann/cmdop-examples/hello.txt, 29 bytes, checksum verified

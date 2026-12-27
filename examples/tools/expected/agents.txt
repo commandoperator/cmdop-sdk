@@ -1,0 +1,2 @@
+claude-code: Claude Code, ready
+codex: Codex, signed out

@@ -1,0 +1,3 @@
+sent hello.c to /Volumes/Data/ann/cmdop-examples/build-1798360000
+no such file
+the build failed; its folder stays: /Volumes/Data/ann/cmdop-examples/build-1798360000

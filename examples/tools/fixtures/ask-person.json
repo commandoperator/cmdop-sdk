@@ -1,0 +1,148 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "studio"
+   ],
+   "calls": [
+    {
+     "tool": "person_ask",
+     "machine": "studio",
+     "args": {
+      "question": "Which report would you like?",
+      "options": [
+       {
+        "id": "week",
+        "label": "This week"
+       },
+       {
+        "id": "month",
+        "label": "This month"
+       }
+      ]
+     },
+     "ok": {
+      "outcome": "answered",
+      "answer": "week",
+      "label": "This week"
+     }
+    }
+   ]
+  },
+  {
+   "name": "closed",
+   "args": [
+    "studio"
+   ],
+   "calls": [
+    {
+     "tool": "person_ask",
+     "machine": "studio",
+     "args": {
+      "question": "Which report would you like?",
+      "options": [
+       {
+        "id": "week",
+        "label": "This week"
+       },
+       {
+        "id": "month",
+        "label": "This month"
+       }
+      ]
+     },
+     "ok": {
+      "outcome": "closed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "timeout",
+   "args": [
+    "studio"
+   ],
+   "calls": [
+    {
+     "tool": "person_ask",
+     "machine": "studio",
+     "args": {
+      "question": "Which report would you like?",
+      "options": [
+       {
+        "id": "week",
+        "label": "This week"
+       },
+       {
+        "id": "month",
+        "label": "This month"
+       }
+      ]
+     },
+     "ok": {
+      "outcome": "timeout"
+     }
+    }
+   ]
+  }
+ ]
+}

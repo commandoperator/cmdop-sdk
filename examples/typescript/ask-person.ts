@@ -1,21 +1,30 @@
-// Asks the person at a computer to choose, and goes on with the answer. Needs CMDOP Desktop open on that computer.
-// The question stays for five minutes. An answer is a choice about this question only, never a permission.
+// Ask whoever is at the computer, and go on with the answer. Needs CMDOP Desktop open on that computer.
+//
+//   npx tsx ask-person.ts <computer>
+
 import { connect } from "@cmdop/sdk";
+
+const [computer, ...extra] = process.argv.slice(2);
+if (!computer || extra.length > 0) {
+  console.error("usage: npx tsx ask-person.ts <computer>");
+  process.exit(1);
+}
 
 const client = connect();
 try {
-  const box = client.machine(process.env.CMDOP_MACHINE!);
-  const reply = await box.person.ask({
+  // The question stays on the screen for five minutes, and this call waits for it.
+  const reply = await client.machine(computer).person.ask({
     question: "Which report would you like?",
-    options: [{ id: "week", label: "This week" }, { id: "month", label: "This month" }],
+    options: [
+      { id: "week", label: "This week" },
+      { id: "month", label: "This month" },
+    ],
   });
-  if (reply.outcome === "answered") {
-    if (reply.answer !== "week" && reply.answer !== "month") throw new Error("person_ask gave an answer that was not offered");
-    console.log(`chosen: ${reply.answer}`);
-  } else {
-    // "closed" (Not now), "timeout", or a word that a newer computer sends
-    console.log(`no choice: ${reply.outcome}`);
-  }
+
+  // An answer is a choice about this question only, never a permission: anybody at the screen may have pressed.
+  if (reply.outcome === "answered") console.log(`chosen: ${reply.answer}`);
+  else if (reply.outcome === "closed") console.log("no choice: the person said not now");
+  else console.log("no choice: nobody answered");
 } finally {
   await client.close();
 }

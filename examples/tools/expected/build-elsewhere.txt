@@ -1,0 +1,4 @@
+sent hello.c to /Volumes/Data/ann/cmdop-examples/build-1798360000
+hello.c: no warnings
+built hello: 33432 bytes in 420 ms
+download within an hour, signed in to CMDOP: https://ann.cmdop.dev/share/hello

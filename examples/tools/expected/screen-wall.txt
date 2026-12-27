@@ -1,0 +1,4 @@
+studio: 1.png, 8x5
+box: unknown_tool
+attic: offline
+open ~/wall/index.html

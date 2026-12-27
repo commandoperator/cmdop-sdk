@@ -1,0 +1,193 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "studio"
+   ],
+   "calls": [
+    {
+     "tool": "agent_list",
+     "machine": "studio",
+     "ok": {
+      "default": "claude-code",
+      "agents": [
+       {
+        "id": "claude-code",
+        "name": "Claude Code",
+        "protocol": "headless_json",
+        "installed": true,
+        "tier": "text_only",
+        "resume": true,
+        "busy": false,
+        "sign_in": "ok"
+       },
+       {
+        "id": "codex",
+        "name": "Codex",
+        "protocol": "headless_json",
+        "installed": true,
+        "tier": "text_only",
+        "resume": true,
+        "busy": false,
+        "sign_in": "signed_out"
+       },
+       {
+        "id": "other",
+        "name": "Other",
+        "protocol": "headless_json",
+        "installed": false,
+        "tier": "text_only",
+        "resume": true,
+        "busy": false,
+        "sign_in": "ok"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "asked",
+   "args": [
+    "studio",
+    "claude-code",
+    "What is a race condition, in one sentence?"
+   ],
+   "calls": [
+    {
+     "tool": "agent_prompt",
+     "machine": "studio",
+     "args": {
+      "agent": "claude-code",
+      "prompt": "What is a race condition, in one sentence?",
+      "tier": "text_only",
+      "wait_secs": 240
+     },
+     "ok": {
+      "agent": "claude-code",
+      "state": "done",
+      "task": 12,
+      "tier": "text_only",
+      "session": "s1",
+      "text": "Two things happen at once and the result depends on which one is first."
+     }
+    }
+   ]
+  },
+  {
+   "name": "still-running",
+   "args": [
+    "studio",
+    "claude-code",
+    "What is a race condition, in one sentence?"
+   ],
+   "exit": 3,
+   "calls": [
+    {
+     "tool": "agent_prompt",
+     "machine": "studio",
+     "args": {
+      "agent": "claude-code",
+      "prompt": "What is a race condition, in one sentence?",
+      "tier": "text_only",
+      "wait_secs": 240
+     },
+     "ok": {
+      "agent": "claude-code",
+      "state": "running",
+      "task": 12,
+      "tier": "text_only"
+     }
+    }
+   ]
+  },
+  {
+   "name": "failed",
+   "args": [
+    "studio",
+    "claude-code",
+    "What is a race condition, in one sentence?"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "agent_prompt",
+     "machine": "studio",
+     "args": {
+      "agent": "claude-code",
+      "prompt": "What is a race condition, in one sentence?",
+      "tier": "text_only",
+      "wait_secs": 240
+     },
+     "ok": {
+      "agent": "claude-code",
+      "state": "failed",
+      "error": "it is not signed in",
+      "reason": "signed_out",
+      "task": 12,
+      "tier": "text_only"
+     }
+    }
+   ]
+  }
+ ]
+}

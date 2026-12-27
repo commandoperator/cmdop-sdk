@@ -1,0 +1,233 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "studio"
+   ],
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "sys_info",
+     "machine": "id-studio",
+     "ok": {
+      "hostname": "studio",
+      "os": "macos",
+      "os_version": "macOS 27.3",
+      "arch": "aarch64",
+      "cpus": 18,
+      "memory_total": 51539607552,
+      "memory_available": 22548578304,
+      "uptime": 90000,
+      "home": "/Volumes/Data/ann",
+      "disks": [
+       {
+        "mount": "/",
+        "total": 994000000000,
+        "available": 412000000000
+       }
+      ]
+     }
+    },
+    {
+     "tool": "sys_info",
+     "machine": "id-box",
+     "ok": {
+      "hostname": "box",
+      "os": "linux",
+      "os_version": "Debian <13>",
+      "arch": "x86_64",
+      "cpus": 8,
+      "memory_total": 34359738368,
+      "memory_available": 27917287424,
+      "uptime": 90000,
+      "home": "/home/ann",
+      "disks": [
+       {
+        "mount": "/",
+        "total": 512000000000,
+        "available": 97000000000
+       }
+      ]
+     }
+    },
+    {
+     "tool": "sys_info",
+     "machine": "studio",
+     "ok": {
+      "hostname": "studio",
+      "os": "macos",
+      "os_version": "macOS 27.3",
+      "arch": "aarch64",
+      "cpus": 18,
+      "memory_total": 51539607552,
+      "memory_available": 22548578304,
+      "uptime": 90000,
+      "home": "/Volumes/Data/ann",
+      "disks": [
+       {
+        "mount": "/",
+        "total": 994000000000,
+        "available": 412000000000
+       }
+      ]
+     }
+    },
+    {
+     "tool": "fs_write",
+     "machine": "studio",
+     "args": {
+      "path": {
+       "$re": "/Volumes/Data/ann/cmdop-examples/fleet-\\d+\\.html"
+      },
+      "create_only": true,
+      "mkdirs": true,
+      "data": "<!doctype html><meta charset=utf-8><title>My computers</title>\n<h1>My computers</h1>\n<table>\n<tr><td>studio</td><td>macOS 27.3</td><td>18 CPUs</td><td>21 GiB of 48 GiB memory free</td><td>412 GB of 994 GB disk free</td></tr>\n<tr><td>box</td><td>Debian &lt;13&gt;</td><td>8 CPUs</td><td>26 GiB of 32 GiB memory free</td><td>97 GB of 512 GB disk free</td></tr>\n<tr><td>attic</td><td>offline</td></tr>\n</table>\n"
+     },
+     "ok": {
+      "created": true,
+      "path": "$path",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 700
+     }
+    },
+    {
+     "tool": "fs_share",
+     "args": {
+      "machine": "studio",
+      "path": {
+       "$re": "/Volumes/Data/ann/cmdop-examples/fleet-\\d+\\.html"
+      },
+      "expires": "1h"
+     },
+     "ok": {
+      "url": "https://ann.cmdop.dev/share/fleet.html",
+      "name": "fleet.html",
+      "size": 2048,
+      "type": "text/html",
+      "expires_at": 1798363600
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,391 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "git",
+    "--version"
+   ],
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "exec_run",
+     "machine": "id-studio",
+     "args": {
+      "argv": [
+       "git",
+       "--version"
+      ],
+      "timeout_secs": 60
+     },
+     "ok": {
+      "stdout": "git version 2.52.0\n",
+      "stderr": "",
+      "exit_code": 0,
+      "duration_ms": 12,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    },
+    {
+     "tool": "exec_run",
+     "machine": "id-box",
+     "args": {
+      "argv": [
+       "git",
+       "--version"
+      ],
+      "timeout_secs": 60
+     },
+     "ok": {
+      "stdout": "git version 2.47.3\n",
+      "stderr": "",
+      "exit_code": 0,
+      "duration_ms": 12,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "one-fails",
+   "args": [
+    "git",
+    "--version"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "exec_run",
+     "machine": "id-studio",
+     "args": {
+      "argv": [
+       "git",
+       "--version"
+      ],
+      "timeout_secs": 60
+     },
+     "ok": {
+      "stdout": "git version 2.52.0\n",
+      "stderr": "",
+      "exit_code": 0,
+      "duration_ms": 12,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    },
+    {
+     "tool": "exec_run",
+     "machine": "id-box",
+     "args": {
+      "argv": [
+       "git",
+       "--version"
+      ],
+      "timeout_secs": 60
+     },
+     "ok": {
+      "stdout": "",
+      "stderr": "sh\ngit: not found\n",
+      "exit_code": 127,
+      "duration_ms": 12,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "one-refuses",
+   "args": [
+    "git",
+    "--version"
+   ],
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "exec_run",
+     "machine": "id-studio",
+     "args": {
+      "argv": [
+       "git",
+       "--version"
+      ],
+      "timeout_secs": 60
+     },
+     "ok": {
+      "stdout": "git version 2.52.0\n",
+      "stderr": "",
+      "exit_code": 0,
+      "duration_ms": 12,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    },
+    {
+     "tool": "exec_run",
+     "machine": "id-box",
+     "error": {
+      "code": "denied",
+      "message": "no"
+     },
+     "args": {
+      "argv": [
+       "git",
+       "--version"
+      ],
+      "timeout_secs": 60
+     }
+    }
+   ]
+  }
+ ]
+}

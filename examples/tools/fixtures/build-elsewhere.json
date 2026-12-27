@@ -1,0 +1,227 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "studio",
+    "{data}/hello.c",
+    "cc -O2 -Wall -o hello hello.c",
+    "hello"
+   ],
+   "calls": [
+    {
+     "tool": "sys_info",
+     "machine": "studio",
+     "ok": {
+      "hostname": "studio",
+      "os": "macos",
+      "os_version": "macOS 27.3",
+      "arch": "aarch64",
+      "cpus": 18,
+      "memory_total": 51539607552,
+      "memory_available": 22548578304,
+      "uptime": 90000,
+      "home": "/Volumes/Data/ann",
+      "disks": [
+       {
+        "mount": "/",
+        "total": 994000000000,
+        "available": 412000000000
+       }
+      ]
+     }
+    },
+    {
+     "tool": "fs_upload",
+     "machine": "studio",
+     "path": {
+      "$re": "/Volumes/Data/ann/cmdop-examples/build-\\d+/hello\\.c"
+     }
+    },
+    {
+     "tool": "exec_run",
+     "machine": "studio",
+     "args": {
+      "command": "cc -O2 -Wall -o hello hello.c",
+      "cwd": {
+       "$re": "/Volumes/Data/ann/cmdop-examples/build-\\d+"
+      },
+      "timeout_secs": 600
+     },
+     "chunks": [
+      {
+       "stream": "stderr",
+       "data": "hello.c: no warnings\n"
+      }
+     ],
+     "ok": {
+      "stdout": "",
+      "stderr": "hello.c: no warnings\n",
+      "exit_code": 0,
+      "duration_ms": 420,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    },
+    {
+     "tool": "fs_stat",
+     "machine": "studio",
+     "args": {
+      "path": {
+       "$re": "/Volumes/Data/ann/cmdop-examples/build-\\d+/hello"
+      }
+     },
+     "ok": {
+      "path": "$path",
+      "kind": "file",
+      "size": 33432,
+      "writable": true
+     }
+    },
+    {
+     "tool": "fs_share",
+     "args": {
+      "machine": "studio",
+      "path": {
+       "$re": "/Volumes/Data/ann/cmdop-examples/build-\\d+/hello"
+      },
+      "expires": "1h"
+     },
+     "ok": {
+      "url": "https://ann.cmdop.dev/share/hello",
+      "name": "hello",
+      "size": 33432,
+      "type": "text/html",
+      "expires_at": 1798363600
+     }
+    }
+   ]
+  },
+  {
+   "name": "fails",
+   "args": [
+    "studio",
+    "{data}/hello.c",
+    "cc nothing.c",
+    "hello"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "sys_info",
+     "machine": "studio",
+     "ok": {
+      "hostname": "studio",
+      "os": "macos",
+      "os_version": "macOS 27.3",
+      "arch": "aarch64",
+      "cpus": 18,
+      "memory_total": 51539607552,
+      "memory_available": 22548578304,
+      "uptime": 90000,
+      "home": "/Volumes/Data/ann",
+      "disks": [
+       {
+        "mount": "/",
+        "total": 994000000000,
+        "available": 412000000000
+       }
+      ]
+     }
+    },
+    {
+     "tool": "fs_upload",
+     "machine": "studio",
+     "path": {
+      "$re": "/Volumes/Data/ann/cmdop-examples/build-\\d+/hello\\.c"
+     }
+    },
+    {
+     "tool": "exec_run",
+     "machine": "studio",
+     "args": {
+      "command": "cc nothing.c",
+      "cwd": {
+       "$re": "/Volumes/Data/ann/cmdop-examples/build-\\d+"
+      },
+      "timeout_secs": 600
+     },
+     "chunks": [
+      {
+       "stream": "stderr",
+       "data": "no such file\n"
+      }
+     ],
+     "ok": {
+      "stdout": "",
+      "stderr": "no such file\n",
+      "exit_code": 1,
+      "duration_ms": 12,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,41 +1,41 @@
-"""A command that outlives the wait: exec_run answers after wait_secs with a task, task_output reads the end.
-Requires EXAMPLES_EXEC=1 and CMDOP_MACHINE (a macOS or Linux machine on cmdop 0.1.31 or later)."""
+"""Start a long command, close the laptop, come back for the result.
 
-import os
+    python long-command.py start <computer> <command>
+    python long-command.py follow <computer> <task>
+"""
+
+import sys
 import time
 
 import cmdop
 
-MARKER = "long command finished"
+if len(sys.argv) < 4 or sys.argv[1] not in ("start", "follow"):
+    sys.exit(__doc__)
+action, computer, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
 
+with cmdop.connect() as client:
+    box = client.machine(computer)
+    if action == "start":
+        # The task belongs to that computer now. This program may end, and so may its network.
+        task = box.task.start(command=" ".join(rest), cwd=box.sys.info().home)
+        print(f"started: task {task.task} on {computer}")
+        print(f"come back with: follow {computer} {task.task}")
+        raise SystemExit(0)
 
-def main():
-    if os.environ.get("EXAMPLES_EXEC") != "1":
-        raise SystemExit("opt_in_required: EXAMPLES_EXEC=1")
-    target = os.environ.get("CMDOP_MACHINE", "").strip()
-    if not target:
-        raise SystemExit("explicit_machine_id_required")
-    with cmdop.connect() as client:
-        rows = [row for row in client.machines_list() if row.id == target and row.state == "online"]
-        if len(rows) != 1 or "exec_run" not in rows[0].tools or rows[0].os not in ("macos", "linux"):
-            raise RuntimeError("target_unavailable_or_unsupported")
-        box = client.machine(target)
-        # Answer after 2 seconds; the command needs 6, so it goes on as a task (timeout_secs still bounds it).
-        first = box.exec_run(command=f"sleep 6; echo '{MARKER}'", wait_secs=2, timeout_secs=30, deadline=20)
-        if not first.running or first.task is None:
-            raise RuntimeError("expected_running_task: the machine's cmdop may be older than 0.1.31")
-        print(f"still running after 2 s; task {first.task}")
-        for _ in range(30):
-            time.sleep(1)
-            out = box.task_output(task=first.task, deadline=15)
-            if not out.running:
-                break
-        else:
-            raise RuntimeError("task_did_not_end")
-        if out.exit_code != 0 or out.signal is not None or MARKER not in out.text:
-            raise RuntimeError("task_not_successful")
-        print(f"task {first.task} ended with exit code 0: {MARKER}")
+    shown = ""
+    while True:
+        now = box.task.output(task=int(rest[0]), lines=20)
+        lines = now.text.split("\n")
+        last = next((line for line in reversed(lines) if line.strip()), "")
+        if last != shown:
+            print(last, flush=True)
+            shown = last
+        if not now.running:
+            break
+        time.sleep(2)
 
-
-if __name__ == "__main__":
-    main()
+if now.exit_code is None:
+    print("--- ended by a signal")
+    raise SystemExit(1)
+print(f"--- exit {now.exit_code}")
+raise SystemExit(0 if now.exit_code == 0 else 1)

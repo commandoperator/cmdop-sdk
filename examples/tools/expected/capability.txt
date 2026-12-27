@@ -1,0 +1,1 @@
+latest_backup on box: When the last backup ended, and its size (ready)

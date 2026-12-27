@@ -1,0 +1,2 @@
+attic: not sent
+box: /home/ann/cmdop-examples/hello.txt, 29 bytes, checksum verified

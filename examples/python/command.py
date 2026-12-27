@@ -1,39 +1,26 @@
-"""Run a bounded POSIX fixture on an explicit machine. Requires EXAMPLES_EXEC=1."""
+"""Run a command on one of your computers and watch it live.
 
-import os
+    python command.py <computer> [command]
+"""
+
+import sys
+
 import cmdop
 
+if len(sys.argv) < 2:
+    sys.exit(__doc__)
+computer, command = sys.argv[1], " ".join(sys.argv[2:]) or "uname -a"
 
-def successful(result):
-    if result.exit_code != 0 or result.signal is not None or result.timed_out or result.cancelled or result.truncated:
-        raise RuntimeError("command_not_successful")
+with cmdop.connect() as client:
+    # Leaving the loop early, or Ctrl+C, stops the command on that computer too.
+    run = client.machine(computer).stream(command)
+    for piece in run:
+        out = sys.stderr if piece.stream == "stderr" else sys.stdout
+        print(piece.data, end="", file=out, flush=True)
+    result = run.result
 
-
-def main():
-    if os.environ.get("EXAMPLES_EXEC") != "1":
-        raise SystemExit("opt_in_required: EXAMPLES_EXEC=1")
-    target = os.environ.get("CMDOP_MACHINE", "").strip()
-    if not target:
-        raise SystemExit("explicit_machine_id_required")
-    with cmdop.connect() as client:
-        rows = [row for row in client.machines_list() if row.id == target and row.state == "online"]
-        if len(rows) != 1 or "exec_run" not in rows[0].tools or rows[0].os not in ("macos", "linux"):
-            raise RuntimeError("target_unavailable_or_unsupported")
-        machine = client.machine(target)
-        result = machine.exec_run(argv=["uname", "-s"], timeout_secs=10, deadline=15)
-        successful(result)
-        if not result.stdout.strip():
-            raise RuntimeError("missing_system_name")
-        run = machine.stream("for i in 1 2 3; do echo line $i; done", timeout_secs=10, deadline=15)
-        chunks = []
-        for piece in run:
-            if piece.stream == "stdout":
-                chunks.append(piece.data)
-        successful(run.result)
-        if "".join(chunks).replace("\r\n", "\n") != "line 1\nline 2\nline 3\n":
-            raise RuntimeError("unexpected_stream_output")
-        print("command result and streamed fixture verified")
-
-
-if __name__ == "__main__":
-    main()
+if result.timed_out:
+    raise SystemExit("--- stopped: it ran too long")
+ended = "ended by a signal" if result.exit_code is None else f"exit {result.exit_code}"
+print(f"--- {ended}, {result.duration_ms} ms")
+raise SystemExit(0 if result.exit_code == 0 else 1)

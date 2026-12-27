@@ -1,0 +1,280 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "*.pdf",
+    "Documents"
+   ],
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "fs_search",
+     "machine": "id-studio",
+     "args": {
+      "root": "Documents",
+      "name": "*.pdf",
+      "max_depth": 6,
+      "limit": 50
+     },
+     "ok": {
+      "root": "/x",
+      "scanned": 90,
+      "truncated": false,
+      "matches": [
+       {
+        "path": "/Volumes/Data/ann/Documents/lease.pdf",
+        "kind": "file",
+        "size": 84211
+       },
+       {
+        "path": "/Volumes/Data/ann/Documents/2026/tax.pdf",
+        "kind": "file",
+        "size": 190334
+       }
+      ]
+     }
+    },
+    {
+     "tool": "fs_search",
+     "machine": "id-box",
+     "args": {
+      "root": "Documents",
+      "name": "*.pdf",
+      "max_depth": 6,
+      "limit": 50
+     },
+     "ok": {
+      "root": "/x",
+      "scanned": 90,
+      "truncated": true,
+      "matches": [
+       {
+        "path": "/home/ann/Documents/lease-signed.pdf",
+        "kind": "file",
+        "size": 91877
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "no-folder",
+   "args": [
+    "*.pdf",
+    "Documents"
+   ],
+   "calls": [
+    {
+     "tool": "machines_list",
+     "ok": [
+      {
+       "id": "id-studio",
+       "name": "studio",
+       "own_name": "studio",
+       "os": "macos",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-box",
+       "name": "box",
+       "own_name": "box",
+       "os": "linux",
+       "arch": "x86_64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [
+        "sys_info",
+        "exec_run",
+        "fs_search",
+        "screen_capture",
+        "person_ask"
+       ],
+       "online": true,
+       "state": "online",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      },
+      {
+       "id": "id-attic",
+       "name": "attic",
+       "own_name": "attic",
+       "os": "linux",
+       "arch": "aarch64",
+       "program": "0.1.73",
+       "dirty": false,
+       "tools": [],
+       "online": false,
+       "state": "offline",
+       "epoch": 1,
+       "since": 1798300000,
+       "last_seen": 1798360000
+      }
+     ]
+    },
+    {
+     "tool": "fs_search",
+     "machine": "id-studio",
+     "args": {
+      "root": "Documents",
+      "name": "*.pdf",
+      "max_depth": 6,
+      "limit": 50
+     },
+     "ok": {
+      "root": "/x",
+      "scanned": 90,
+      "truncated": false,
+      "matches": []
+     }
+    },
+    {
+     "tool": "fs_search",
+     "machine": "id-box",
+     "error": {
+      "code": "not_found",
+      "message": "no"
+     },
+     "args": {
+      "$any": 1
+     }
+    }
+   ]
+  }
+ ]
+}

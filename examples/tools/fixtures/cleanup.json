@@ -1,0 +1,326 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "studio"
+   ],
+   "calls": [
+    {
+     "tool": "disk_usage",
+     "machine": "studio",
+     "args": {
+      "targets": [
+       "cache:npm",
+       "cache:pnpm",
+       "cache:cargo"
+      ],
+      "older_than_days": 30
+     },
+     "ok": {
+      "bytes": 3000000000,
+      "cleanable_bytes": 1210000000,
+      "truncated": false,
+      "targets": [
+       {
+        "target": "cache:npm",
+        "label": "npm",
+        "bytes": 1900000000,
+        "cleanable_bytes": 812000000,
+        "items": []
+       },
+       {
+        "target": "cache:cargo",
+        "label": "Cargo",
+        "bytes": 1100000000,
+        "cleanable_bytes": 398000000,
+        "items": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "agreed",
+   "args": [
+    "studio",
+    "--apply"
+   ],
+   "calls": [
+    {
+     "tool": "disk_usage",
+     "machine": "studio",
+     "args": {
+      "targets": [
+       "cache:npm",
+       "cache:pnpm",
+       "cache:cargo"
+      ],
+      "older_than_days": 30
+     },
+     "ok": {
+      "bytes": 3000000000,
+      "cleanable_bytes": 1210000000,
+      "truncated": false,
+      "targets": [
+       {
+        "target": "cache:npm",
+        "label": "npm",
+        "bytes": 1900000000,
+        "cleanable_bytes": 812000000,
+        "items": []
+       },
+       {
+        "target": "cache:cargo",
+        "label": "Cargo",
+        "bytes": 1100000000,
+        "cleanable_bytes": 398000000,
+        "items": []
+       }
+      ]
+     }
+    },
+    {
+     "tool": "person_ask",
+     "machine": "studio",
+     "args": {
+      "question": "Remove 1210 MB of old caches?",
+      "options": [
+       {
+        "id": "clean",
+        "label": "Remove them"
+       },
+       {
+        "id": "keep",
+        "label": "Keep them"
+       }
+      ]
+     },
+     "ok": {
+      "outcome": "answered",
+      "answer": "clean",
+      "label": "Remove them"
+     }
+    },
+    {
+     "tool": "disk_clean",
+     "machine": "studio",
+     "args": {
+      "targets": [
+       "cache:npm",
+       "cache:pnpm",
+       "cache:cargo"
+      ],
+      "older_than_days": 30,
+      "dry_run": false
+     },
+     "ok": {
+      "dry_run": false,
+      "freed_bytes": 812000000,
+      "truncated": false,
+      "targets": [
+       {
+        "target": "cache:npm",
+        "files": 900,
+        "freed_bytes": 812000000,
+        "skipped": 0
+       },
+       {
+        "target": "cache:cargo",
+        "files": 0,
+        "freed_bytes": 0,
+        "skipped": 0,
+        "left": "its program is running"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "refused",
+   "args": [
+    "studio",
+    "--apply"
+   ],
+   "calls": [
+    {
+     "tool": "disk_usage",
+     "machine": "studio",
+     "args": {
+      "targets": [
+       "cache:npm",
+       "cache:pnpm",
+       "cache:cargo"
+      ],
+      "older_than_days": 30
+     },
+     "ok": {
+      "bytes": 3000000000,
+      "cleanable_bytes": 1210000000,
+      "truncated": false,
+      "targets": [
+       {
+        "target": "cache:npm",
+        "label": "npm",
+        "bytes": 1900000000,
+        "cleanable_bytes": 812000000,
+        "items": []
+       },
+       {
+        "target": "cache:cargo",
+        "label": "Cargo",
+        "bytes": 1100000000,
+        "cleanable_bytes": 398000000,
+        "items": []
+       }
+      ]
+     }
+    },
+    {
+     "tool": "person_ask",
+     "machine": "studio",
+     "args": {
+      "question": "Remove 1210 MB of old caches?",
+      "options": [
+       {
+        "id": "clean",
+        "label": "Remove them"
+       },
+       {
+        "id": "keep",
+        "label": "Keep them"
+       }
+      ]
+     },
+     "ok": {
+      "outcome": "answered",
+      "answer": "keep",
+      "label": "Keep them"
+     }
+    }
+   ]
+  },
+  {
+   "name": "nobody",
+   "args": [
+    "studio",
+    "--apply"
+   ],
+   "calls": [
+    {
+     "tool": "disk_usage",
+     "machine": "studio",
+     "args": {
+      "targets": [
+       "cache:npm",
+       "cache:pnpm",
+       "cache:cargo"
+      ],
+      "older_than_days": 30
+     },
+     "ok": {
+      "bytes": 3000000000,
+      "cleanable_bytes": 1210000000,
+      "truncated": false,
+      "targets": [
+       {
+        "target": "cache:npm",
+        "label": "npm",
+        "bytes": 1900000000,
+        "cleanable_bytes": 812000000,
+        "items": []
+       },
+       {
+        "target": "cache:cargo",
+        "label": "Cargo",
+        "bytes": 1100000000,
+        "cleanable_bytes": 398000000,
+        "items": []
+       }
+      ]
+     }
+    },
+    {
+     "tool": "person_ask",
+     "machine": "studio",
+     "args": {
+      "question": "Remove 1210 MB of old caches?",
+      "options": [
+       {
+        "id": "clean",
+        "label": "Remove them"
+       },
+       {
+        "id": "keep",
+        "label": "Keep them"
+       }
+      ]
+     },
+     "ok": {
+      "outcome": "timeout"
+     }
+    }
+   ]
+  }
+ ]
+}

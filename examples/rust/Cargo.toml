@@ -1,0 +1,74 @@
+[package]
+name = "cmdop-examples"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+autobins = false
+
+[dependencies]
+cmdop = "0.1.1"
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[[bin]]
+name = "hello"
+path = "hello.rs"
+
+[[bin]]
+name = "command"
+path = "command.rs"
+
+[[bin]]
+name = "ask-person"
+path = "ask-person.rs"
+
+[[bin]]
+name = "send-file"
+path = "send-file.rs"
+
+[[bin]]
+name = "files"
+path = "files.rs"
+
+[[bin]]
+name = "long-command"
+path = "long-command.rs"
+
+[[bin]]
+name = "activity"
+path = "activity.rs"
+
+[[bin]]
+name = "cleanup"
+path = "cleanup.rs"
+
+[[bin]]
+name = "fleet"
+path = "fleet.rs"
+
+[[bin]]
+name = "check-everywhere"
+path = "check-everywhere.rs"
+
+[[bin]]
+name = "build-elsewhere"
+path = "build-elsewhere.rs"
+
+[[bin]]
+name = "screen-wall"
+path = "screen-wall.rs"
+
+[[bin]]
+name = "agents"
+path = "agents.rs"
+
+[[bin]]
+name = "capability"
+path = "capability.rs"
+
+[[bin]]
+name = "google-flights"
+path = "google-flights.rs"
+
+[workspace]

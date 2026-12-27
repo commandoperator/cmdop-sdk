@@ -1,0 +1,6 @@
+studio: /Volumes/Data/ann/Documents/lease.pdf (84211 bytes)
+studio: /Volumes/Data/ann/Documents/2026/tax.pdf (190334 bytes)
+box: /home/ann/Documents/lease-signed.pdf (91877 bytes)
+box: there may be more, the search stopped early
+attic: offline
+3 found

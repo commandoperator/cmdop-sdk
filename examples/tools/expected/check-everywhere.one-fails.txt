@@ -1,0 +1,4 @@
+ok  studio (macos aarch64): git version 2.52.0
+FAILED  box (linux x86_64): git: not found
+not run  attic (linux aarch64): offline
+1 passed, 1 failed, 1 not run

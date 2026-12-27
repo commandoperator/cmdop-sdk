@@ -1,0 +1,129 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [],
+   "calls": [
+    {
+     "tool": "capabilities_list",
+     "ok": [
+      {
+       "name": "latest_backup",
+       "machine": "box",
+       "machine_id": "id-box",
+       "description": "When the last backup ended, and its size",
+       "risk": "read",
+       "state": "ready"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "args": [
+    "latest_backup",
+    "{\"disk\":\"photos\"}"
+   ],
+   "calls": [
+    {
+     "tool": "capability_call",
+     "args": {
+      "name": "latest_backup",
+      "args": {
+       "disk": "photos"
+      },
+      "wait_secs": {
+       "$any": 1
+      }
+     },
+     "ok": {
+      "ended": "2026-12-26T22:10:00Z",
+      "gigabytes": 412
+     }
+    }
+   ]
+  },
+  {
+   "name": "changed",
+   "args": [
+    "latest_backup"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "capability_call",
+     "args": {
+      "name": "latest_backup",
+      "args": {},
+      "wait_secs": {
+       "$any": 1
+      }
+     },
+     "error": {
+      "code": "capability_changed",
+      "message": "changed"
+     }
+    }
+   ]
+  }
+ ]
+}

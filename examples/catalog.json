@@ -1,219 +1,332 @@
 {
-  "schema": 1,
-  "sdkVersion": "4.1.0",
+  "schema": 2,
+  "sdk": {
+    "typescript": {
+      "version": "4.2.0",
+      "stage": "stable"
+    },
+    "python": {
+      "version": "4.2.0",
+      "stage": "stable"
+    },
+    "go": {
+      "version": "0.1.1",
+      "stage": "beta"
+    },
+    "rust": {
+      "version": "0.1.1",
+      "stage": "beta"
+    }
+  },
+  "levels": [
+    {
+      "id": "first-steps",
+      "title": "First steps"
+    },
+    {
+      "id": "every-day",
+      "title": "Every day"
+    },
+    {
+      "id": "put-together",
+      "title": "Put together"
+    },
+    {
+      "id": "agents-and-tools",
+      "title": "Agents and tools"
+    }
+  ],
   "examples": [
     {
       "id": "hello",
-      "title": "List your computers: name, state, system",
-      "python": "python/hello.py",
+      "title": "Meet your computers",
+      "level": "first-steps",
+      "summary": "List your computers with their state and system, the ones that are switched off too.",
       "typescript": "typescript/hello.ts",
+      "python": "python/hello.py",
+      "go": "go/hello/main.go",
+      "rust": "rust/hello.rs",
+      "page": "scenarios/hello.md",
+      "expected": "tools/expected/hello.txt",
       "effects": [
         "read"
       ],
-      "default": true,
-      "requiresMachine": false,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/quickstart"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/quickstart",
+      "replaces": []
     },
     {
-      "id": "fleet",
-      "title": "Inspect online computers and their connection quality",
-      "python": "python/fleet.py",
-      "typescript": "typescript/fleet.ts",
+      "id": "command",
+      "title": "Run a command and watch it live",
+      "level": "first-steps",
+      "summary": "Its output arrives as it is written, from a computer behind any router.",
+      "typescript": "typescript/command.ts",
+      "python": "python/command.py",
+      "go": "go/command/main.go",
+      "rust": "rust/command.rs",
+      "page": "scenarios/command.md",
+      "expected": "tools/expected/command.txt",
       "effects": [
-        "read"
+        "exec"
       ],
-      "default": true,
-      "requiresMachine": false,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/examples"
-    },
-    {
-      "id": "disk-space",
-      "title": "Check free space on one mount",
-      "python": "python/disk-space.py",
-      "typescript": "typescript/disk-space.ts",
-      "effects": [
-        "read"
-      ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/quickstart"
-    },
-    {
-      "id": "files",
-      "title": "List a machine's files",
-      "python": "python/files.py",
-      "typescript": "typescript/files.ts",
-      "effects": [
-        "read"
-      ],
-      "default": true,
-      "requiresMachine": false,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/files-and-screen"
-    },
-    {
-      "id": "showtime",
-      "title": "Read the demo guide and task summary",
-      "python": "python/showtime.py",
-      "typescript": "typescript/showtime.ts",
-      "effects": [
-        "read"
-      ],
-      "default": true,
-      "requiresMachine": false,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/examples"
-    },
-    {
-      "id": "agents",
-      "title": "Discover installed agents without prompting",
-      "python": "python/agents.py",
-      "typescript": "typescript/agents.ts",
-      "effects": [
-        "read"
-      ],
-      "default": true,
-      "requiresMachine": false,
-      "assertion": "smoke",
-      "docsRoute": "/reference/sdk/agents"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
     },
     {
       "id": "ask-person",
-      "title": "Ask the person at a computer to choose",
-      "python": "python/ask-person.py",
+      "title": "Ask whoever is at the computer",
+      "level": "first-steps",
+      "summary": "Put a question on a real screen and go on with the answer.",
       "typescript": "typescript/ask-person.ts",
+      "python": "python/ask-person.py",
+      "go": "go/ask-person/main.go",
+      "rust": "rust/ask-person.rs",
+      "page": "scenarios/ask-person.md",
+      "expected": "tools/expected/ask-person.txt",
       "effects": [
         "read"
       ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/machines-and-tools"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": []
     },
     {
-      "id": "previews",
-      "title": "List the previews your machines offer",
-      "python": "python/previews.py",
-      "typescript": "typescript/previews.ts",
+      "id": "send-file",
+      "title": "Put one file on several computers",
+      "level": "first-steps",
+      "summary": "No shared drive and no open port; every copy is checked.",
+      "typescript": "typescript/send-file.ts",
+      "python": "python/send-file.py",
+      "go": "go/send-file/main.go",
+      "rust": "rust/send-file.rs",
+      "page": "scenarios/send-file.md",
+      "expected": "tools/expected/send-file.txt",
       "effects": [
-        "read"
-      ],
-      "default": false,
-      "requiresMachine": false,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/examples/previews"
-    },
-    {
-      "id": "fs-share",
-      "title": "Give the user one file of a computer as a link",
-      "python": "python/fs-share.py",
-      "typescript": "typescript/fs-share.ts",
-      "effects": [
+        "read",
         "write"
       ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/files-and-screen"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/files-and-screen",
+      "replaces": []
     },
     {
-      "id": "local-mcp",
-      "title": "Read a build report from a machine-local MCP server",
-      "python": "python/local-mcp.py",
-      "typescript": "typescript/local-mcp.ts",
+      "id": "files",
+      "title": "Which computer has that file?",
+      "level": "every-day",
+      "summary": "One search over all your computers at the same time.",
+      "typescript": "typescript/files.ts",
+      "python": "python/files.py",
+      "go": "go/files/main.go",
+      "rust": "rust/files.rs",
+      "page": "scenarios/files.md",
+      "expected": "tools/expected/files.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/files-and-screen",
+      "replaces": []
+    },
+    {
+      "id": "long-command",
+      "title": "Start it, close the laptop, come back",
+      "level": "every-day",
+      "summary": "The work belongs to that computer and outlives your program.",
+      "typescript": "typescript/long-command.ts",
+      "python": "python/long-command.py",
+      "go": "go/long-command/main.go",
+      "rust": "rust/long-command.rs",
+      "page": "scenarios/long-command.md",
+      "expected": "tools/expected/long-command.txt",
+      "effects": [
+        "read",
+        "exec"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "activity",
+      "title": "What did my agents do today?",
+      "level": "every-day",
+      "summary": "One timeline over all computers: who ran what, and what was refused.",
+      "typescript": "typescript/activity.ts",
+      "python": "python/activity.py",
+      "go": "go/activity/main.go",
+      "rust": "rust/activity.rs",
+      "page": "scenarios/activity.md",
+      "expected": "tools/expected/activity.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": [
+        "showtime"
+      ]
+    },
+    {
+      "id": "cleanup",
+      "title": "Free disk space, with a human stop",
+      "level": "every-day",
+      "summary": "Look first, ask the person at that computer, and only then remove old caches.",
+      "typescript": "typescript/cleanup.ts",
+      "python": "python/cleanup.py",
+      "go": "go/cleanup/main.go",
+      "rust": "rust/cleanup.rs",
+      "page": "scenarios/cleanup.md",
+      "expected": "tools/expected/cleanup.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [
+        "destructive"
+      ],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": [
+        "disk-space"
+      ]
+    },
+    {
+      "id": "fleet",
+      "title": "One page about all your computers, as a link",
+      "level": "put-together",
+      "summary": "Ask every computer at once, keep the page on one of them, open it in your browser.",
+      "typescript": "typescript/fleet.ts",
+      "python": "python/fleet.py",
+      "go": "go/fleet/main.go",
+      "rust": "rust/fleet.rs",
+      "page": "scenarios/fleet.md",
+      "expected": "tools/expected/fleet.txt",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": [
+        "fs-share"
+      ]
+    },
+    {
+      "id": "check-everywhere",
+      "title": "One command on every system",
+      "level": "put-together",
+      "summary": "A small test matrix on hardware you already own.",
+      "typescript": "typescript/check-everywhere.ts",
+      "python": "python/check-everywhere.py",
+      "go": "go/check-everywhere/main.go",
+      "rust": "rust/check-everywhere.rs",
+      "page": "scenarios/check-everywhere.md",
+      "expected": "tools/expected/check-everywhere.txt",
       "effects": [
         "exec"
       ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/commands-and-tasks"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "build-elsewhere",
+      "title": "Build on the strong computer, get a link",
+      "level": "put-together",
+      "summary": "Send the source, watch the build, download the result.",
+      "typescript": "typescript/build-elsewhere.ts",
+      "python": "python/build-elsewhere.py",
+      "go": "go/build-elsewhere/main.go",
+      "rust": "rust/build-elsewhere.rs",
+      "page": "scenarios/build-elsewhere.md",
+      "expected": "tools/expected/build-elsewhere.txt",
+      "effects": [
+        "read",
+        "write",
+        "exec"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "screen-wall",
+      "title": "All your screens on one page",
+      "level": "put-together",
+      "summary": "A picture of every screen, kept on your own computer.",
+      "typescript": "typescript/screen-wall.ts",
+      "python": "python/screen-wall.py",
+      "go": "go/screen-wall/main.go",
+      "rust": "rust/screen-wall.rs",
+      "page": "scenarios/screen-wall.md",
+      "expected": "tools/expected/screen-wall.txt",
+      "effects": [
+        "screen"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/files-and-screen",
+      "replaces": []
+    },
+    {
+      "id": "agents",
+      "title": "Ask the AI agent on that computer",
+      "level": "agents-and-tools",
+      "summary": "See which agents are installed and put a question to one of them.",
+      "typescript": "typescript/agents.ts",
+      "python": "python/agents.py",
+      "go": "go/agents/main.go",
+      "rust": "rust/agents.rs",
+      "page": "scenarios/agents.md",
+      "expected": "tools/expected/agents.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [
+        "agent"
+      ],
+      "docsRoute": "/reference/sdk/agents",
+      "replaces": [
+        "prompt-codex",
+        "prompt-claude-code"
+      ]
     },
     {
       "id": "capability",
-      "title": "Run one function the owner approved, without exec",
-      "python": "python/capability.py",
+      "title": "Run only what the owner approved",
+      "level": "agents-and-tools",
+      "summary": "Call one named function without access to commands or files.",
       "typescript": "typescript/capability.ts",
+      "python": "python/capability.py",
+      "go": "go/capability/main.go",
+      "rust": "rust/capability.rs",
+      "page": "scenarios/capability.md",
+      "expected": "tools/expected/capability.txt",
       "effects": [
         "exec"
       ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/commands-and-tasks"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": [
+        "local-mcp"
+      ]
     },
     {
       "id": "google-flights",
-      "title": "Find nonstop Bali to Bangkok flights through local Fli MCP",
-      "python": "python/google-flights.py",
+      "title": "Find flights with a tool that runs at home",
+      "level": "agents-and-tools",
+      "summary": "Run an MCP server on your own computer and use its answer.",
       "typescript": "typescript/google-flights.ts",
+      "python": "python/google-flights.py",
+      "go": "go/google-flights/main.go",
+      "rust": "rust/google-flights.rs",
+      "page": "scenarios/google-flights.md",
+      "expected": "tools/expected/google-flights.txt",
       "effects": [
         "exec",
         "network"
       ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/examples/google-flights"
-    },
-    {
-      "id": "command",
-      "title": "Run and verify a bounded command",
-      "python": "python/command.py",
-      "typescript": "typescript/command.ts",
-      "effects": [
-        "exec"
-      ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/commands-and-tasks"
-    },
-    {
-      "id": "long-command",
-      "title": "Let a long command go on as a task and read its end",
-      "python": "python/long-command.py",
-      "typescript": "typescript/long-command.ts",
-      "effects": [
-        "exec"
-      ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/commands-and-tasks"
-    },
-    {
-      "id": "prompt-codex",
-      "title": "Ask Codex explicitly",
-      "agentId": "codex",
-      "python": "python/agents/codex.py",
-      "typescript": "typescript/agents/codex.ts",
-      "effects": [
-        "read",
-        "agent"
-      ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/examples/codex"
-    },
-    {
-      "id": "prompt-claude-code",
-      "title": "Ask Claude Code explicitly",
-      "agentId": "claude-code",
-      "python": "python/agents/claude-code.py",
-      "typescript": "typescript/agents/claude-code.ts",
-      "effects": [
-        "read",
-        "agent"
-      ],
-      "default": false,
-      "requiresMachine": true,
-      "assertion": "outcome",
-      "docsRoute": "/reference/sdk/examples/claude-code"
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/examples/google-flights",
+      "replaces": []
     }
   ]
 }

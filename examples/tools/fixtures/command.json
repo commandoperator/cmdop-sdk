@@ -1,0 +1,175 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "box",
+    "make",
+    "test"
+   ],
+   "calls": [
+    {
+     "tool": "exec_run",
+     "machine": "box",
+     "args": {
+      "command": "make test"
+     },
+     "chunks": [
+      {
+       "stream": "stdout",
+       "data": "compiling\n"
+      },
+      {
+       "stream": "stderr",
+       "data": "a warning\n"
+      },
+      {
+       "stream": "stdout",
+       "data": "24 tests passed\n"
+      }
+     ],
+     "ok": {
+      "stdout": "compiling\n24 tests passed\n",
+      "stderr": "a warning\n",
+      "exit_code": 0,
+      "duration_ms": 5310,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "fails",
+   "args": [
+    "box",
+    "false"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "exec_run",
+     "machine": "box",
+     "args": {
+      "command": "false"
+     },
+     "ok": {
+      "stdout": "",
+      "stderr": "",
+      "exit_code": 1,
+      "duration_ms": 3,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "signal",
+   "args": [
+    "box",
+    "sleep 9"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "exec_run",
+     "machine": "box",
+     "args": {
+      "command": "sleep 9"
+     },
+     "ok": {
+      "stdout": "",
+      "stderr": "",
+      "exit_code": null,
+      "duration_ms": 70,
+      "timed_out": false,
+      "cancelled": false,
+      "truncated": false,
+      "signal": 15
+     }
+    }
+   ]
+  },
+  {
+   "name": "denied",
+   "args": [
+    "box"
+   ],
+   "exit": 1,
+   "calls": [
+    {
+     "tool": "exec_run",
+     "machine": "box",
+     "error": {
+      "code": "denied",
+      "message": "no"
+     },
+     "args": {
+      "command": "uname -a"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+{
+ "machines": [
+  {
+   "id": "id-studio",
+   "name": "studio",
+   "own_name": "studio",
+   "os": "macos",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-box",
+   "name": "box",
+   "own_name": "box",
+   "os": "linux",
+   "arch": "x86_64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [
+    "sys_info",
+    "exec_run",
+    "fs_search",
+    "screen_capture",
+    "person_ask"
+   ],
+   "online": true,
+   "state": "online",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  },
+  {
+   "id": "id-attic",
+   "name": "attic",
+   "own_name": "attic",
+   "os": "linux",
+   "arch": "aarch64",
+   "program": "0.1.73",
+   "dirty": false,
+   "tools": [],
+   "online": false,
+   "state": "offline",
+   "epoch": 1,
+   "since": 1798300000,
+   "last_seen": 1798360000
+  }
+ ],
+ "cases": [
+  {
+   "args": [
+    "24"
+   ],
+   "calls": [
+    {
+     "tool": "history_search",
+     "args": {
+      "since": {
+       "$re": "\\d{10}"
+      },
+      "kind": [
+       "tasks",
+       "calls"
+      ],
+      "limit": 100
+     },
+     "ok": {
+      "calls": [
+       {
+        "id": 9,
+        "machine": "id-box",
+        "machine_name": "box",
+        "tool": "exec_run",
+        "author": "agent:claude-code",
+        "token": 3,
+        "started": 1798353900,
+        "ms": 40,
+        "outcome": "ok",
+        "refused": false,
+        "sealed": false
+       },
+       {
+        "id": 8,
+        "machine": "id-studio",
+        "machine_name": "studio",
+        "tool": "fs_read",
+        "author": "agent:claude-code",
+        "token": 3,
+        "started": 1798350300,
+        "ms": 40,
+        "outcome": "ok",
+        "refused": false,
+        "sealed": false
+       },
+       {
+        "id": 7,
+        "machine": "id-studio",
+        "machine_name": "studio",
+        "tool": "fs_delete",
+        "author": "agent:claude-code",
+        "token": 3,
+        "started": 1798350000,
+        "ms": 40,
+        "outcome": "denied",
+        "refused": true,
+        "sealed": false
+       }
+      ],
+      "tasks": [
+       {
+        "id": 41,
+        "machine": "id-box",
+        "machine_name": "box",
+        "author": "agent:codex",
+        "argv": [
+         "make",
+         "release"
+        ],
+        "state": "ended",
+        "code": 0,
+        "created": 1798351200,
+        "sealed": false
+       },
+       {
+        "id": 42,
+        "machine": "id-box",
+        "machine_name": "box",
+        "author": "agent:codex",
+        "argv": [
+         "npm",
+         "run",
+         "watch"
+        ],
+        "state": "running",
+        "created": 1798354800,
+        "sealed": false
+       }
+      ]
+     }
+    },
+    {
+     "tool": "tasks_list",
+     "ok": {
+      "tasks": [
+       {
+        "id": 42,
+        "machine": "id-box",
+        "machine_name": "box",
+        "author": "agent:codex",
+        "argv": [
+         "npm",
+         "run",
+         "watch"
+        ],
+        "state": "running",
+        "created": 1798354800,
+        "sealed": false
+       }
+      ],
+      "outside": []
+     }
+    }
+   ]
+  }
+ ]
+}
