@@ -12,8 +12,7 @@ is ambiguous, specify a name or id. An offline machine cannot answer a call.
 
 ## Everything about one computer
 
-`info()` gives what CMDOP knows about a computer, in one call. It is in version 4.1.0 and newer for Python and
-TypeScript, and in the Go and Rust betas as `box.Info(ctx)` and `server.info().await?`.
+`info()` gives what CMDOP knows about a computer, in one call. In Go it is `box.Info(ctx)`, in Rust `server.info().await?`.
 
 ```python
 info = client.machine("<machine>").info()
@@ -60,25 +59,25 @@ Use `client.call("sys_info", {}, { machine: "<machine>" })` in TypeScript or
 CMDOP 0.1.66 or newer with CMDOP Desktop, and its row lists the tool. Reading access is enough. Give each option a stable ID, so
 changing its label keeps the meaning of the answer.
 
-Call it by name. A question that waits longer than 45 seconds returns `waiting` with an `ask`: call again with that `ask` alone.
+The call waits for the person, so give it no shorter deadline than the question has.
 
 ```python
-args = {"question": "Which report do you want?", "options": [{"id": "day", "label": "Today"}, {"id": "week", "label": "This week"}]}
-reply = client.call("person_ask", args, machine="<machine>")
-while reply["outcome"] == "waiting":
-    reply = client.call("person_ask", {"ask": reply["ask"]}, machine="<machine>")
-print(reply["answer"] if reply["outcome"] == "answered" else reply["outcome"])
+reply = client.machine("<machine>").person.ask(
+    question="Which report do you want?",
+    options=[{"id": "day", "label": "Today"}, {"id": "week", "label": "This week"}],
+)
+print(reply.answer if reply.outcome == "answered" else reply.outcome)
 ```
 
 ```typescript
-type Reply = { outcome: string; answer?: string | null; ask?: string | null };
-const args = { question: "Which report do you want?", options: [{ id: "day", label: "Today" }, { id: "week", label: "This week" }] };
-let reply = (await client.call("person_ask", args, { machine: "<machine>" })) as Reply;
-while (reply.outcome === "waiting") {
-  reply = (await client.call("person_ask", { ask: reply.ask }, { machine: "<machine>" })) as Reply;
-}
+const reply = await client.machine("<machine>").person.ask({
+  question: "Which report do you want?",
+  options: [{ id: "day", label: "Today" }, { id: "week", label: "This week" }],
+});
 console.log(reply.outcome === "answered" ? reply.answer : reply.outcome);
 ```
+
+The whole program in four languages: [Ask whoever is at the computer](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/ask-person.md).
 
 The question stays for up to 5 minutes. `closed` means that the person chose "Not now", and `timeout` that nobody answered: go on
 without an answer. An answer is a choice about this question and no permission for anything. The identity of the person at the

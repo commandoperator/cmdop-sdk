@@ -2,11 +2,11 @@
 
 Ask supported AI agent programs installed on a computer through one set of machine methods.
 
-**In short:** Call `box.agent.list`, then `box.agent.prompt`; preserve its `session` for follow-up prompts and its `task` for longer runs.
+**In short:** Call `box.agent.list`, then `box.agent.prompt`; keep its `session` for follow-up prompts and its `task` for longer runs.
 
 ## Prerequisites
 
-The token needs the `agent` risk class and the machine needs its agent configuration.
+The token needs `read` to list the agents and `agent` to prompt one, and the machine needs its agent configuration.
 These calls use the installed program's authentication and available tier.
 The public tiers are `text_only` and `read_only`: do not expect these prompts to edit files
 or execute commands. See [Ask an agent](https://docs.cmdop.ai/guides/ask-an-agent) for setup.
@@ -45,16 +45,24 @@ The answer contains a state, task id and, when available, text and a session.
 A `running` state means the answer is not finished: use `task.output` to follow it and
 `agent.cancel` to stop it. Do not print an absent `text` as a successful final answer.
 
+The whole program in four languages: [Ask the AI agent on that computer](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/agents.md).
+
 ## Find an existing session
 
-On machines running CMDOP 0.1.34 or later, [`agent_sessions`](https://docs.cmdop.ai/reference/tools/agent_sessions)
-accepts `find` (a session id, name, branch, group or text from its title).
-The search and personal session labels require the `agent` class. The existing SDK's
-`box.agent.sessions()` lists sessions; use the typed search once your installed SDK exposes
-`find`. If it does not, use MCP or the [HTTP call reference](https://docs.cmdop.ai/reference/http/post-call)
-for the search instead. Pass the chosen session id to the SDK's existing
-`box.agent.prompt` method. The [guide](https://docs.cmdop.ai/guides/ask-an-agent#find-an-existing-session)
-explains matching order and how to choose safely.
+[`agent_sessions`](https://docs.cmdop.ai/reference/tools/agent_sessions) lists recent sessions, newest first. With `find` it
+picks those that match a session id, name, branch, group or a word of the title; this search and the
+personal labels need the `agent` class.
+
+```ts
+const { sessions } = await box.agent.sessions({ find: "billing" });
+```
+
+```python
+sessions = box.agent.sessions(find="billing").sessions
+```
+
+Pass the chosen session's id to `box.agent.prompt` as `session`. The
+[guide](https://docs.cmdop.ai/guides/ask-an-agent#find-an-existing-session) explains matching order and how to choose safely.
 
 ## Errors
 

@@ -34,13 +34,4 @@ link = client.preview_open(name="storybook")
 webbrowser.open(link.url)
 ```
 
-## Runnable source
-
-The pair is `previews` in the [source catalog](catalog.md). It is not run by default; select it
-with a token that has `http`:
-
-```bash
-ONLY=previews bash examples/run.sh
-```
-
 [SDK examples](../examples.md) · [Previews](https://docs.cmdop.ai/guides/previews)

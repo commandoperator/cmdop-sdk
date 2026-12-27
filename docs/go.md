@@ -141,6 +141,13 @@ if refused := cmdop.AsError(err); refused != nil && refused.Code == cmdop.ErrorC
 `*cmdop.Error` is a refusal with one of the [error codes](https://docs.cmdop.ai/reference/errors). `*cmdop.CarrierError` means that no answer came: it is not known
 whether the call ran, so do not simply repeat one that changes something.
 
+## Whole programs
+
+[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/58483865255411b6663a793a0a010a35d9a3717a/examples) are written in Go too, with the output you will see:
+[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/long-command.md),
+[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/build-elsewhere.md) and more.
+[Set them up once](examples/run.md).
+
 ## Related
 
 [SDK](README.md) · [Rust SDK](rust.md) · [Errors and cancellation](errors-and-cancellation.md)

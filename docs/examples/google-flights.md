@@ -5,7 +5,7 @@
 “Which nonstop flights leave Bali for Bangkok on my travel date?” The Google Flights example
 asks Fli, an unofficial Google Flights interface running on your selected machine. It checks
 both Bangkok airports for one adult, then returns up to three distinct flights ordered by USD
-fare, with local departure times and booking links when available. Prices reflect the time
+fare, with local departure times. Prices reflect the time
 of the search. The example only searches.
 
 ## From a connected chat
@@ -17,41 +17,38 @@ your date and, if you have several Macs connected, the machine name.
 For the agent: call `docs_read` with path `reference/mcp` and follow
 [Call a local MCP tool from a connected chat](https://docs.cmdop.ai/reference/mcp#call-a-local-mcp-tool-from-a-connected-chat).
 Select the requested online machine, resolve its `uvx` executable, and pass the
-provided Python client to `exec_run` on stdin. The command runs against the prepared
-Fli environment on that machine. Check the command result before reporting fares.
+provided Python client to `exec_run` on stdin. Check the command result before reporting fares.
 
-## From Python or TypeScript
+## From your program
 
-On the target machine, install uv and prepare the Fli environment once:
-
-```bash
-uvx --from 'flights[mcp]==0.11.1' python -c "import fli.mcp.server"
-command -v uvx
-```
-
-With the SDK connection and machine ID set as described in the [checkout instructions](run.md), set `FLI_UVX` to the absolute
-path printed on the target and `FLIGHT_DATE` to your travel date in YYYY-MM-DD format.
-From the checkout, run the example in both languages:
+That computer needs [uv](https://docs.astral.sh/uv/). [Set up the examples](run.md) once; the token
+needs `exec` and `network`. Then give the computer and your travel date:
 
 ```bash
-ONLY=google-flights EXAMPLES_EXEC=1 EXAMPLES_NETWORK=1 bash examples/run.sh
+python google-flights.py studio 2027-02-15
 ```
 
-The runner reports whether each caller succeeded. To see fares directly, set the same two
-effect flags and run the Python example:
-
-```bash
-EXAMPLES_EXEC=1 EXAMPLES_NETWORK=1 uv run --with cmdop==3.6.0 python examples/python/google-flights.py
+```text
+FD397  12:05  to Don Mueang International Airport  96 USD
+ID7633  14:20  to Don Mueang International Airport  104 USD
+TG432  16:15  to Suvarnabhumi Airport  171 USD
+3 cheapest nonstop flights on 2027-02-15
 ```
+
+The program sends a [small helper](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/shared/search_flights.py) as standard input and starts it there with `uvx` and
+`flights[mcp]==0.11.1`. The first run downloads these packages into the cache of uv; nothing else is installed.
+If `uvx` is not found, run `command -v uvx` on that computer and give the full path as the third argument.
+
+In the other languages: `npx tsx google-flights.ts`, `go run ./google-flights` and `cargo run --bin google-flights --`,
+with the same arguments.
 
 An empty flight list means the search completed with no matching fares. A failed search
-exits with an error. The pinned local package runs offline from the uv cache while Fli
-uses the target machine's network to request current fares.
+exits with an error. Fli uses that computer's network to ask for current fares.
 
 ## Save the latest fare report on the selected machine
 
-The Python example prints JSON on the computer running the SDK. To leave a report
-on the traveler's Mac, use the same machine ID for a second call after a successful
+The program prints the fares on the computer running the SDK. To leave a report
+on the traveler's Mac, use the same computer for a second call after a successful
 search. Format the returned search time, travel date and fares as Markdown. Include
 a booking link only when Fli supplies one.
 

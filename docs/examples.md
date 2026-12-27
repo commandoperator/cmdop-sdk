@@ -2,14 +2,19 @@
 
 From an MCP connection, call `docs_read` with path `reference/sdk/examples` to open this index. Pass the path of a recipe to read its instructions.
 
-**In short:** Use [quickstart](quickstart.md) for the first complete program; choose a workflow below for the next step.
+**In short:** Use [quickstart](quickstart.md) for the first complete program; then take one of 15 programs, or a short piece for one task.
 
-## Choose an example
+## Run the executable examples
+
+[Set up and run a first example](examples/run.md), then [choose one of 15 programs](examples/catalog.md)
+in TypeScript, Python, Go or Rust.
+
+## Short pieces for one task
 
 | Workflow | Required risk classes | Example |
 |---|---|---|
 | Find an online machine and inspect its OS | `read` | [Quickstart](quickstart.md) |
-| Read a file and check truncation | `read` | [Files and screenshots](files-and-screen.md) |
+| Read a file whole | `read` | [Files and screenshots](files-and-screen.md) |
 | Run a command and print its exit code | `exec` | [Commands](commands-and-tasks.md#commands) |
 | Follow output as it arrives | `exec` | [Streaming](commands-and-tasks.md#streaming) |
 | Start work and read it after reconnecting | `exec`, `read` | [Tasks](commands-and-tasks.md#tasks-that-outlive-the-call) |
@@ -22,18 +27,6 @@ From an MCP connection, call `docs_read` with path `reference/sdk/examples` to o
 The language references cover [TypeScript](typescript.md) and
 [Python](python.md), including resource cleanup. Workflow snippets use the connected
 client and selected `box` from the quickstart; run them inside its `try` or context-manager block.
-
-## Published source programs
-
-[Browse Python and TypeScript sources](examples/catalog.md).
-
-## Run the executable examples
-
-[Set up and run a first example](examples/run.md).
-
-## Catalog-based checkout runner
-
-[Select a workflow and interpret results](examples/run.md#catalog-based-checkout-runner).
 
 ## Search Google Flights through a local MCP server
 

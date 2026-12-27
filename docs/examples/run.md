@@ -1,140 +1,95 @@
 # Run the SDK examples
 
-**In short:** Start with machine discovery, then select a program and enable its required access.
+**In short:** Clone the public repository, set two variables, and start a program with the name of your computer.
+
+There are 15 small programs. Each one is there in TypeScript, Python, Go and Rust, does the same and prints
+the same. The Go and Rust packages are in beta.
 
 ## Run the executable examples
 
-The public repository includes [TypeScript and Python programs](https://github.com/commandoperator/cmdop-sdk/tree/main/examples).
-Start with `examples/typescript/hello.ts` or `examples/python/hello.py` from a local checkout.
-Follow [quickstart](../quickstart.md) to bring a computer online and set `CMDOP_URL`
-and `CMDOP_TOKEN`. The first-read programs need an agent token with `read` access.
-Keep tokens out of source files and logs. The SDK package does not install the machine program.
+1. Follow the [quickstart](../quickstart.md) to bring a computer online and make a token for your program.
+   Start with `read`; the [catalog](catalog.md) says what each example needs.
+2. Get the examples:
 
-### Node.js
+   ```bash
+   git clone https://github.com/commandoperator/cmdop-sdk.git
+   cd cmdop-sdk/examples
+   ```
 
-Requires Node.js 20+. Install the package in your project:
+3. Set `CMDOP_URL` to your workspace URL and `CMDOP_TOKEN` to the token. No other variable is read. Keep the
+   token out of source files and logs.
+4. Take your language, once:
 
-```bash
-npm install @cmdop/sdk
-```
-
-The first-read TypeScript program contains no TypeScript-only syntax. Copy its contents to
-`hello.mjs` in that project, then run:
-
-```bash
-node hello.mjs
-```
-
-For a TypeScript project, use your existing TypeScript runner.
-
-### Python
-
-From the repository root, using your project's Python 3.10+ environment:
-
-```bash
-python -m pip install cmdop
-python examples/python/hello.py
-```
+   | Language | Once | First program |
+   |---|---|---|
+   | TypeScript, Node.js 20+ | `cd typescript && npm install` | `npx tsx hello.ts` |
+   | Python 3.10+ | `cd python && pip install -r requirements.txt` | `python hello.py` |
+   | Go 1.26, beta | `cd go` | `go run ./hello` |
+   | Rust 1.88, beta | `cd rust` | `cargo run --bin hello` |
 
 ### Expected result
 
-Both programs print the selected computer's OS, architecture and CPU count. A verified run
-on a connected Linux computer returned:
+`hello` lists your computers with their state and system, the ones that are switched off too:
 
 ```text
-linux x86_64 32
+studio online macos aarch64
+box online linux x86_64
+attic offline linux aarch64
 ```
 
-Your values depend on your computer. These programs choose the first online computer;
-select an explicit machine id when the target matters. Read other example programs before
-running them and enable only the access their workflow requires.
+## Choose a program
 
-## Catalog-based checkout runner
+Run any of them the same way: `npx tsx <id>.ts`, `python <id>.py`, `go run ./<id>` or `cargo run --bin <id> --`,
+then its arguments. Where a program works on one computer, that computer is the first argument, by name or id.
 
-In a checkout containing `examples/catalog.json` and `examples/run.sh`, the catalog selects the
-programs and records their language paths and required access. Older checkouts do not include
-this runner; use the first-read instructions above until you have a revision containing it.
-The combined runner requires Node.js 20+, Python 3.10+, npm and uv. It compiles TypeScript to
-JavaScript rather than assuming Node can execute every `.ts` file directly.
+The [catalog](catalog.md) lists all 15 with what each one does, its source in four languages and the
+access it needs.
 
-From that checkout's root:
+## How they end
 
-```bash
-bash examples/run.sh --list
-bash examples/run.sh --plan
-```
-
-`--list` validates the source inventory. `--plan` checks selection without installing packages
-or connecting. For a live run, set `CMDOP_URL` and `CMDOP_TOKEN` explicitly; the runner does not
-read an owner token from local configuration. Set `CMDOP_MACHINE` to the exact machine ID for
-command and named-agent examples.
-
-The default selection contains read/discovery programs. `agents` only lists installed agents;
-it does not send a prompt. Choose `prompt-codex` or `prompt-claude-code` explicitly:
-
-```bash
-ONLY=prompt-codex AGENT_PROMPT=1 bash examples/run.sh
-```
-
-Command execution uses `ONLY=command` with `EXAMPLES_EXEC=1`. Choosing an ID does not grant its
-required access; setting an effect flag does not select more programs automatically. The agent
-examples request `text_only` and need both discovery access and the agent risk class, subject
-to the machine's configuration. Installation does not establish valid vendor authentication.
-
-The catalog pins the SDK package version; `VERSION` can select another explicit release.
-`--build-only` installs compilation dependencies and compiles the selected TypeScript without
-executing examples. It still checks selection and effect opt-ins.
-
-| Runner result | Meaning |
+| Exit code | Meaning |
 |---|---|
-| `SMOKE` | The legacy demonstration process completed; no workflow verification is inferred |
-| `PASS` | The example's bounded result assertions passed |
-| `RUNNING` | An agent answer is unfinished; keep its task handle |
-| `UNKNOWN` | The local wait ended without establishing the remote outcome; do not blindly retry |
-| `FAIL` or `SKIP` | The pair is incomplete; inspect prerequisites or the reported condition |
+| 0 | It is done |
+| 1 | It failed; the message says why |
+| 3 | The work still goes on as a task on that computer; keep the number it prints |
 
-The runner omits raw process/model output. An unfinished or uncertain effectful run prevents
-an automatic second-language attempt. Source availability, local checks, a real machine run
-and public delivery are separate facts.
+`go run` turns every failure into 1. Build the program to see the 3.
 
-## Follow a running agent prompt
+New files go to `~/cmdop-examples` on that computer, and every path is printed. Only `cleanup` deletes, only old
+caches, and only with `--apply`.
 
-If the runner prints `RUNNING typescript prompt-codex task=15`, the selected
-machine has already accepted the prompt. The number is an example. Use the
-number printed by your run and keep the same `CMDOP_MACHINE`. The next language
-may show `SKIP` because the first prompt is still active.
+## Read an answer that takes longer
 
-From a connected MCP chat, ask: “On the same machine, call `task_output` for
-task 15. Tell me whether it is still running and what text is available.”
-In Python, use the same SDK connection as the original caller:
+An agent that needs more than four minutes goes on as a task on that computer. The program prints
+`still working: task 15`, with your number, and ends with code 3. Do not ask again: read that task.
+
+From a connected MCP chat, ask: "On the same machine, call `task_output` for task 15. Tell me whether it
+is still running and what text is available." In Python, with the computer and the number as arguments:
 
 ```python
-import os
+import sys
 import cmdop
 
-task_id = int(input("Task number from the runner: "))
 with cmdop.connect() as client:
-    machine = client.machine(os.environ["CMDOP_MACHINE"])
-    output = machine.task.output(task=task_id)
+    output = client.machine(sys.argv[1]).task.output(task=int(sys.argv[2]))
     print("Running" if output.running else "Finished")
     print(output.text)
 ```
 
-For TypeScript, save this as `follow.mts` in your SDK application and pass the
-task number as the first argument when running it with your TypeScript runner:
+In TypeScript:
 
 ```typescript
 import { connect } from "@cmdop/sdk";
 
-const machineId = process.env.CMDOP_MACHINE?.trim();
-const task = Number(process.argv[2]);
-if (!machineId || !Number.isSafeInteger(task) || task < 1) {
-  throw new Error("Set CMDOP_MACHINE and supply a positive task number.");
+const [computer, number] = process.argv.slice(2);
+const task = Number(number);
+if (!computer || !Number.isSafeInteger(task) || task < 1) {
+  throw new Error("Give the computer and the number of the task.");
 }
 
 const client = connect();
 try {
-  const output = await client.machine(machineId).task.output({ task });
+  const output = await client.machine(computer).task.output({ task });
   console.log(output.running ? "Running" : "Finished");
   console.log(output.text);
 } finally {
@@ -142,6 +97,4 @@ try {
 }
 ```
 
-An empty first read is possible. While `running` is true, read the same task
-again, even if answer text is already visible. For this example, check that
-`running` is false and that the final text is exactly `CMDOP_AGENT_OK`.
+While `running` is true, read the same task again, even when some text is already there.

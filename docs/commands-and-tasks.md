@@ -32,21 +32,22 @@ Check the exit code; a nonzero program exit is different from a refused tool cal
 
 ## Call a local MCP tool
 
-Suppose your application needs an airport code from Fli, an MCP server installed on a Mac.
-Select that Mac by its machine ID. Through either SDK, call `exec_run` with the argument list
-for a small MCP client on the selected machine. You can also send a fixed Python helper through
-`stdin` with `python -`. The machine needs the interpreter and the MCP server's dependencies.
+Suppose your application needs an answer from an MCP server that runs on one of your computers.
+Call `exec_run` with the argument list for a small MCP client there. You can also send a fixed
+Python helper through `stdin` with `python -`. The machine needs the interpreter and the MCP
+server's dependencies.
 
-For a stdio server, the helper starts its own server process, initializes the session, lists
-the tools and calls the selected tool. For example, a caller using CMDOP SDK 3.6.0 in Python
-or TypeScript reached Fli 0.11.1 and called `find_airports` with query `DPS`. The same call
-through CMDOP's MCP endpoint returned the same airport. The helper checked that one airport
-record contained both the exact IATA code and the name “Ngurah Rai (Bali) International Airport”.
+For a stdio server, the helper starts its own server process, initializes the session and calls
+the selected tool. [Search Google Flights with Fli](examples/google-flights.md) does
+this in four languages.
 
 This pattern requires command execution permission on the target. Give the helper a timeout,
 check the command's exit status and truncation flag, then validate the MCP tool's success
 and structured result before using it. The permission applies to the outer command. Launching
 a fresh stdio server creates a separate session from the one an agent may already be using.
+
+Without the right to run commands, the owner can approve the tool as one named function, and your
+program calls only that: [Run only what the owner approved](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/capability.md).
 
 ## Streaming
 
@@ -65,6 +66,7 @@ print(run.result.exit_code)
 
 Output pieces include a stream name and sequence number. Chunk boundaries are not line boundaries.
 Leaving the stream early cancels the command; see [cancellation](errors-and-cancellation.md).
+The whole program in four languages: [Run a command and watch it live](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/command.md).
 
 ## A long command goes on as a task
 
@@ -97,8 +99,6 @@ if first.running and first.task is not None:
     print(out.exit_code, out.text)
 ```
 
-The runnable pair is `long-command` in the [source catalog](examples/catalog.md).
-
 ## Tasks that outlive the call
 
 These examples require `exec` to start and `read` to inspect.
@@ -118,7 +118,9 @@ print(task.task, screen.running, screen.text)
 
 A task may still be running at the first read. Re-read `task.output` later; `task.stop` stops it.
 Tasks continue when the call or chat closes. Output retention is bounded and ends when the machine
-program restarts; see [task_output](https://docs.cmdop.ai/reference/tools/task_output). Use `run` when you need an exit code.
-Do not assume closing a client stops a task created with `task.start`.
+program restarts; see [task_output](https://docs.cmdop.ai/reference/tools/task_output). Once the task has ended, its answer has the `exit_code`.
+Closing a client does not stop a task created with `task.start`.
+
+The whole program in four languages: [Start it, close the laptop, come back](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/long-command.md).
 
 [SDK](README.md) · [Task concepts](https://docs.cmdop.ai/concepts/tasks)

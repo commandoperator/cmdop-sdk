@@ -1,7 +1,7 @@
 # Files and screenshots
 
-The upload helpers need SDK 3.7.3 or later and program 0.1.18 or later. File tools act on the
-selected machine; screenshot helpers return decoded image bytes to your program.
+File tools act on the selected machine; the upload helpers send a file from the computer where your program runs, and
+the screenshot helpers return decoded image bytes to it.
 
 **In short:** Use `box.fs.read` with `read` access and `box.screenshot()` with `screen` access.
 Uploads use a local source file, the SDK upload helper and `write` access.
@@ -25,6 +25,8 @@ print(file.encoding, file.truncated, file.data)
 `offset`; do not treat a partial read as the complete file. The [fs_read](https://docs.cmdop.ai/reference/tools/fs_read)
 reference owns limits and argument details. Reads of credential paths can be refused.
 
+To find a file first, on one computer or on all of them: [Which computer has that file?](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/files.md).
+
 ## Change a file
 
 `box.fs.write` and `box.fs.edit` require `write` access. Read the tool reference before writing:
@@ -34,8 +36,8 @@ Deletion is a separate tool with its own risk class.
 ## Give the user a file as a link
 
 `fs_share` turns one regular file of a computer into a link the user opens on their CMDOP page, where
-audio and video play with seeking and other types download. It needs SDK 3.11.0 or later and `read`
-access to that computer; it is a server tool, so it is called on the client with the computer named.
+audio and video play with seeking and other types download. It needs `read` access to that computer; it is a server
+tool, so it is called on the client with the computer named.
 
 ```ts
 const shared = await client.fs_share({ machine: "laptop", path: "/tmp/talk.m4a", expires: "1d" });
@@ -49,16 +51,16 @@ print(shared.url, shared.name, shared.size, shared.expires_at)
 
 The link lasts `1h`, `1d` (default) or `7d` and asks the owner to sign in, so give it to them as it is.
 Folders are refused. The [fs_share](https://docs.cmdop.ai/reference/tools/fs_share) reference owns the limits; the
-[`fs-share` example](examples.md) runs it end to end.
+example [One page about all your computers, as a link](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/fleet.md) runs it end to end in four languages.
 
 ## Upload a local file
 
-The upload tools need program version **0.1.18** or later on the server and destination machine.
-The helpers below are in SDK **3.7.3** or later (npm `@cmdop/sdk`, PyPI `cmdop`). The SDK
-version and the program version are separate: update both.
+Use `cmdop.upload_file` in Python, `uploadFile` in TypeScript, `box.UploadFile` in [Go](go.md#upload-a-file)
+or `upload_file` in [Rust](rust.md#upload-a-file) to create a file up to **256 MiB** on one named machine.
+The shortest whole program in four languages: [Put one file on several computers](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/send-file.md).
+What follows is for large files, which must survive a broken connection.
 
-Use `cmdop.upload_file` in Python or `uploadFile` in TypeScript to create a file up to
-**256 MiB** on one named machine. The TypeScript helper requires **Node.js**; it reads a local
+The TypeScript helper requires **Node.js**; it reads a local
 filesystem path and is not a browser upload API. Python also provides `upload_file_async`.
 
 The source must already be a readable regular file in the runtime running the SDK.
@@ -82,8 +84,7 @@ starting another transfer. Keep this file for recovery; use the saved identifier
 
 ### TypeScript in Node.js
 
-Requires a Node.js SDK build with `uploadFile`, an online machine supporting the upload tools,
-and the `write` risk class.
+Requires an online machine and the `write` risk class.
 
 ```ts
 import { randomBytes } from "node:crypto";
@@ -116,8 +117,7 @@ try {
 
 ### Python
 
-Requires a Python SDK build with `upload_file`, an online machine supporting the upload tools,
-and the `write` risk class.
+Requires an online machine and the `write` risk class.
 
 ```python
 import os
@@ -190,7 +190,7 @@ A lost reply can follow a completed chunk or a completed commit. The helpers mak
 status check and continue only when the returned state confirms the next action. If the
 status cannot establish the outcome, stop and retain the identifier for a later check.
 
-`UploadError` is exported by both SDKs and carries the transfer identifier and last known
+`UploadError` carries the transfer identifier and last known
 metadata. Python asynchronous cancellation remains `asyncio.CancelledError`; recover using
 the identifier saved before the call. A TypeScript `AbortSignal` stops further upload work,
 but a status check can still confirm a commit that already completed. Cancelling the client
@@ -222,7 +222,9 @@ Their reference pages own the argument and result fields.
 
 Requires `screen` access and the machine's OS screen-capture permission.
 TypeScript `await box.screenshot()` returns decoded `image.bytes` and `image.mime`;
-Python `box.screenshot()` returns `image.data` and `image.mime`. Both include geometry.
+Python `box.screenshot()` returns `image.data` and `image.mime`; [Go](go.md#any-tool) and
+[Rust](rust.md#any-tool) have it too. All include geometry.
+The whole program in four languages: [All your screens on one page](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/screen-wall.md).
 See [screen_capture](https://docs.cmdop.ai/reference/tools/screen_capture) for the requested capture region.
 
 Screenshots may contain private information. On

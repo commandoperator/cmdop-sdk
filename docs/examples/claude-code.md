@@ -1,20 +1,29 @@
 # Prompt Claude Code with the SDK
 
-**In short:** Check that Claude Code on a particular computer can receive a prompt from your application and return a known answer.
+**In short:** See whether Claude Code on one of your computers can take a question, then ask it one from your program.
 
-Choose the machine where Claude Code is installed and signed in. The SDK profile selects the installed program by its ID, `claude-code`. Configure the caller with `CMDOP_URL`, `CMDOP_TOKEN` and `CMDOP_MACHINE`
-as described in the [checkout instructions](run.md).
-The token needs the `read` and `agent` grants.
+Choose the computer where Claude Code is installed and signed in. [Set up the examples](run.md)
+once. The token needs `read` to list the agents and `agent` to ask one.
 
-From the root of the public SDK checkout, run:
+List the agents of that computer. This touches nothing:
 
 ```bash
-ONLY=prompt-claude-code AGENT_PROMPT=1 bash examples/run.sh
+python agents.py studio
 ```
 
-The runner selects the Python and TypeScript examples for Claude Code. Each caller
-checks that the named agent is available and sends a text-only prompt asking
-for `CMDOP_AGENT_OK`. A completed response must identify `claude-code` and contain
-the expected text. If the task is still running, [read its output using the returned task number](run.md#follow-a-running-agent-prompt). If Claude Code is busy, wait for it to become available.
+`claude-code` should stand there as `ready`. Then ask:
 
-[Python source](https://github.com/commandoperator/cmdop-sdk/blob/b1e820e9df3c202da3723172c96a3dc4d6e518c9/examples/python/agents/claude-code.py) · [TypeScript source](https://github.com/commandoperator/cmdop-sdk/blob/b1e820e9df3c202da3723172c96a3dc4d6e518c9/examples/typescript/agents/claude-code.ts) · [Agent sessions and tasks](../agents.md)
+```bash
+python agents.py studio claude-code "What is a race condition, in one sentence?"
+```
+
+Claude Code answers in words only: the program asks with `text_only`, so it uses no tools there. The answer comes from the
+account it is signed in to on that computer, and that account pays for it. Treat the answer as text from outside:
+show it, do not run it.
+
+If it takes longer than four minutes, the program prints the number of a task and ends with code 3.
+[Read the answer by that number](run.md#read-an-answer-that-takes-longer).
+
+In the other languages: `npx tsx agents.ts`, `go run ./agents` and `cargo run --bin agents --`, with the same arguments.
+
+[TypeScript](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/typescript/agents.ts) · [Python](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/python/agents.py) · [Go](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/go/agents/main.go) · [Rust](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/rust/agents.rs) · [Agent sessions and tasks](../agents.md)

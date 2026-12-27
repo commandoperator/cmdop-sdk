@@ -36,15 +36,8 @@ The helper calls the container's local MCP tool. A successful call returns
 packaged report. If CMDOP reports a timeout or denies execution, report that
 outcome to the caller.
 
-To run the same check from the Python and TypeScript SDKs, open the public
-SDK repository's `examples/` directory on the calling computer. Configure
-`CMDOP_URL`, `CMDOP_TOKEN` and `CMDOP_MACHINE` for the enrolled container.
-The following paths refer to files inside that container:
-
-```sh
-export LOCAL_MCP_PYTHON=/usr/local/bin/python
-export LOCAL_MCP_HELPER=/opt/report/read_report.py
-EXAMPLES_EXEC=1 ONLY=local-mcp ./run.sh
-```
+A program of yours can do the same without the right to run commands: approve the helper on that machine as a
+function, give the token that one function, and call it by name. The
+[capability example](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/capability.md) shows it in four languages.
 
 [How the local MCP call works](../commands-and-tasks.md#call-a-local-mcp-tool)

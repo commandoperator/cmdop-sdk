@@ -120,6 +120,13 @@ match server.run("long-job").deadline(Duration::from_secs(30)).await {
 `Error::Refused` has one of the [error codes](https://docs.cmdop.ai/reference/errors). `Error::Carrier` means that no answer came: it is not known whether the
 call ran, so do not simply repeat one that changes something. A word that your version does not know yet arrives as `Unrecognized`.
 
+## Whole programs
+
+[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/58483865255411b6663a793a0a010a35d9a3717a/examples) are written in Rust too, with the output you will see:
+[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/long-command.md),
+[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/58483865255411b6663a793a0a010a35d9a3717a/examples/scenarios/build-elsewhere.md) and more.
+[Set them up once](examples/run.md).
+
 ## Related
 
 [SDK](README.md) · [Go SDK](go.md) · [Errors and cancellation](errors-and-cancellation.md)
