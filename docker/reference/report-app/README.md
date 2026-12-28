@@ -1,6 +1,6 @@
 # Embed CMDOP in a report application
 
-This local example uses the report application from the public SDK. CMDOP runs in
+This local example puts the [report server](../report-fixture/README.md) into a container with CMDOP. CMDOP runs in
 the foreground. Its caller starts the application's stdio MCP server on demand.
 
 From the repository root, build the application with Docker Compose:
@@ -10,8 +10,8 @@ cd reference
 docker compose build report-app
 ```
 
-Compose builds the machine base with the latest stable CMDOP client and takes the
-report fixture from a pinned SDK revision. To upgrade an enrolled instance from the same Compose project, run:
+Compose builds the machine base with the latest stable CMDOP client and the report
+server, both from this repository. To upgrade an enrolled instance from the same Compose project, run:
 
 ```sh
 docker compose up -d --build report-app

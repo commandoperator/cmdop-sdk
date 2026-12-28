@@ -1,69 +1,108 @@
-# CMDOP machine base image candidate
+# The CMDOP image
 
-Each build takes the latest stable CMDOP release for its target Linux architecture
-(amd64 or arm64). Docker fetches the official installer as a build input. When a
-release changes the installer, Docker rebuilds the installation layer. The installer
-checks the binary against that release's SHA-256 before installing it.
+`ghcr.io/commandoperator/cmdop`: a container as one more computer in your CMDOP account. Your AI agents and your code
+run commands and move files in it, under the access you give them. It connects out, so it needs no open port.
 
-Rebuild the image and recreate the container to upgrade. Its named home volume
-preserves registration. Inspect the installed version with the command below.
+Linux, amd64 and arm64. Debian with the CMDOP client and the tools an agent reaches for first: git, curl, Python with pip and
+venv, jq, ripgrep, an SSH client, rsync, zip. It runs as the user `cmdop` (10001), not as root.
 
-Build for the local Docker engine and check the installed binary from this directory:
+## Start
 
 ```sh
-docker build -t cmdop-machine:local .
-docker run --rm --network none cmdop-machine:local --version
+docker run -it --name cmdop --hostname my-container --restart unless-stopped \
+  -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop
 ```
 
-For the identity persistence check, choose a fresh named volume for this instance.
-Run the following command twice with the same volume. The first interactive run lets you review the release terms. If you accept them,
-the client saves your choice in the volume. The two public keys should match.
+It asks for your email and the code from the letter; a new address makes an account. A mistake in the email? Ctrl-C asks for it
+again. Then it runs. Ctrl-P and Ctrl-Q give your
+terminal back and leave it running.
+
+"The container name is already in use": an earlier start is still there. `docker rm -f cmdop`, then the same command. What is
+signed in stays signed in.
+
+`my-container` now shows under **Computers** on your page. Ask your agent, for example: *On my-container, clone this repository
+and run its tests.*
+
+The volume `cmdop-home` holds the key of this computer and its sign-in. Keep it private, and give every container its own.
+Setup may say "Service not started": in a container Docker is the service.
+
+## Without a terminal: Compose, a server
+
+Started in the background the container waits for its sign-in:
+
+```yaml
+services:
+  cmdop:
+    image: ghcr.io/commandoperator/cmdop
+    hostname: my-container
+    restart: unless-stopped
+    environment:
+      CMDOP_RESTARTED_BY_CONTAINER: "1"
+    volumes:
+      - cmdop-home:/home/cmdop
+volumes:
+  cmdop-home:
+```
 
 ```sh
-docker run --rm -it --network none --cap-drop ALL --security-opt no-new-privileges \
-  --mount type=volume,source=cmdop-reference-home,target=/home/cmdop \
-  cmdop-machine:local key
+docker compose up -d
+docker compose exec cmdop cmdop setup
 ```
 
-Keep this home volume private and give each additional instance its own volume.
-Online operation requires enrollment. The product application and its SDK caller
-will be verified separately; this candidate currently covers machine packaging.
+## More tools
 
-### First sign-in
+Install what your work needs in an image of your own:
 
-Use the same home volume for each sign-in step and the foreground process.
-Set a recognizable machine name before enrollment. From an interactive shell:
+```dockerfile
+FROM ghcr.io/commandoperator/cmdop
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm
+USER cmdop
+```
+
+`ghcr.io/commandoperator/cmdop:slim` is the client alone, without the tools.
+
+## Put it into the image of your application
+
+The client is one file. Copy it in, and agents work beside your program:
+
+```dockerfile
+FROM python:3.13-slim
+COPY --from=ghcr.io/commandoperator/cmdop /opt/cmdop/bin/cmdop /usr/local/bin/cmdop
+```
+
+The image needs root certificates (`ca-certificates`), which `python`, `node` in their full size and most others have. Run
+`cmdop setup` once with a volume for the home folder of its user, then `cmdop run`.
+
+## Updates
+
+With `CMDOP_RESTARTED_BY_CONTAINER=1` and a restart policy the client updates itself, and Docker starts the new version. A new
+container starts with the version of its image, so pull now and then:
 
 ```sh
-machine() {
-  docker run --rm -it --cap-drop ALL --security-opt no-new-privileges \
-    --mount type=volume,source=cmdop-reference-home,target=/home/cmdop \
-    cmdop-machine:local "$@"
-}
-machine config set name my-product-demo
-machine signin email "$EMAIL_ADDRESS"
-machine signin code --email "$EMAIL_ADDRESS" --code "$EMAIL_CODE"
+docker pull ghcr.io/commandoperator/cmdop && docker rm -f cmdop
 ```
 
-Supply your own email and the code sent to it. If the response requests a second
-factor, use its attempt value with
-`machine signin second-factor --attempt "$ATTEMPT" --code "$AUTHENTICATOR_CODE"`.
-After admission, `machine run --no-sessions` starts the foreground client using
-the saved configuration. Verify the named machine appears online before running SDK examples.
+Then start it as above. The volume keeps the computer the same one, without another sign-in.
 
-### Updates in a running reference container
+`latest` and `slim` follow the stable client within a day. A version has its own names, `<version>` and `<version>-slim`.
 
-The reference image keeps the executable in `/opt/cmdop/bin`, which belongs
-to UID 10001. The command in `/usr/local/bin` points there. Compose starts
-the client as PID 1 with `restart: unless-stopped` and sets
-`CMDOP_RESTARTED_BY_CONTAINER=1`. The opt-in needs a client release that
-recognizes it. CMDOP 0.1.16 recognizes launchd and systemd only.
+## Stop and remove
 
-Use the rebuild procedure for released 0.1.16 containers. For a supporting
-release, verify the update in a disposable enrolled instance when a newer
-signed release is available. Record the running version, machine ID and Docker
-restart count. Allow the scheduled check to run, or use `cmdop update --now`
-to wake the same updater. Confirm an increased restart count on the same
-container, the new running version in machine status, and the same machine ID
-online. Then read the report using its existing agent grant. Recreate from a
-freshly rebuilt image to carry that version into a replacement container.
+`docker stop cmdop` takes it offline. To take it out of your account:
+
+```sh
+docker rm -f cmdop
+docker run --rm -it -v cmdop-home:/home/cmdop ghcr.io/commandoperator/cmdop signout
+docker volume rm cmdop-home
+```
+
+## Build it yourself
+
+The image is built from the [Dockerfile](Dockerfile) here, on GitHub's own amd64 and arm64 machines. Its
+[workflow](https://github.com/commandoperator/cmdop-docker/blob/main/.github/workflows/image.yml) verifies the [signature](../tests/release.py) of the release list, compares
+the client with the SHA-256 in it and [tests](../tests/image.sh) the image before it is published.
+
+```sh
+docker build -t cmdop reference/machine
+```

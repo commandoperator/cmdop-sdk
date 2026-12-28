@@ -3,12 +3,13 @@ name: cmdop-report
 services:
   machine-base:
     scale: 0
-    build: ./machine
+    build:
+      context: ./machine
+      target: slim
 
   report-fixture:
     scale: 0
-    build:
-      context: https://github.com/commandoperator/cmdop-sdk.git#b1e820e9df3c202da3723172c96a3dc4d6e518c9:examples/python/local_mcp
+    build: ./report-fixture
 
   report-app:
     build:
