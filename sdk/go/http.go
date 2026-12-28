@@ -90,6 +90,22 @@ func (c *HTTPCarrier) send(ctx context.Context, a *attempt, method, path string,
 	return res, nil
 }
 
+// tooLarge names the reason when the connection ended under a call above the contract's limit. A server that refuses a call for
+// its size may close while the call is still being sent, and then the answer can be lost. The call is always sent, so a
+// server that takes more is not held back.
+func (a *attempt) tooLarge(err error, req CallRequest) (Answer, error) {
+	var lost *CarrierError
+	if !errors.As(err, &lost) || lost.Diagnostic == nil || lost.Diagnostic.Reason != "transport_failed" {
+		return Answer{}, err
+	}
+	b, bad := json.Marshal(req)
+	if bad != nil || len(b) <= EnvelopeMaxBytes {
+		return Answer{}, err
+	}
+	message := fmt.Sprintf("the connection ended while a call of %d bytes was sent; one call may hold %d bytes", len(b), EnvelopeMaxBytes)
+	return a.answered(Answer{Error: &ToolError{Code: ErrorCodeTooLarge, Message: message}}), nil
+}
+
 func (c *HTTPCarrier) read(ctx context.Context, a *attempt, res *http.Response) ([]byte, error) {
 	b, err := io.ReadAll(io.LimitReader(res.Body, answerMaxBytes+1))
 	if err != nil {
@@ -120,10 +136,14 @@ func (c *HTTPCarrier) Call(ctx context.Context, req CallRequest) (Answer, error)
 	a := &attempt{Diagnostic{Operation: "call"}}
 	res, err := c.send(ctx, a, http.MethodPost, "/api/v1/call", req)
 	if err != nil {
-		return Answer{}, err
+		return a.tooLarge(err, req)
 	}
 	defer res.Body.Close()
-	return c.answer(ctx, a, res)
+	v, err := c.answer(ctx, a, res)
+	if err != nil {
+		return a.tooLarge(err, req)
+	}
+	return v, nil
 }
 
 func (c *HTTPCarrier) Stream(ctx context.Context, req CallRequest) iter.Seq2[StreamLine, error] {
@@ -134,12 +154,16 @@ func (c *HTTPCarrier) Stream(ctx context.Context, req CallRequest) iter.Seq2[Str
 		a := &attempt{Diagnostic{Operation: "stream"}}
 		res, err := c.send(ctx, a, http.MethodPost, "/api/v1/call/stream", req)
 		if err != nil {
-			yield(StreamLine{}, err)
+			v, err := a.tooLarge(err, req)
+			yield(StreamLine{Answer: v}, err)
 			return
 		}
 		defer res.Body.Close()
 		if res.StatusCode < 200 || res.StatusCode > 299 {
 			v, err := c.answer(ctx, a, res)
+			if err != nil {
+				v, err = a.tooLarge(err, req)
+			}
 			yield(StreamLine{Answer: v}, err)
 			return
 		}
