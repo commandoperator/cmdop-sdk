@@ -8,8 +8,8 @@ documentation. For editorial work, read [CONTRIBUTING.md](CONTRIBUTING.md) first
 | `sdk/` | the SDK, one folder per language |
 | `examples/` | the same fifteen programs, one folder per language |
 | `docs/` | technical documentation, exported from the documentation website; `scenarios/`, a page for each example; `stories/`, written here |
-| `docker/` | a connected application in a container, copied from cmdop-docker |
-| `tools/` | what checks this repository: `examples/`, `vectors/` (the cases of all SDKs), `content/`, `docker/`, `release/` |
+| `docker/` | a page: CMDOP in a container, whose files are in cmdop-docker |
+| `tools/` | what checks this repository: `examples/`, `vectors/` (the cases of all SDKs), `content/`, `release/` |
 | `.github/` | workflows, and the images the README shows |
 
 ## Editorial scope

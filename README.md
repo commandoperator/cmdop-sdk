@@ -141,7 +141,7 @@ ChatGPT, Claude Code and Codex are tried over MCP. The computer can run **macOS 
 | [`sdk/`](sdk/README.md) | the SDK, one folder per language |
 | [`examples/`](examples/README.md) | fifteen programs, the same in every language |
 | [`docs/`](docs/README.md) | the documentation, a [page for each example](docs/scenarios) and [stories](docs/stories/README.md) |
-| [`docker/`](docker/README.md) | an application in a container that joins your computers |
+| [`docker/`](docker/README.md) | how to run CMDOP in a container |
 | `tools/` | what checks all of this |
 
 [Errors](docs/errors-and-cancellation.md) · [Versions and support](docs/versions-and-support.md) ·

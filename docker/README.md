@@ -1,24 +1,17 @@
-# Run a connected Docker application
+# CMDOP in a container
 
-Connect the sample application to your CMDOP account and ask an agent for its build report.
-From the SDK checkout, with Docker Compose running:
+A container can be one of your computers: agents and programs then run commands and read files in it.
 
 ```sh
-cd docker/reference
-./connect --name my-product-demo
+docker run -it --name cmdop --hostname my-container --restart unless-stopped \
+  -e CMDOP_RESTARTED_BY_CONTAINER=1 -v cmdop-home:/home/cmdop \
+  ghcr.io/commandoperator/cmdop
 ```
 
-Follow the sign-in prompts. When the machine is online, ask your connected agent:
+It asks for your email and a code, and then the container is online. The volume `cmdop-home` keeps the sign-in.
 
-> On my-product-demo, run `/usr/local/bin/python /opt/report/read_report.py`
-> and tell me the job name and test counts.
+The image, its variants and an application with CMDOP beside it, with Compose, are in
+[cmdop-docker](https://github.com/commandoperator/cmdop-docker). To call the container from your own program, read
+[the guide for callers](../docs/docker/call.md).
 
-The application's local MCP server reads a packaged report for `demo-build` with
-three passed tests and zero failures. To read it from your own application,
-follow the [SDK caller guide](../docs/docker/call.md). Keep the Compose volume
-to reuse the enrolled machine identity.
-
-[Compose file](reference/compose.yaml) · [Connection guide](../docs/docker/connect.md) · [Updates](../docs/docker/updates.md)
-
-The files in `reference/` come from [cmdop-docker](https://github.com/commandoperator/cmdop-docker/tree/main/reference).
-Contribute application changes there. The [source revision](SOURCE) identifies this copy.
+[Overview](../docs/docker.md) · [Connecting](../docs/docker/connect.md) · [Updates](../docs/docker/updates.md)
