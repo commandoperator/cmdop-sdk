@@ -86,3 +86,14 @@ func (r *Run[T]) Result() (*T, error) {
 	<-r.done
 	return r.out, r.err
 }
+
+// Succeeded reports whether the command ended by itself with exit code 0. It is false while the command still runs as a
+// task, and when a signal, its time limit or its caller ended it.
+func (r *ExecRunOut) Succeeded() bool {
+	return r.ExitCode != nil && *r.ExitCode == 0 && !r.TimedOut && !r.Cancelled
+}
+
+// Succeeded reports whether the task has ended with exit code 0. It is false while the task runs.
+func (r *TaskOutputOut) Succeeded() bool {
+	return !r.Running && r.ExitCode != nil && *r.ExitCode == 0
+}

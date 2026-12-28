@@ -50,6 +50,12 @@ The program prints the name, state, operating system and architecture of each of
 
 `client.Machine("box")` names one computer. `client.Machine("")` is the only one online, and refused when there are several.
 
+## Examples
+
+[Fifteen whole programs](https://github.com/commandoperator/cmdop-sdk/tree/main/examples), each with the output you will see:
+[a search on all your computers at once](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/files.md), [a long command you come back to](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/long-command.md),
+[a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/build-elsewhere.md), [a question to the person there](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/ask-person.md) and more.
+
 ## Commands and streaming
 
 With `exec` allowed for the agent and the machine:

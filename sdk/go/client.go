@@ -90,7 +90,8 @@ func (c *Client) Carrier() string { return c.carrier.Name() }
 // Close lets go of the client's connections.
 func (c *Client) Close() error { return c.carrier.Close() }
 
-// Machines lists your machines.
+// Machines lists your machines. MachinesList gives the same rows as a call of the tool of that name; most programs want
+// this one.
 func (c *Client) Machines(ctx context.Context) ([]MachineRow, error) {
 	a, err := c.carrier.Machines(ctx)
 	if err != nil {
