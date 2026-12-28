@@ -16,7 +16,7 @@ try {
   for (const computer of computers) {
     const box = client.machine(computer);
     try {
-      const { home } = await box.sys.info({});
+      const { home } = await box.sys.info();
       // The file is only created: when one is there already, it stays and the upload is refused.
       const sent = await uploadFile(box, source, `${home}/cmdop-examples/${basename(source)}`, { mkdirs: true });
       console.log(`${computer}: ${sent.path}, ${sent.size} bytes, checksum verified`);

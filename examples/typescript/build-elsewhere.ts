@@ -15,7 +15,7 @@ if (!computer || !source || !command || !result || extra.length > 0) {
 const client = connect();
 try {
   const box = client.machine(computer);
-  const { home } = await box.sys.info({});
+  const { home } = await box.sys.info();
   const folder = `${home}/cmdop-examples/build-${Math.floor(Date.now() / 1000)}`;
   const name = basename(source);
   await uploadFile(box, source, `${folder}/${name}`, { mkdirs: true });

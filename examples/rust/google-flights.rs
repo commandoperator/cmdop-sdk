@@ -26,7 +26,7 @@ async fn main() -> Result<ExitCode, Box<dyn Error>> {
     let client = cmdop::connect()?;
     let argv = [uvx, "--from", "flights[mcp]==0.11.1", "python", "-", date];
     let search = ExecRunArgs::new()
-        .argv(argv.map(String::from).to_vec())
+        .argv(argv)
         .stdin(HELPER)
         .timeout_secs(120);
     let result = client.machine(computer).exec_run_with(search).await?;

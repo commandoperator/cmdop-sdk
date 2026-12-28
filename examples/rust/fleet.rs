@@ -40,11 +40,11 @@ async fn main() -> Result<ExitCode, Box<dyn Error>> {
     let home = info.home.ok_or("the computer did not name its home")?;
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
     let path = format!("{home}/cmdop-examples/fleet-{now}.html");
-    let write = FsWriteArgs::new(page, path).create_only(true).mkdirs(true);
+    let write = FsWriteArgs::new(path, page).create_only(true).mkdirs(true);
     let saved = server.fs_write(write).await?;
     println!("saved: {}", saved.path);
 
-    let share = FsShareArgs::new(keeper, saved.path).expires(Lifetime::V1h);
+    let share = FsShareArgs::new(keeper, saved.path).expires(Lifetime::OneHour);
     let link = client.fs_share(share).await?;
     println!("open within an hour, signed in to CMDOP: {}", link.url);
     Ok(ExitCode::SUCCESS)

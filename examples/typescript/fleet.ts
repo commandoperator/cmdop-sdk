@@ -28,7 +28,7 @@ try {
     machines.map(async ({ id, name, state }) => {
       if (state !== "online") return [name, state];
       try {
-        const info = await client.machine(id).sys.info({});
+        const info = await client.machine(id).sys.info();
         const [disk] = info.disks.toSorted((a, b) => b.total - a.total); // the largest one
         return [
           name,
@@ -55,7 +55,7 @@ ${cells}
 `;
 
   const keeper = client.machine(computer);
-  const { home } = await keeper.sys.info({});
+  const { home } = await keeper.sys.info();
   const path = `${home}/cmdop-examples/fleet-${Math.floor(Date.now() / 1000)}.html`;
   const saved = await keeper.fs.write({ path, data: page, create_only: true, mkdirs: true });
   console.log(`saved: ${saved.path}`);

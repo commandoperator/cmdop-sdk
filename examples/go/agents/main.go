@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 func main() {

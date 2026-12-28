@@ -23,9 +23,8 @@ async fn main() -> Result<ExitCode, Box<dyn Error>> {
 
     let client = cmdop::connect()?;
     let server = client.machine(computer);
-    let caches = CACHES.map(String::from).to_vec();
     let look = DiskUsageArgs::new()
-        .targets(caches.clone())
+        .targets(CACHES)
         .older_than_days(OLDER_THAN_DAYS);
     let usage = server.disk_usage_with(look).await?;
     for target in &usage.targets {
@@ -55,7 +54,7 @@ async fn main() -> Result<ExitCode, Box<dyn Error>> {
     }
 
     let clean = DiskCleanArgs::new()
-        .targets(caches)
+        .targets(CACHES)
         .older_than_days(OLDER_THAN_DAYS)
         .dry_run(false);
     let done = server.disk_clean_with(clean).await?;

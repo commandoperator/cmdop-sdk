@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"time"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 func main() {
@@ -66,7 +66,7 @@ func run(computer, source, command, result string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if done.ExitCode == nil || *done.ExitCode != 0 {
+	if !done.Succeeded() {
 		fmt.Printf("the build failed; its folder stays: %s\n", folder)
 		return 1, nil
 	}

@@ -14,7 +14,7 @@ import (
 	"runtime"
 	"time"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 type flight struct {
@@ -62,7 +62,7 @@ func run(computer, date, uvx string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if result.ExitCode == nil || *result.ExitCode != 0 {
+	if !result.Succeeded() {
 		fmt.Fprintln(os.Stderr, result.Stderr)
 		fmt.Println("the search did not work on that computer")
 		return 1, nil

@@ -73,6 +73,6 @@ A name opens its page: what you see, what it may touch, how it works. In bracket
 - The exit code is 0 when it is done, 1 when it failed and 3 when the work still goes on.
   (`go run` makes every failure a 1; build the program to see the 3.)
 
-Versions here: TypeScript 4.2.0, Python 4.2.0, Go 0.1.1 (beta), Rust 0.1.1 (beta). The programs are checked against a stand-in server in every language: `python3 tools/examples/check.py`
+Versions here: TypeScript 4.3.0, Python 4.3.0, Go 0.2.0 (beta), Rust 0.2.0 (beta). The programs are checked against a stand-in server in every language: `python3 tools/examples/check.py`
 at the top of the repository needs no token and no computer. How the SDK works: [documentation](../docs/README.md).
 A whole application in a container that joins your computers: [docker](../docker/README.md).

@@ -61,7 +61,7 @@ class Catalog(unittest.TestCase):
         sdk = {language: row["version"] for language, row in CATALOG["sdk"].items()}
         self.assertIn(f"cmdop=={sdk['python']}", (ROOT / "python/requirements.txt").read_text(encoding="utf-8"))
         self.assertEqual(json.loads((ROOT / "typescript/package.json").read_text(encoding="utf-8"))["dependencies"]["@cmdop/sdk"], sdk["typescript"])
-        self.assertIn(f"cmdop-sdk/go v{sdk['go']}\n", (ROOT / "go/go.mod").read_text(encoding="utf-8"))
+        self.assertIn(f"cmdop-sdk/sdk/go v{sdk['go']}\n", (ROOT / "go/go.mod").read_text(encoding="utf-8"))
         self.assertRegex((ROOT / "rust/Cargo.toml").read_text(encoding="utf-8"), rf'(?m)^cmdop = "{re.escape(sdk["rust"])}"$')
 
     def test_no_program_holds_a_token_or_an_address(self):

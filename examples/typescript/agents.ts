@@ -12,7 +12,7 @@ if (!computer || (agent && question.length === 0)) {
 }
 
 async function list(box: Machine) {
-  const { agents } = await box.agent.list({});
+  const { agents } = await box.agent.list();
   for (const { id, name, installed, busy, sign_in } of agents) {
     if (!installed) continue;
     const state = busy ? "busy" : sign_in === "signed_out" ? "signed out" : "ready";

@@ -14,7 +14,7 @@ import (
 	"os"
 	"sync"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 func main() {

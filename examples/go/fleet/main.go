@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 // A computer's name is somebody's text: html/template escapes it before it becomes a page.

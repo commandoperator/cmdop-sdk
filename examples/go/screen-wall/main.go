@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 // tile is one computer on the page: its picture, or the word that says why there is none.

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 var errUsage = errors.New(`usage: go run ./long-command start <computer> <command>

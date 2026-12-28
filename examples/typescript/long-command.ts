@@ -31,7 +31,7 @@ const client = connect();
 try {
   const box = client.machine(computer);
   if (action === "start") {
-    const { home } = await box.sys.info({});
+    const { home } = await box.sys.info();
     // The task belongs to that computer now. This program may end, and so may its network.
     const { task } = await box.task.start({ command: rest.join(" "), cwd: home });
     console.log(`started: task ${task} on ${computer}`);

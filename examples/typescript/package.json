@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@cmdop/sdk": "4.2.0"
+    "@cmdop/sdk": "4.3.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -11,7 +11,7 @@ import (
 	"os"
 	"slices"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 // Caches that npm, pnpm and Cargo download again when they need them. Nothing else is ever touched.

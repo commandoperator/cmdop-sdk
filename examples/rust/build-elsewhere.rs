@@ -52,7 +52,7 @@ async fn main() -> Result<ExitCode, Box<dyn Error>> {
     let (size, ms) = (built.size, build.duration_ms);
     println!("built {result}: {size} bytes in {ms} ms");
 
-    let share = FsShareArgs::new(computer, built.path).expires(Lifetime::V1h);
+    let share = FsShareArgs::new(computer, built.path).expires(Lifetime::OneHour);
     let link = client.fs_share(share).await?;
     println!("download within an hour, signed in to CMDOP: {}", link.url);
     Ok(ExitCode::SUCCESS)

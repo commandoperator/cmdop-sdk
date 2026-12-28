@@ -2,19 +2,19 @@
   "schema": 2,
   "sdk": {
     "typescript": {
-      "version": "4.2.0",
+      "version": "4.3.0",
       "stage": "stable"
     },
     "python": {
-      "version": "4.2.0",
+      "version": "4.3.0",
       "stage": "stable"
     },
     "go": {
-      "version": "0.1.1",
+      "version": "0.2.0",
       "stage": "beta"
     },
     "rust": {
-      "version": "0.1.1",
+      "version": "0.2.0",
       "stage": "beta"
     }
   },

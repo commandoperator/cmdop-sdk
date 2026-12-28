@@ -1,2 +1,2 @@
-github.com/commandoperator/cmdop-sdk/go v0.1.1 h1:YRGmuGXkPk00EtGkzUKiSApcwkFBJGrxXfCMvDa9oFQ=
-github.com/commandoperator/cmdop-sdk/go v0.1.1/go.mod h1:G26sfTRk4jxehw68sLWy/wgP2cYnAQ1zqIahFLgqffE=
+github.com/commandoperator/cmdop-sdk/sdk/go v0.2.0 h1:DRqMZv+IbGm8Be5rZap1m1MNdLSia3gK0igD0WceT5I=
+github.com/commandoperator/cmdop-sdk/sdk/go v0.2.0/go.mod h1:+FiKew8MDdsuHcrx+v4jzC63R+x8ZubsS0F73us4JEU=
