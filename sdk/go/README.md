@@ -1,15 +1,38 @@
 # cmdop for Go
 
-Your computers' tools from Go. Use the same tools AI agents call through MCP, with typed arguments and results, your
-agent's grant and a record of each call. Standard library only.
+**Run commands, move files and leave work on your own computers, from Go.**
+
+A computer with [CMDOP](https://cmdop.ai) connects out to your page, so it needs no open port and no public address. Your program names it
+and calls it. The token decides what the program may do there, and every call stands in your record. Standard library only.
+
+| To | Write | Access |
+|---|---|---|
+| Run a command | `box.Run(ctx, "make test")` | `exec` |
+| See its output as it comes | `box.Stream(ctx, "make test")` | `exec` |
+| Leave work there and come back | `box.Task.Start(ctx, cmdop.TaskStartArgs{Command: &command})` | `exec`, `read` |
+| Find a file | `box.Fs.Search(ctx, cmdop.FsSearchArgs{Root: "Documents", Name: &pattern})` | `read` |
+| Copy a file there | `box.UploadFile(ctx, "report.pdf", "/srv/report.pdf")` | `write` |
+| See the screen | `box.Screenshot(ctx)` | `screen` |
+| Ask the person there | `box.Person.Ask(ctx, cmdop.PersonAskArgs{…})` | `read` |
+| Ask the AI agent installed there | `box.Agent.Prompt(ctx, cmdop.AgentPromptArgs{Prompt: question})` | `agent` |
+
+These are the tools that AI agents reach through MCP, each with typed arguments and a typed result.
+
+## Set up
+
+1. [Install CMDOP](https://cmdop.ai/download) on a computer, macOS or Linux, and bring it online on your page.
+2. On your page, under **Developers**, create a token for your program. Start with `read`; the table above says what else a job needs.
+3. Install the package and say where your page is and who you are:
 
 ```bash
 go get github.com/commandoperator/cmdop-sdk/sdk/go
+export CMDOP_URL="https://<workspace>.cmdop.dev"
+export CMDOP_TOKEN="<your token>"
 ```
 
-Requires Go 1.26+. [Install CMDOP](https://cmdop.ai/download) on a computer, bring it online on your page and create an
-agent token on its Developers page. Set `CMDOP_URL` to your page's address (`https://<workspace>.cmdop.dev`) and `CMDOP_TOKEN`
-through your environment. The SDK does not install the machine program. Start with the `read` risk class.
+Go 1.26 or newer. Keep the token out of your code.
+
+## Your first program
 
 ```go
 package main
@@ -44,25 +67,26 @@ func main() {
 }
 ```
 
-The program prints the name, state, operating system and architecture of each of your computers, an offline one too.
-`Info` also has the kind of computer, its link and its `System`: memory, disks, uptime. What it cannot tell is named in
-`Missing`; the internet address `IP` needs `exec` and `network` for the agent and the machine.
+It prints your computers, the ones that are switched off too:
 
-`client.Machine("box")` names one computer. `client.Machine("")` is the only one online, and refused when there are several.
+```text
+studio online macos aarch64
+box online linux x86_64
+attic offline linux aarch64
+```
 
-## Examples
+## Run something there
 
-[Fifteen whole programs](https://github.com/commandoperator/cmdop-sdk/tree/main/examples), each with the output you will see:
-[a search on all your computers at once](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/files.md), [a long command you come back to](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/long-command.md),
-[a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/build-elsewhere.md), [a question to the person there](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/ask-person.md) and more.
-
-## Commands and streaming
-
-With `exec` allowed for the agent and the machine:
+`client.Machine("box")` names one computer; `client.Machine("")` is the only one online, and refused when there are several.
+From here on the token needs `exec`.
 
 ```go
 box := client.Machine("box")
 out, err := box.Run(ctx, "uptime")
+if err != nil {
+	return err
+}
+fmt.Println(*out.ExitCode, out.Stdout)
 
 run := box.Stream(ctx, "make test")
 for piece, err := range run.Pieces() {
@@ -72,28 +96,62 @@ for piece, err := range run.Pieces() {
 	fmt.Print(piece.Data)
 }
 result, err := run.Result()
-```
-
-The context is the control: its deadline goes with the call, and cancelling it, or leaving the loop, stops the command on
-the computer.
-
-## Files
-
-`box.UploadFile(ctx, "report.pdf", "/srv/report.pdf")` copies a local file of up to 256 MiB in pieces. When it stops, the
-error is a `*cmdop.UploadError`, and its `Transfer` goes on with the same upload.
-
-## Arguments, answers, errors
-
-`box.FsRead(ctx, cmdop.FsReadArgs{Path: "notes.md"})` and `box.Fs.Read(...)` call the same tool. An optional argument is
-a pointer: `cmdop.ExecRunArgs{Cwd: new("/srv")}`. A required one left out is refused by the server with `bad_args`.
-
-```go
-if e := cmdop.AsError(err); e != nil && e.Code == cmdop.ErrorCodeDenied {
-	// the agent's grant does not cover this
+if err == nil && !result.Succeeded() {
+	fmt.Println("the tests failed")
 }
 ```
 
-`*cmdop.Error` is a refusal with a code. `*cmdop.CarrierError` means that the server could not be reached or its answer not
-read; whether the call ran is then not known, so do not simply repeat a call that changes something.
+The context is the control: its deadline goes with the call, and cancelling it, or leaving the loop, stops the command. A command
+that fails is a result, not an error; `Succeeded` tells.
+
+## Leave work there
+
+A task belongs to the computer: it goes on when your program ends.
+
+```go
+started, err := box.Task.Start(ctx, cmdop.TaskStartArgs{Command: new("make release")})
+if err != nil {
+	return err
+}
+for {
+	now, err := box.Task.Output(ctx, cmdop.TaskOutputArgs{Task: started.Task, WaitSecs: new(uint64(45))})
+	if err != nil {
+		return err
+	}
+	if !now.Running {
+		fmt.Println(now.Succeeded(), now.Text)
+		break
+	}
+}
+```
+
+`WaitSecs` answers as soon as the task ends, 45 seconds at most. An optional argument is a pointer, and `new("…")` makes one.
+
+## When it goes wrong
+
+```go
+var lost *cmdop.CarrierError
+if e := cmdop.AsError(err); e != nil {
+	fmt.Println("refused or failed:", e.Code)
+} else if errors.As(err, &lost) {
+	fmt.Println("no answer:", lost)
+}
+```
+
+Decide by `Code`, never by the message. After a `CarrierError`, whether the call ran is then not known, so look before you repeat one that changes something.
+An upload that stops is a `*cmdop.UploadError`; its `Transfer` goes on with the same upload.
+
+## Whole programs
+
+Fifteen [examples](https://github.com/commandoperator/cmdop-sdk/tree/main/examples), each with the output you will see:
+
+- [Which computer has that file?](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/files.md) One search over all of them.
+- [Start it, close the laptop, come back](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/long-command.md) for the result.
+- [Build on the strong computer, get a link](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/build-elsewhere.md) to what it made.
+- [Free disk space, with a human stop](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/cleanup.md): look, ask the person there, then clean.
+
+[Quickstart](https://docs.cmdop.ai/reference/sdk/quickstart) · [Go reference](https://docs.cmdop.ai/reference/sdk/go) · [Every tool](https://docs.cmdop.ai/reference/tools) ·
+[Errors](https://docs.cmdop.ai/reference/sdk/errors-and-cancellation) · [Source and issues](https://github.com/commandoperator/cmdop-sdk)
 
 Beta: names may still change before the first stable version.
+License: MIT.

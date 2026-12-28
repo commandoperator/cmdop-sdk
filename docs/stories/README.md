@@ -1,6 +1,7 @@
-# Things to build with CMDOP
+# What people ask their AI to do
 
-Start with a small result on a computer you control:
+Each story has the words to say, what happened when we tried it, and the access it needs. No program to write; for that, see the
+[examples](../../examples/README.md).
 
 - [Inspect a computer without running a shell command](first-read.md): a first step for your own automation.
 - [Give an assistant read access](agent-permissions.md). See a successful read and a refused command in the same agent’s activity.

@@ -43,37 +43,49 @@ Try that scenario with Spotify installed and application control enabled on your
 | “Ask the Codex on my Mac and bring back its answer.” | CMDOP selected the installed Codex and followed its task until the reply arrived. [See the Codex example](docs/stories/prompt-codex.md). |
 | “Start the build. I'll check it later.” | It starts a task you can revisit. [See a remote test run](docs/stories/remote-test-run.md). |
 
-Each workflow needs the corresponding access. You choose the computer and the permissions.
-Persistent tasks can outlive the call or chat; retained output is bounded and does not survive
-a machine-program restart. [Explore the workflows](docs/examples.md).
+You choose the computer and what is allowed there. A task goes on when the chat is closed.
+[More things people ask](docs/stories/README.md).
 
 ## Your computers. Your rules.
 
-**Choose the access.** Give each AI client or application its own agent token and permissions.
-The computer's access limits and operating system permissions still apply.
+**No open port.** The computer connects out to your page, so it works behind any router.
 
-**See what happened.** Tool calls are recorded under the agent that made them.
+**You choose the access.** Each AI and each program has a token of its own, and the token says what it may do.
+The computer's own limits and the permissions of its system still hold.
 
-**Disconnect an integration.** Revoke its agent token to prevent its next call.
+**You see what happened.** Every call is recorded under the one that made it.
+
+**You can end it.** Revoke a token, and its next call is refused.
 
 [Access and authentication](docs/authentication.md)
 
 ## Build with the SDK
 
-Use the same computer tools from TypeScript, Python, Go or Rust. Start by listing your computers.
+The same tools from your own program, in four languages. Name a computer and call it:
 
-| TypeScript, Node.js 20+ | Python 3.10+ | Go 1.26+, beta | Rust 1.88+, beta |
-|---|---|---|---|
-| `npm install @cmdop/sdk` | `pip install cmdop` | `go get github.com/commandoperator/cmdop-sdk/sdk/go` | `cargo add cmdop` |
+| To | In TypeScript |
+|---|---|
+| Run a command | `box.run("make test")` |
+| See its output as it comes | `box.stream("make test")` |
+| Leave work there and come back | `box.task.start({ command: "make release" })` |
+| Find a file | `box.fs.search({ root: "Documents", name: "*.pdf" })` |
+| Ask the person there | `box.person.ask({ question, options })` |
+| Ask the AI agent installed there | `box.agent.prompt({ prompt })` |
 
-[Set up your computer and token](docs/quickstart.md), then try a first program.
-The SDK connects to CMDOP; install the machine program separately.
+| Language | Install | Start here |
+|---|---|---|
+| TypeScript, Node.js 20+ | `npm install @cmdop/sdk` | [sdk/typescript](sdk/typescript/README.md) |
+| Python 3.10+ | `pip install cmdop` | [sdk/python](sdk/python/README.md) |
+| Go 1.26+, beta | `go get github.com/commandoperator/cmdop-sdk/sdk/go` | [sdk/go](sdk/go/README.md) |
+| Rust 1.88+, beta | `cargo add cmdop` | [sdk/rust](sdk/rust/README.md) |
+
+You need a computer with CMDOP and a token from your page: [set up both](docs/quickstart.md).
 
 <details>
 <summary>First program in TypeScript and Python</summary>
 
-These programs use `CMDOP_URL` and `CMDOP_TOKEN` from your environment and need read access.
-They print the name, state, operating system and architecture of each of your computers.
+They list your computers, the ones that are switched off too. They read `CMDOP_URL` and `CMDOP_TOKEN` from the environment and need
+only `read`.
 
 **TypeScript**
 
@@ -106,9 +118,9 @@ The same in [Go](sdk/go/README.md) and [Rust](sdk/rust/README.md) · [Complete q
 
 </details>
 
-### Jobs for your computers
+### Whole programs
 
-[Fifteen examples](examples/README.md), each in all four languages, with the output you will see:
+[Fifteen examples](examples/README.md), the same in every language, each with the output you will see:
 
 - [Which computer has that file?](docs/scenarios/files.md) One search over all of them.
 - [Start it, close the laptop, come back](docs/scenarios/long-command.md) for the result.
@@ -116,21 +128,24 @@ The same in [Go](sdk/go/README.md) and [Rust](sdk/rust/README.md) · [Complete q
 - [Build on the strong computer, get a link](docs/scenarios/build-elsewhere.md) to the result.
 - [Ask the AI agent on that computer](docs/scenarios/agents.md) a question from your program.
 
-## Bring the tools you already use
+## What it works with
 
-ChatGPT, Claude Code and Codex connections have been verified over MCP. The SDKs are
-published on npm, PyPI, crates.io and as a Go module. The machine program is available for **macOS and Linux**;
-see [feature status](https://docs.cmdop.ai/help/feature-status) for other platforms.
+ChatGPT, Claude Code and Codex are tried over MCP. The computer can run **macOS or Linux**; other systems:
+[feature status](https://docs.cmdop.ai/help/feature-status). You bring your own AI account and your own computers. The core of CMDOP is free;
+[plans and limits](https://cmdop.ai/pricing).
 
-Bring your existing AI account and your computers. CMDOP offers a free core;
-see [pricing](https://cmdop.ai/pricing) for current plan terms and limits.
+## What is in this repository
 
-## Go further
+| Folder | What you find |
+|---|---|
+| [`sdk/`](sdk/README.md) | the SDK, one folder per language |
+| [`examples/`](examples/README.md) | fifteen programs, the same in every language |
+| [`docs/`](docs/README.md) | the documentation, a [page for each example](docs/scenarios) and [stories](docs/stories/README.md) |
+| [`docker/`](docker/README.md) | an application in a container that joins your computers |
+| `tools/` | what checks all of this |
 
-[Run the Docker demo](docker/README.md) · [SDK documentation](docs/README.md) · [Stories](docs/stories/README.md) · [Examples](examples/README.md) ·
-[TypeScript](docs/typescript.md) · [Python](docs/python.md) · [Go](docs/go.md) · [Rust](docs/rust.md) ·
-[Versions and support](docs/versions-and-support.md) ·
-[Releases](https://github.com/commandoperator/cmdop-sdk/releases)
+[Errors](docs/errors-and-cancellation.md) · [Versions and support](docs/versions-and-support.md) ·
+[Releases](https://github.com/commandoperator/cmdop-sdk/releases) · [Changelog](https://docs.cmdop.ai/help/changelog)
 
 Found a problem or have a useful workflow to share? [Open an issue](https://github.com/commandoperator/cmdop-sdk/issues).
 Include a small reproducer for bugs and remove tokens and personal data.
