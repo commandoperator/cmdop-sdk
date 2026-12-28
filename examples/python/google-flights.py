@@ -14,7 +14,7 @@ if len(sys.argv) not in (3, 4):
 computer, date, uvx = sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) == 4 else "uvx"
 
 # The helper goes in as standard input: nothing is written to that computer but uv's own cache.
-helper = (Path(__file__).parent.parent / "shared" / "search_flights.py").read_text(encoding="utf-8")
+helper = (Path(__file__).parent / "data" / "search_flights.py").read_text(encoding="utf-8")
 with cmdop.connect() as client:
     result = client.machine(computer).exec_run(
         argv=[uvx, "--from", "flights[mcp]==0.11.1", "python", "-", date], stdin=helper, timeout_secs=120

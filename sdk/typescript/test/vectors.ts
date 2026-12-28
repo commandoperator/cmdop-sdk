@@ -32,11 +32,11 @@ export interface Seen {
   result: Record<string, unknown> | undefined;
 }
 
-const file = fileURLToPath(new URL("../../vectors/carrier.json", import.meta.url));
+const file = fileURLToPath(new URL("../../../tools/vectors/carrier.json", import.meta.url));
 export const vectors = (JSON.parse(readFileSync(file, "utf8")) as { vectors: Vector[] }).vectors;
 
 /** A server newer than the SDK (`vectors/newer.json`): run through the typed methods, `box.fs_stat(…)` and `box.stream(…)`. */
-const newer = fileURLToPath(new URL("../../vectors/newer.json", import.meta.url));
+const newer = fileURLToPath(new URL("../../../tools/vectors/newer.json", import.meta.url));
 export const newerVectors = (JSON.parse(readFileSync(newer, "utf8")) as { vectors: { name: string; tool: string; args: unknown; stream: boolean; door: StreamLine[]; expect: Vector["expect"] }[] }).vectors.map(
   ({ tool, args, ...v }): Vector => ({ ...v, call: { tool, args } as CallRequest, live: false, typed: true }),
 );

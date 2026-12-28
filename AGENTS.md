@@ -5,19 +5,20 @@ documentation. For editorial work, read [CONTRIBUTING.md](CONTRIBUTING.md) first
 
 | Folder | What is in it |
 |---|---|
-| `sdk/` | the SDK in each language, and `vectors/`, the cases all of them are tested with |
-| `examples/` | the same programs in every language, their pages, `showcase/` (stories) and `docker/` (a connected application) |
-| `docs/` | technical documentation, exported from the documentation website |
-| `tools/` | checks and sync scripts of this repository |
+| `sdk/` | the SDK, one folder per language |
+| `examples/` | the same fifteen programs, one folder per language |
+| `docs/` | technical documentation, exported from the documentation website; `scenarios/`, a page for each example; `stories/`, written here |
+| `docker/` | a connected application in a container, copied from cmdop-docker |
+| `tools/` | what checks this repository: `examples/`, `vectors/` (the cases of all SDKs), `content/`, `docker/`, `release/` |
 | `.github/` | workflows, and the images the README shows |
 
 ## Editorial scope
 
-You may update `README.md`, Markdown stories in `examples/showcase/` and approved images in `.github/assets/`.
+You may update `README.md`, Markdown stories in `docs/stories/` and approved images in `.github/assets/`.
 Use ordinary Git commits or pull requests according to your assigned access. No package release,
 version bump, package-registry credentials or full SDK build is needed for editorial changes.
 
-SDK code, package READMEs, executable examples, licenses, `docs/`, `tools/`, these instructions,
+SDK code, package READMEs, executable examples, licenses, the exported pages of `docs/`, `tools/`, these instructions,
 contribution policy and GitHub workflows are maintainer-owned. Do not change them as part of an
 editorial task. The content check is a collaboration check, not a credential-level access boundary.
 
@@ -37,12 +38,12 @@ the package manifests here for product, setup and version context.
 Keep executable code fences unchanged during editorial work. Request a maintainer-validated
 example update when needed; runnable sources and the full guide must be corrected together.
 Technical docs are exported from the documentation website. Report a correction with the public
-page, proposed change and reproducer so a maintainer can fix its source; never patch `docs/` directly.
+page, proposed change and reproducer so a maintainer can fix its source; never patch the exported pages of `docs/` directly.
 
 ## Artwork and promotion
 
 Use existing approved assets. New/changed images need a maintainer-recorded SHA-256 in
-`tools/approved-assets.json`. Drafts, prompts and rejected candidates stay in the designated
+`tools/content/approved-assets.json`. Drafts, prompts and rejected candidates stay in the designated
 asset workspace until the owner selects a deliverable; do not put them in this repository.
 Preserve brand marks, provide useful alt text and check the result on mobile and both themes.
 

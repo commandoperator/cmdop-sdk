@@ -9,7 +9,7 @@ from typing import Any
 
 import cmdop
 
-_FILES = Path(__file__).parents[2] / "vectors"
+_FILES = Path(__file__).parents[3] / "tools" / "vectors"
 VECTORS: list[dict[str, Any]] = json.loads((_FILES / "carrier.json").read_text())["vectors"]
 # A server newer than the SDK: run through the typed methods, `box.fs_stat(...)` and `box.stream(...)`.
 NEWER: list[dict[str, Any]] = [

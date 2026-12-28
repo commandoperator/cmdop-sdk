@@ -9,7 +9,7 @@ use cmdop::types::ExecRunArgs;
 use serde_json::Value;
 
 // The helper goes in as standard input: nothing is written to that computer but uv's own cache.
-const HELPER: &str = include_str!("../shared/search_flights.py");
+const HELPER: &str = include_str!("data/search_flights.py");
 
 #[tokio::main]
 async fn main() -> Result<ExitCode, Box<dyn Error>> {

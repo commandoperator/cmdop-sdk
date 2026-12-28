@@ -61,7 +61,7 @@ jobs:
           git -C input checkout --detach "$GITHUB_SHA"
           trusted=$(mktemp -d)
           for script in verify-sdk-admission.py verify-release-input.py; do
-            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+            git -C input show "refs/remotes/origin/main:tools/release/$script" > "$trusted/$script"
           done
           python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
       - name: Report admission only
@@ -97,7 +97,7 @@ jobs:
           git -C input checkout --detach "$GITHUB_SHA"
           trusted=$(mktemp -d)
           for script in verify-sdk-admission.py verify-release-input.py; do
-            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+            git -C input show "refs/remotes/origin/main:tools/release/$script" > "$trusted/$script"
           done
           python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
       - name: Confirm unattended environment entry
@@ -130,7 +130,7 @@ jobs:
           git -C input checkout --detach "$GITHUB_SHA"
           trusted=$(mktemp -d)
           for script in verify-sdk-admission.py verify-release-input.py; do
-            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+            git -C input show "refs/remotes/origin/main:tools/release/$script" > "$trusted/$script"
           done
           python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
       - name: Install reviewed Node runtime
@@ -186,7 +186,7 @@ jobs:
           git -C input checkout --detach "$GITHUB_SHA"
           trusted=$(mktemp -d)
           for script in verify-sdk-admission.py verify-release-input.py; do
-            git -C input show "refs/remotes/origin/main:tools/$script" > "$trusted/$script"
+            git -C input show "refs/remotes/origin/main:tools/release/$script" > "$trusted/$script"
           done
           python3 "$trusted/verify-sdk-admission.py" input "$SDK_VERSION" "$SDK_MANIFEST_SHA256" --mode "$SDK_MODE"
       - name: Select only the admitted Python distributions

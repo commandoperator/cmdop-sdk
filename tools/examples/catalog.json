@@ -1,0 +1,332 @@
+{
+  "schema": 2,
+  "sdk": {
+    "typescript": {
+      "version": "4.2.0",
+      "stage": "stable"
+    },
+    "python": {
+      "version": "4.2.0",
+      "stage": "stable"
+    },
+    "go": {
+      "version": "0.1.1",
+      "stage": "beta"
+    },
+    "rust": {
+      "version": "0.1.1",
+      "stage": "beta"
+    }
+  },
+  "levels": [
+    {
+      "id": "first-steps",
+      "title": "First steps"
+    },
+    {
+      "id": "every-day",
+      "title": "Every day"
+    },
+    {
+      "id": "put-together",
+      "title": "Put together"
+    },
+    {
+      "id": "agents-and-tools",
+      "title": "Agents and tools"
+    }
+  ],
+  "examples": [
+    {
+      "id": "hello",
+      "title": "Meet your computers",
+      "level": "first-steps",
+      "summary": "List your computers with their state and system, the ones that are switched off too.",
+      "typescript": "examples/typescript/hello.ts",
+      "python": "examples/python/hello.py",
+      "go": "examples/go/hello/main.go",
+      "rust": "examples/rust/hello.rs",
+      "page": "docs/scenarios/hello.md",
+      "expected": "tools/examples/expected/hello.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/quickstart",
+      "replaces": []
+    },
+    {
+      "id": "command",
+      "title": "Run a command and watch it live",
+      "level": "first-steps",
+      "summary": "Its output arrives as it is written, from a computer behind any router.",
+      "typescript": "examples/typescript/command.ts",
+      "python": "examples/python/command.py",
+      "go": "examples/go/command/main.go",
+      "rust": "examples/rust/command.rs",
+      "page": "docs/scenarios/command.md",
+      "expected": "tools/examples/expected/command.txt",
+      "effects": [
+        "exec"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "ask-person",
+      "title": "Ask whoever is at the computer",
+      "level": "first-steps",
+      "summary": "Put a question on a real screen and go on with the answer.",
+      "typescript": "examples/typescript/ask-person.ts",
+      "python": "examples/python/ask-person.py",
+      "go": "examples/go/ask-person/main.go",
+      "rust": "examples/rust/ask-person.rs",
+      "page": "docs/scenarios/ask-person.md",
+      "expected": "tools/examples/expected/ask-person.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": []
+    },
+    {
+      "id": "send-file",
+      "title": "Put one file on several computers",
+      "level": "first-steps",
+      "summary": "No shared drive and no open port; every copy is checked.",
+      "typescript": "examples/typescript/send-file.ts",
+      "python": "examples/python/send-file.py",
+      "go": "examples/go/send-file/main.go",
+      "rust": "examples/rust/send-file.rs",
+      "page": "docs/scenarios/send-file.md",
+      "expected": "tools/examples/expected/send-file.txt",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/files-and-screen",
+      "replaces": []
+    },
+    {
+      "id": "files",
+      "title": "Which computer has that file?",
+      "level": "every-day",
+      "summary": "One search over all your computers at the same time.",
+      "typescript": "examples/typescript/files.ts",
+      "python": "examples/python/files.py",
+      "go": "examples/go/files/main.go",
+      "rust": "examples/rust/files.rs",
+      "page": "docs/scenarios/files.md",
+      "expected": "tools/examples/expected/files.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/files-and-screen",
+      "replaces": []
+    },
+    {
+      "id": "long-command",
+      "title": "Start it, close the laptop, come back",
+      "level": "every-day",
+      "summary": "The work belongs to that computer and outlives your program.",
+      "typescript": "examples/typescript/long-command.ts",
+      "python": "examples/python/long-command.py",
+      "go": "examples/go/long-command/main.go",
+      "rust": "examples/rust/long-command.rs",
+      "page": "docs/scenarios/long-command.md",
+      "expected": "tools/examples/expected/long-command.txt",
+      "effects": [
+        "read",
+        "exec"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "activity",
+      "title": "What did my agents do today?",
+      "level": "every-day",
+      "summary": "One timeline over all computers: who ran what, and what was refused.",
+      "typescript": "examples/typescript/activity.ts",
+      "python": "examples/python/activity.py",
+      "go": "examples/go/activity/main.go",
+      "rust": "examples/rust/activity.rs",
+      "page": "docs/scenarios/activity.md",
+      "expected": "tools/examples/expected/activity.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": [
+        "showtime"
+      ]
+    },
+    {
+      "id": "cleanup",
+      "title": "Free disk space, with a human stop",
+      "level": "every-day",
+      "summary": "Look first, ask the person at that computer, and only then remove old caches.",
+      "typescript": "examples/typescript/cleanup.ts",
+      "python": "examples/python/cleanup.py",
+      "go": "examples/go/cleanup/main.go",
+      "rust": "examples/rust/cleanup.rs",
+      "page": "docs/scenarios/cleanup.md",
+      "expected": "tools/examples/expected/cleanup.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [
+        "destructive"
+      ],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": [
+        "disk-space"
+      ]
+    },
+    {
+      "id": "fleet",
+      "title": "One page about all your computers, as a link",
+      "level": "put-together",
+      "summary": "Ask every computer at once, keep the page on one of them, open it in your browser.",
+      "typescript": "examples/typescript/fleet.ts",
+      "python": "examples/python/fleet.py",
+      "go": "examples/go/fleet/main.go",
+      "rust": "examples/rust/fleet.rs",
+      "page": "docs/scenarios/fleet.md",
+      "expected": "tools/examples/expected/fleet.txt",
+      "effects": [
+        "read",
+        "write"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/machines-and-tools",
+      "replaces": [
+        "fs-share"
+      ]
+    },
+    {
+      "id": "check-everywhere",
+      "title": "One command on every system",
+      "level": "put-together",
+      "summary": "A small test matrix on hardware you already own.",
+      "typescript": "examples/typescript/check-everywhere.ts",
+      "python": "examples/python/check-everywhere.py",
+      "go": "examples/go/check-everywhere/main.go",
+      "rust": "examples/rust/check-everywhere.rs",
+      "page": "docs/scenarios/check-everywhere.md",
+      "expected": "tools/examples/expected/check-everywhere.txt",
+      "effects": [
+        "exec"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "build-elsewhere",
+      "title": "Build on the strong computer, get a link",
+      "level": "put-together",
+      "summary": "Send the source, watch the build, download the result.",
+      "typescript": "examples/typescript/build-elsewhere.ts",
+      "python": "examples/python/build-elsewhere.py",
+      "go": "examples/go/build-elsewhere/main.go",
+      "rust": "examples/rust/build-elsewhere.rs",
+      "page": "docs/scenarios/build-elsewhere.md",
+      "expected": "tools/examples/expected/build-elsewhere.txt",
+      "effects": [
+        "read",
+        "write",
+        "exec"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": []
+    },
+    {
+      "id": "screen-wall",
+      "title": "All your screens on one page",
+      "level": "put-together",
+      "summary": "A picture of every screen, kept on your own computer.",
+      "typescript": "examples/typescript/screen-wall.ts",
+      "python": "examples/python/screen-wall.py",
+      "go": "examples/go/screen-wall/main.go",
+      "rust": "examples/rust/screen-wall.rs",
+      "page": "docs/scenarios/screen-wall.md",
+      "expected": "tools/examples/expected/screen-wall.txt",
+      "effects": [
+        "screen"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/files-and-screen",
+      "replaces": []
+    },
+    {
+      "id": "agents",
+      "title": "Ask the AI agent on that computer",
+      "level": "agents-and-tools",
+      "summary": "See which agents are installed and put a question to one of them.",
+      "typescript": "examples/typescript/agents.ts",
+      "python": "examples/python/agents.py",
+      "go": "examples/go/agents/main.go",
+      "rust": "examples/rust/agents.rs",
+      "page": "docs/scenarios/agents.md",
+      "expected": "tools/examples/expected/agents.txt",
+      "effects": [
+        "read"
+      ],
+      "optionalEffects": [
+        "agent"
+      ],
+      "docsRoute": "/reference/sdk/agents",
+      "replaces": [
+        "prompt-codex",
+        "prompt-claude-code"
+      ]
+    },
+    {
+      "id": "capability",
+      "title": "Run only what the owner approved",
+      "level": "agents-and-tools",
+      "summary": "Call one named function without access to commands or files.",
+      "typescript": "examples/typescript/capability.ts",
+      "python": "examples/python/capability.py",
+      "go": "examples/go/capability/main.go",
+      "rust": "examples/rust/capability.rs",
+      "page": "docs/scenarios/capability.md",
+      "expected": "tools/examples/expected/capability.txt",
+      "effects": [
+        "function"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/commands-and-tasks",
+      "replaces": [
+        "local-mcp"
+      ]
+    },
+    {
+      "id": "google-flights",
+      "title": "Find flights with a tool that runs at home",
+      "level": "agents-and-tools",
+      "summary": "Run an MCP server on your own computer and use its answer.",
+      "typescript": "examples/typescript/google-flights.ts",
+      "python": "examples/python/google-flights.py",
+      "go": "examples/go/google-flights/main.go",
+      "rust": "examples/rust/google-flights.rs",
+      "page": "docs/scenarios/google-flights.md",
+      "expected": "tools/examples/expected/google-flights.txt",
+      "effects": [
+        "exec",
+        "network"
+      ],
+      "optionalEffects": [],
+      "docsRoute": "/reference/sdk/examples/google-flights",
+      "replaces": []
+    }
+  ]
+}

@@ -86,12 +86,12 @@ func run(computer, date, uvx string) (int, error) {
 	return 0, nil
 }
 
-// readHelper finds shared/search_flights.py by the place of this source file: go:embed cannot leave its own folder.
+// readHelper finds data/search_flights.py by the place of this source file: go:embed cannot leave its own folder.
 func readHelper() (string, error) {
 	_, source, _, ok := runtime.Caller(0)
 	if !ok {
 		return "", errors.New("cannot tell where this source file is")
 	}
-	text, err := os.ReadFile(filepath.Join(filepath.Dir(source), "..", "..", "shared", "search_flights.py"))
+	text, err := os.ReadFile(filepath.Join(filepath.Dir(source), "..", "data", "search_flights.py"))
 	return string(text), err
 }

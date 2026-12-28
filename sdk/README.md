@@ -9,4 +9,4 @@ One library, the same calls in each language. The code for the tools is generate
 | [`go/`](go/README.md), beta | `go get github.com/commandoperator/cmdop-sdk/sdk/go` | [Go](../docs/go.md) |
 | [`rust/`](rust/README.md), beta | `cargo add cmdop` | [Rust](../docs/rust.md) |
 
-`vectors/` holds the cases that every language is tested with. Whole programs: [examples](../examples/README.md).
+The cases that every language is tested with: [`tools/vectors/`](../tools/vectors). Whole programs: [examples](../examples/README.md).

@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Check that every example is there in every language
-        run: python -m unittest discover -s examples -p test_catalog.py
+        run: python -m unittest discover -s tools/examples -p test_catalog.py
       - run: python -m pip install build
       - run: python -m build sdk/python
       - name: Install the built SDK with its test dependencies
@@ -72,13 +72,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run every example in four languages against the stand-in
-        run: python examples/tools/check.py
+        run: python tools/examples/check.py
 
   docker-reference:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Verify upstream synchronization with local Git fixtures
-        run: bash tools/tests/sync-docker.sh
+        run: bash tools/docker/sync.test.sh
       - name: Validate the shipped Compose project
-        run: docker compose -f examples/docker/reference/compose.yaml config --quiet
+        run: docker compose -f docker/reference/compose.yaml config --quiet

@@ -15,7 +15,7 @@ if (!computer || !date || extra.length > 0) {
 }
 
 // The helper goes in as standard input: nothing is written to that computer but uv's own cache.
-const helper = await readFile(new URL("../shared/search_flights.py", import.meta.url), "utf8");
+const helper = await readFile(new URL("./data/search_flights.py", import.meta.url), "utf8");
 
 const client = connect();
 try {

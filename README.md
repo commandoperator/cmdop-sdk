@@ -39,9 +39,9 @@ Try that scenario with Spotify installed and application control enabled on your
 
 | Ask your AI to… | What happens on your computer |
 |---|---|
-| “Find nonstop flights from Bali to Bangkok and save them on my Mac.” | A local flight search returned two fares. CMDOP saved them in a report on the Desktop. [See the flight search](examples/showcase/google-flights.md). |
-| “Ask the Codex on my Mac and bring back its answer.” | CMDOP selected the installed Codex and followed its task until the reply arrived. [See the Codex example](examples/showcase/prompt-codex.md). |
-| “Start the build. I'll check it later.” | It starts a task you can revisit. [See a remote test run](examples/showcase/remote-test-run.md). |
+| “Find nonstop flights from Bali to Bangkok and save them on my Mac.” | A local flight search returned two fares. CMDOP saved them in a report on the Desktop. [See the flight search](docs/stories/google-flights.md). |
+| “Ask the Codex on my Mac and bring back its answer.” | CMDOP selected the installed Codex and followed its task until the reply arrived. [See the Codex example](docs/stories/prompt-codex.md). |
+| “Start the build. I'll check it later.” | It starts a task you can revisit. [See a remote test run](docs/stories/remote-test-run.md). |
 
 Each workflow needs the corresponding access. You choose the computer and the permissions.
 Persistent tasks can outlive the call or chat; retained output is bounded and does not survive
@@ -110,11 +110,11 @@ The same in [Go](sdk/go/README.md) and [Rust](sdk/rust/README.md) · [Complete q
 
 [Fifteen examples](examples/README.md), each in all four languages, with the output you will see:
 
-- [Which computer has that file?](examples/scenarios/files.md) One search over all of them.
-- [Start it, close the laptop, come back](examples/scenarios/long-command.md) for the result.
-- [Free disk space, with a human stop](examples/scenarios/cleanup.md): look, ask the person there, then clean.
-- [Build on the strong computer, get a link](examples/scenarios/build-elsewhere.md) to the result.
-- [Ask the AI agent on that computer](examples/scenarios/agents.md) a question from your program.
+- [Which computer has that file?](docs/scenarios/files.md) One search over all of them.
+- [Start it, close the laptop, come back](docs/scenarios/long-command.md) for the result.
+- [Free disk space, with a human stop](docs/scenarios/cleanup.md): look, ask the person there, then clean.
+- [Build on the strong computer, get a link](docs/scenarios/build-elsewhere.md) to the result.
+- [Ask the AI agent on that computer](docs/scenarios/agents.md) a question from your program.
 
 ## Bring the tools you already use
 
@@ -127,7 +127,7 @@ see [pricing](https://cmdop.ai/pricing) for current plan terms and limits.
 
 ## Go further
 
-[Run the Docker demo](examples/docker/README.md) · [SDK documentation](docs/README.md) · [Workflow showcase](examples/showcase/README.md) · [Examples](examples/README.md) ·
+[Run the Docker demo](docker/README.md) · [SDK documentation](docs/README.md) · [Stories](docs/stories/README.md) · [Examples](examples/README.md) ·
 [TypeScript](docs/typescript.md) · [Python](docs/python.md) · [Go](docs/go.md) · [Rust](docs/rust.md) ·
 [Versions and support](docs/versions-and-support.md) ·
 [Releases](https://github.com/commandoperator/cmdop-sdk/releases)
