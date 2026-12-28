@@ -10,7 +10,7 @@ use reqwest::{Method, Response};
 use serde_json::Value;
 
 use crate::carrier::{Answer, BoxFuture, Carrier, Lines, Reply, StreamLine};
-use crate::types::{CallRequest, ENVELOPE_MAX_BYTES};
+use crate::types::{CallRequest, ENVELOPE_MAX_BYTES, ErrorCode, ToolError};
 use crate::{CarrierError, Diagnostic, Error, VERSION};
 
 /// The answer carries a little more than the envelope it may hold.
@@ -81,42 +81,53 @@ impl HttpCarrier {
         method: Method,
         path: &str,
         body: Option<&CallRequest>,
-    ) -> BoxFuture<Result<(Attempt, Response), CarrierError>> {
-        let mut attempt = Attempt(Diagnostic {
-            operation,
-            reason: "transport_failed",
-            request_id: None,
-            http_status: None,
-        });
+    ) -> Sending {
+        let mut attempt = Attempt {
+            seen: Diagnostic {
+                operation,
+                reason: "transport_failed",
+                request_id: None,
+                http_status: None,
+            },
+            sent: 0,
+        };
         let mut req = self
             .client
             .request(method, format!("{}{path}", self.base))
             .headers(self.headers.clone());
         if let Some(b) = body {
             match serde_json::to_vec(b) {
-                Ok(b) => req = req.body(b),
+                Ok(b) => {
+                    attempt.sent = b.len();
+                    req = req.body(b);
+                }
                 Err(e) => {
                     return Box::pin(async move {
-                        Err(attempt.fail(
+                        let e = attempt.fail(
                             "transport_failed",
                             "the request cannot be written",
                             Some(Box::new(e)),
-                        ))
+                        );
+                        Err((attempt, e))
                     });
                 }
             }
         }
         Box::pin(async move {
             // No answer is no evidence that the request never left.
-            let res = req.send().await.map_err(|e| {
-                attempt.fail(
-                    "transport_failed",
-                    "no complete response",
-                    Some(Box::new(e.without_url())),
-                )
-            })?;
-            attempt.0.http_status = Some(res.status().as_u16());
-            attempt.0.request_id = res
+            let res = match req.send().await {
+                Ok(res) => res,
+                Err(e) => {
+                    let e = attempt.fail(
+                        "transport_failed",
+                        "no complete response",
+                        Some(Box::new(e.without_url())),
+                    );
+                    return Err((attempt, e));
+                }
+            };
+            attempt.seen.http_status = Some(res.status().as_u16());
+            attempt.seen.request_id = res
                 .headers()
                 .get("x-request-id")
                 .and_then(|v| v.to_str().ok())
@@ -144,7 +155,11 @@ fn is_request_id(v: &str) -> bool {
     }
 }
 
-struct Attempt(Diagnostic);
+/// What was seen of one request, and how many bytes it had.
+struct Attempt {
+    seen: Diagnostic,
+    sent: usize,
+}
 
 impl Attempt {
     fn fail(
@@ -158,10 +173,31 @@ impl Attempt {
             message: message.into(),
             diagnostic: Some(Diagnostic {
                 reason,
-                ..self.0.clone()
+                ..self.seen.clone()
             }),
             source,
         }
+    }
+
+    /// Names the reason when the connection ended under a call above the contract's limit. A server that refuses a call for
+    /// its size may close while the call is still being sent, and then the answer can be lost. The call is always sent, so a
+    /// server that takes more is not held back.
+    fn or_too_large(&self, e: CarrierError) -> Result<Reply, CarrierError> {
+        let lost = e
+            .diagnostic
+            .as_ref()
+            .is_some_and(|d| d.reason == "transport_failed");
+        if !lost || self.sent <= ENVELOPE_MAX_BYTES {
+            return Err(e);
+        }
+        Ok(self.reply(Answer::Error(ToolError {
+            code: ErrorCode::TooLarge,
+            details: None,
+            message: format!(
+                "the connection ended while a call of {} bytes was sent; one call may hold {ENVELOPE_MAX_BYTES} bytes",
+                self.sent
+            ),
+        })))
     }
 
     fn reply(&self, answer: Answer) -> Reply {
@@ -169,7 +205,7 @@ impl Attempt {
             answer,
             diagnostic: Some(Diagnostic {
                 reason: "contract_answer",
-                ..self.0.clone()
+                ..self.seen.clone()
             }),
         }
     }
@@ -204,12 +240,15 @@ impl Attempt {
     fn status(&self, missing: &str) -> String {
         format!(
             "status {} without {missing}",
-            self.0.http_status.unwrap_or_default()
+            self.seen.http_status.unwrap_or_default()
         )
     }
 
     async fn answer(&self, res: Response) -> Result<Reply, CarrierError> {
-        let v = self.json(res).await?;
+        let v = match self.json(res).await {
+            Ok(v) => v,
+            Err(e) => return self.or_too_large(e),
+        };
         Answer::read(v)
             .map(|a| self.reply(a))
             .ok_or_else(|| self.fail("response_invalid", self.status("a call answer"), None))
@@ -224,8 +263,10 @@ impl Carrier for HttpCarrier {
     fn call(&self, req: CallRequest) -> BoxFuture<Result<Reply, CarrierError>> {
         let sent = self.send("call", Method::POST, "/api/v1/call", Some(&req));
         Box::pin(async move {
-            let (attempt, res) = sent.await?;
-            attempt.answer(res).await
+            match sent.await {
+                Ok((attempt, res)) => attempt.answer(res).await,
+                Err((attempt, e)) => attempt.or_too_large(e),
+            }
         })
     }
 
@@ -241,9 +282,9 @@ impl Carrier for HttpCarrier {
     fn machines(&self) -> BoxFuture<Result<Reply, CarrierError>> {
         let sent = self.send("machines", Method::GET, "/api/v1/machines", None);
         Box::pin(async move {
-            let (attempt, res) = sent.await?;
+            let (attempt, res) = sent.await.map_err(|(_, e)| e)?;
             let v = attempt.json(res).await?;
-            if v.is_array() && attempt.0.http_status == Some(200) {
+            if v.is_array() && attempt.seen.http_status == Some(200) {
                 return Ok(attempt.reply(Answer::Ok {
                     value: v,
                     running: None,
@@ -256,11 +297,14 @@ impl Carrier for HttpCarrier {
     }
 }
 
+/// A request on its way. What was seen of it stays with a failure too.
+type Sending = BoxFuture<Result<(Attempt, Response), (Attempt, CarrierError)>>;
+
 type Body = Pin<Box<dyn Stream<Item = reqwest::Result<Bytes>> + Send>>;
 
 /// A streamed answer: the request, then its lines as they arrive.
 enum HttpLines {
-    Sending(BoxFuture<Result<(Attempt, Response), CarrierError>>),
+    Sending(Sending),
     /// Not a stream after all: a refusal with its status.
     Refused(BoxFuture<Result<Reply, CarrierError>>),
     Reading {
@@ -304,9 +348,9 @@ impl Stream for HttpLines {
             match &mut *self {
                 Self::Done => return Poll::Ready(None),
                 Self::Sending(sent) => match ready!(sent.as_mut().poll(cx)) {
-                    Err(e) => {
+                    Err((attempt, e)) => {
                         *self = Self::Done;
-                        return Poll::Ready(Some(Err(e)));
+                        return Poll::Ready(Some(attempt.or_too_large(e).map(StreamLine::Answer)));
                     }
                     Ok((attempt, res)) if res.status().is_success() => {
                         *self = Self::Reading {

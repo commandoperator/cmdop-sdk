@@ -1,10 +1,10 @@
 [package]
 name = "cmdop"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 # The lowest that every dependency declares (icu_* 1.88). Raising it is a minor release.
 rust-version = "1.88"
-description = "Your computers' tools from a program: the same tools AI agents use through MCP, typed."
+description = "Run commands, move files and leave work on your own computers, from Rust. The tools AI agents use through MCP, typed."
 license = "MIT"
 homepage = "https://cmdop.ai"
 documentation = "https://docs.rs/cmdop"
