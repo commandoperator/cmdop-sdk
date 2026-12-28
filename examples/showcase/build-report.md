@@ -41,4 +41,4 @@ on my-product-demo and summarize it.” In the same run, that request returned t
 same report and appeared separately as `fs_read` in Activity.
 
 [SDK and chat setup for this container](https://github.com/commandoperator/cmdop-sdk/blob/09543b0/docs/docker/call.md) ·
-[Call one approved function instead](../examples/scenarios/capability.md)
+[Call one approved function instead](../scenarios/capability.md)

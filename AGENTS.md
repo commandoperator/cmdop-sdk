@@ -3,9 +3,17 @@
 This repository contains the TypeScript, Python, Go and Rust SDKs, runnable examples and exported technical
 documentation. For editorial work, read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
+| Folder | What is in it |
+|---|---|
+| `sdk/` | the SDK in each language, and `vectors/`, the cases all of them are tested with |
+| `examples/` | the same programs in every language, their pages, `showcase/` (stories) and `docker/` (a connected application) |
+| `docs/` | technical documentation, exported from the documentation website |
+| `tools/` | checks and sync scripts of this repository |
+| `.github/` | workflows, and the images the README shows |
+
 ## Editorial scope
 
-You may update `README.md`, Markdown stories in `showcase/` and approved images in `assets/`.
+You may update `README.md`, Markdown stories in `examples/showcase/` and approved images in `.github/assets/`.
 Use ordinary Git commits or pull requests according to your assigned access. No package release,
 version bump, package-registry credentials or full SDK build is needed for editorial changes.
 

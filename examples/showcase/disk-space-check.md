@@ -29,8 +29,8 @@ volume, use that mount instead of `/`.
 
 ## Run an SDK example
 
-[One page about all your computers](../examples/scenarios/fleet.md) shows the free space of
-each computer's largest volume. When space is short, [cleanup](../examples/scenarios/cleanup.md)
+[One page about all your computers](../scenarios/fleet.md) shows the free space of
+each computer's largest volume. When space is short, [cleanup](../scenarios/cleanup.md)
 measures old developer caches and removes them only after a person there agrees.
 Both exist in TypeScript, Python, Go and Rust.
 

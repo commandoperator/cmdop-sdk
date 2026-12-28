@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/cmdop-logo-dark.svg">
-    <img src="assets/cmdop-logo-light.svg" alt="CMDOP" width="180">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/cmdop-logo-dark.svg">
+    <img src=".github/assets/cmdop-logo-light.svg" alt="CMDOP" width="180">
   </picture>
 </p>
 
@@ -21,7 +21,7 @@ Open an app. Read a file. Run a build. Come back for the result.
 
 ---
 
-![Illustrated workflow: ChatGPT and Claude Code connect through CMDOP to run tests on a Mac, with VS Code, Chrome and Terminal shown on the computer.](assets/sdk-hero-apps-v1.webp)
+![Illustrated workflow: ChatGPT and Claude Code connect through CMDOP to run tests on a Mac, with VS Code, Chrome and Terminal shown on the computer.](.github/assets/sdk-hero-apps-v1.webp)
 
 *Illustrated workflow: your AI, your applications and a computer you control.*
 
@@ -39,9 +39,9 @@ Try that scenario with Spotify installed and application control enabled on your
 
 | Ask your AI to… | What happens on your computer |
 |---|---|
-| “Find nonstop flights from Bali to Bangkok and save them on my Mac.” | A local flight search returned two fares. CMDOP saved them in a report on the Desktop. [See the flight search](showcase/google-flights.md). |
-| “Ask the Codex on my Mac and bring back its answer.” | CMDOP selected the installed Codex and followed its task until the reply arrived. [See the Codex example](showcase/prompt-codex.md). |
-| “Start the build. I'll check it later.” | It starts a task you can revisit. [See a remote test run](showcase/remote-test-run.md). |
+| “Find nonstop flights from Bali to Bangkok and save them on my Mac.” | A local flight search returned two fares. CMDOP saved them in a report on the Desktop. [See the flight search](examples/showcase/google-flights.md). |
+| “Ask the Codex on my Mac and bring back its answer.” | CMDOP selected the installed Codex and followed its task until the reply arrived. [See the Codex example](examples/showcase/prompt-codex.md). |
+| “Start the build. I'll check it later.” | It starts a task you can revisit. [See a remote test run](examples/showcase/remote-test-run.md). |
 
 Each workflow needs the corresponding access. You choose the computer and the permissions.
 Persistent tasks can outlive the call or chat; retained output is bounded and does not survive
@@ -64,7 +64,7 @@ Use the same computer tools from TypeScript, Python, Go or Rust. Start by listin
 
 | TypeScript, Node.js 20+ | Python 3.10+ | Go 1.26+, beta | Rust 1.88+, beta |
 |---|---|---|---|
-| `npm install @cmdop/sdk` | `pip install cmdop` | `go get github.com/commandoperator/cmdop-sdk/go` | `cargo add cmdop` |
+| `npm install @cmdop/sdk` | `pip install cmdop` | `go get github.com/commandoperator/cmdop-sdk/sdk/go` | `cargo add cmdop` |
 
 [Set up your computer and token](docs/quickstart.md), then try a first program.
 The SDK connects to CMDOP; install the machine program separately.
@@ -102,7 +102,7 @@ with cmdop.connect() as client:
         print(info.name, info.state, info.os, info.arch)
 ```
 
-The same in [Go](go/README.md) and [Rust](rust/README.md) · [Complete quickstart](docs/quickstart.md)
+The same in [Go](sdk/go/README.md) and [Rust](sdk/rust/README.md) · [Complete quickstart](docs/quickstart.md)
 
 </details>
 
@@ -127,7 +127,7 @@ see [pricing](https://cmdop.ai/pricing) for current plan terms and limits.
 
 ## Go further
 
-[Run the Docker demo](docker/) · [SDK documentation](docs/README.md) · [Workflow showcase](showcase/README.md) · [Examples](examples/README.md) ·
+[Run the Docker demo](examples/docker/README.md) · [SDK documentation](docs/README.md) · [Workflow showcase](examples/showcase/README.md) · [Examples](examples/README.md) ·
 [TypeScript](docs/typescript.md) · [Python](docs/python.md) · [Go](docs/go.md) · [Rust](docs/rust.md) ·
 [Versions and support](docs/versions-and-support.md) ·
 [Releases](https://github.com/commandoperator/cmdop-sdk/releases)

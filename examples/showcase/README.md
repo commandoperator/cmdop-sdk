@@ -11,5 +11,5 @@ Start with a small result on a computer you control:
 - [Run tests and return for the result](remote-test-run.md). Read the terminal summary using the task number.
 - [Read a build report from a container](build-report.md). Ask a connected chat for the test counts and see the call in the container’s Activity.
 
-For complete setup and technical recipes, use the [SDK documentation](../docs/README.md).
-Share another useful workflow through the [contribution guide](../CONTRIBUTING.md).
+For complete setup and technical recipes, use the [SDK documentation](../../docs/README.md).
+Share another useful workflow through the [contribution guide](../../CONTRIBUTING.md).

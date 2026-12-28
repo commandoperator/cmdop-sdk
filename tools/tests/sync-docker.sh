@@ -15,9 +15,9 @@ git commit -qm initial
 
 git init -q -b main "$tmp/sdk"
 cd "$tmp/sdk"
-mkdir docker
-cp -R "$tmp/upstream/reference" docker/reference
-git -C "$tmp/upstream" rev-parse HEAD > docker/SOURCE
+mkdir -p examples/docker
+cp -R "$tmp/upstream/reference" examples/docker/reference
+git -C "$tmp/upstream" rev-parse HEAD > examples/docker/SOURCE
 git config url."$tmp/upstream".insteadOf https://github.com/commandoperator/cmdop-docker.git
 git add .
 git commit -qm baseline
@@ -30,17 +30,17 @@ git add reference
 git commit -qm update
 
 cd "$tmp/sdk"
-printf 'local edit\n' > docker/SOURCE
+printf 'local edit\n' > examples/docker/SOURCE
 if "$sync"; then exit 1; fi
-test "$(cat docker/SOURCE)" = 'local edit'
+test "$(cat examples/docker/SOURCE)" = 'local edit'
 git diff --cached --exit-code
-git restore docker/SOURCE
+git restore examples/docker/SOURCE
 "$sync"
-test -x docker/reference/connect
-test ! -e docker/reference/obsolete
-test "$(cat docker/SOURCE)" = "$(git -C "$tmp/upstream" rev-parse HEAD)"
+test -x examples/docker/reference/connect
+test ! -e examples/docker/reference/obsolete
+test "$(cat examples/docker/SOURCE)" = "$(git -C "$tmp/upstream" rev-parse HEAD)"
 git commit -qm synced
-test "$(git rev-parse HEAD:docker/reference)" = "$(git -C "$tmp/upstream" rev-parse HEAD:reference)"
+test "$(git rev-parse HEAD:examples/docker/reference)" = "$(git -C "$tmp/upstream" rev-parse HEAD:reference)"
 git -C "$tmp/upstream" commit -q --allow-empty -m unrelated
 "$sync"
 test -z "$(git status --porcelain)"

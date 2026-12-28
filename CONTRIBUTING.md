@@ -7,8 +7,8 @@ or a useful workflow as well. Generated SDK/reference changes are routed to thei
 
 ## Editorial updates
 
-Read [AGENTS.md](AGENTS.md). The editorial paths are `README.md`, `showcase/*.md` (including
-subdirectories) and approved assets under `assets/`. Everything else is maintainer-owned.
+Read [AGENTS.md](AGENTS.md). The editorial paths are `README.md`, `examples/showcase/*.md` (including
+subdirectories) and approved images under `.github/assets/`. Everything else is maintainer-owned.
 
 Start from an up-to-date public checkout and capture its commit before editing:
 
@@ -61,13 +61,13 @@ and snapshot checks for code changes and generated documentation publication.
 ### Run the SDK contract checks locally
 
 Use the same development runtimes as the public CI workflow. The tests replay
-the shared contract cases in `vectors/` and run without a CMDOP account or a
+the shared contract cases in `sdk/vectors/` and run without a CMDOP account or a
 connected machine. Start each block at the repository root.
 
 With Node.js 24 and its bundled npm, check TypeScript:
 
 ```sh
-cd typescript
+cd sdk/typescript
 npm install --no-audit --no-fund
 npm run typecheck
 npm exec -- vitest run test/conformance.test.ts
@@ -76,10 +76,10 @@ npm exec -- vitest run test/conformance.test.ts
 With Python 3.12 in an activated virtual environment, check Python:
 
 ```sh
-python -m pip install './python[dev]' build
-python -m build python
-python -m pytest -q python/tests/test_conformance.py
-pyright --project python/pyproject.toml python/src
+python -m pip install './sdk/python[dev]' build
+python -m build sdk/python
+python -m pytest -q sdk/python/tests/test_conformance.py
+pyright --project sdk/python/pyproject.toml sdk/python/src
 ```
 
 [Public CI workflow](.github/workflows/sdk-checks.yml)

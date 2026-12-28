@@ -29,8 +29,8 @@ Fli's local MCP tool. Fli queries Google Flights and the result comes back to
 the caller. Fli is an unofficial interface. The example searches fares and
 leaves booking to the traveler.
 
-Run the same search [from your own program](../examples/scenarios/google-flights.md), in
-TypeScript, Python, Go or Rust. The [Google Flights recipe](../docs/examples/google-flights.md)
+Run the same search [from your own program](../scenarios/google-flights.md), in
+TypeScript, Python, Go or Rust. The [Google Flights recipe](../../docs/examples/google-flights.md)
 also saves a successful search to your Desktop.
 
 [Connect your Mac to CMDOP](https://cmdop.ai) · [Fli on GitHub](https://github.com/punitarani/fli)

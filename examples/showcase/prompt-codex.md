@@ -17,7 +17,7 @@ answer appeared. The final read showed the task had finished with
 
 ## Try it from your application
 
-[The example](../examples/scenarios/agents.md) lists the agents of a computer and
+[The example](../scenarios/agents.md) lists the agents of a computer and
 prompts the one you name, in TypeScript, Python, Go or Rust. When the prompt
 outlasts the wait, it prints the task number: use it with the same computer to
-read the output. [Installed agent reference](../docs/agents.md)
+read the output. [Installed agent reference](../../docs/agents.md)

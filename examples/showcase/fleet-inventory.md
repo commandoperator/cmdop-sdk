@@ -19,8 +19,8 @@ each display name. When the user selects a computer, check its state and
 whether it offers `sys_info` before requesting details. Availability and
 free memory describe the instant of the call.
 
-To inspect a whole fleet, run [one page about all your computers](../examples/scenarios/fleet.md),
+To inspect a whole fleet, run [one page about all your computers](../scenarios/fleet.md),
 in TypeScript, Python, Go or Rust. It asks every online computer at the same time, keeps the
 offline ones in the list and gives you the page as a link.
 
-[Configure the SDK](../docs/quickstart.md) · [More things to build](README.md)
+[Configure the SDK](../../docs/quickstart.md) · [More things to build](README.md)

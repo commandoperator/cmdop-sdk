@@ -27,4 +27,4 @@ Keep the machine program running so its retained terminal output remains availab
 
 The caller needs permission to start the task. For your own project, supply its
 actual checkout path, interpreter and test command.
-[Commands, tasks and output](../docs/commands-and-tasks.md)
+[Commands, tasks and output](../../docs/commands-and-tasks.md)

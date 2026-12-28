@@ -16,8 +16,8 @@ const secretPatterns = [
   ["private network address", /\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b/],
 ];
 const git = (root, ...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-const markdown = (file) => file === "README.md" || /^showcase\/.+\.md$/.test(file);
-const allowed = (file) => markdown(file) || (file.startsWith("assets/") && imageTypes.has(path.extname(file).toLowerCase()));
+const markdown = (file) => file === "README.md" || /^examples\/showcase\/.+\.md$/.test(file);
+const allowed = (file) => markdown(file) || (file.startsWith(".github/assets/") && imageTypes.has(path.extname(file).toLowerCase()));
 const withoutCode = (text) => text.replace(/^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\2[^\n]*$/gm, "");
 
 function codeBlocks(text) {
@@ -70,7 +70,7 @@ export function checkContent(directory, { base, audit = false } = {}) {
   }
   const approved = JSON.parse(readFileSync(path.join(root, "tools/approved-assets.json"), "utf8"));
   if (approved.schema !== 1 || !approved.sha256 || typeof approved.sha256 !== "object") throw new Error("Invalid approved asset registry");
-  const inspected = [...new Set(["README.md", ...walk(root, "showcase").filter(markdown), ...changed.filter(allowed)])];
+  const inspected = [...new Set(["README.md", ...walk(root, "examples/showcase").filter(markdown), ...changed.filter(allowed)])];
   for (const file of inspected) {
     const abs = path.join(root, file);
     const stat = lstatSync(abs, { throwIfNoEntry: false });
@@ -78,7 +78,7 @@ export function checkContent(directory, { base, audit = false } = {}) {
     if (!stat.isFile() || stat.isSymbolicLink()) { fail(file, "expected a regular file"); continue; }
     if (!realpathSync(abs).startsWith(root + path.sep)) { fail(file, "file resolves outside repository"); continue; }
     const bytes = readFileSync(abs);
-    const isImage = file.startsWith("assets/");
+    const isImage = file.startsWith(".github/assets/");
     if (isImage) {
       if (bytes.length > 1024 * 1024) fail(file, "image exceeds 1 MiB");
       if (changed.includes(file) && approved.sha256[file] !== createHash("sha256").update(bytes).digest("hex")) fail(file, "image hash is not maintainer-approved");

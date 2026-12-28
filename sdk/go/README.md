@@ -4,7 +4,7 @@ Your computers' tools from Go. Use the same tools AI agents call through MCP, wi
 agent's grant and a record of each call. Standard library only.
 
 ```bash
-go get github.com/commandoperator/cmdop-sdk/go
+go get github.com/commandoperator/cmdop-sdk/sdk/go
 ```
 
 Requires Go 1.26+. [Install CMDOP](https://cmdop.ai/download) on a computer, bring it online on your page and create an
@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"log"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 func main() {

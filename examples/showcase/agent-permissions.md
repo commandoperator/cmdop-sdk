@@ -33,5 +33,5 @@ The owner could look up all three outcomes under the same agent name. You can
 leave your reporting assistant read-only. If another workflow needs execution,
 use a separate token so the activity records identify which caller ran it.
 
-[Agent tokens and permissions](../docs/authentication.md) ·
+[Agent tokens and permissions](../../docs/authentication.md) ·
 [Inspect a machine from the SDK](first-read.md)

@@ -4,7 +4,7 @@ Connect the sample application to your CMDOP account and ask an agent for its bu
 From the SDK checkout, with Docker Compose running:
 
 ```sh
-cd docker/reference
+cd examples/docker/reference
 ./connect --name my-product-demo
 ```
 
@@ -15,10 +15,10 @@ Follow the sign-in prompts. When the machine is online, ask your connected agent
 
 The application's local MCP server reads a packaged report for `demo-build` with
 three passed tests and zero failures. To read it from your own application,
-follow the [SDK caller guide](../docs/docker/call.md). Keep the Compose volume
+follow the [SDK caller guide](../../docs/docker/call.md). Keep the Compose volume
 to reuse the enrolled machine identity.
 
-[Compose file](reference/compose.yaml) · [Connection guide](../docs/docker/connect.md) · [Updates](../docs/docker/updates.md)
+[Compose file](reference/compose.yaml) · [Connection guide](../../docs/docker/connect.md) · [Updates](../../docs/docker/updates.md)
 
 The files in `reference/` come from [cmdop-docker](https://github.com/commandoperator/cmdop-docker/tree/main/reference).
 Contribute application changes there. The [source revision](SOURCE) identifies this copy.
