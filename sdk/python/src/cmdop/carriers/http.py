@@ -14,6 +14,7 @@ import httpx
 from .._diagnostics import AttemptDiagnostic, ObservedAnswer, Operation, Reason, request_id, utc_now
 from .._errors import CarrierError
 from .._version import __version__
+from ..generated.call import ENVELOPE_MAX_BYTES
 from ._carrier import Json, is_answer
 
 SLACK_SECS = 10.0
@@ -59,6 +60,17 @@ class _Attempt:
         if isinstance(error, httpx.TimeoutException):
             return self.failure("transport_timeout", "the HTTP attempt timed out")
         return self.failure("transport_failed", "the HTTP attempt did not return a complete response")
+
+    def too_large(self, error: httpx.RequestError, req: Json) -> Json | None:
+        """A server that refuses a call for its size may close the connection while the call is still being sent, and then the
+        answer can be lost. When that happens to a call above the contract's limit, this is the reason to name."""
+        if isinstance(error, httpx.TimeoutException):
+            return None
+        size = len(json.dumps(req, ensure_ascii=False, separators=(",", ":")).encode())
+        if size <= ENVELOPE_MAX_BYTES:
+            return None
+        message = f"the connection ended while a call of {size} bytes was sent; one call may hold {ENVELOPE_MAX_BYTES} bytes"
+        return self.answer({"error": {"code": "too_large", "message": message}})
 
 
 def _answer(res: httpx.Response, attempt: _Attempt) -> Json:
@@ -114,7 +126,10 @@ class HttpCarrier:
                 res.read()
                 return _answer(res, attempt)
         except httpx.RequestError as e:
-            raise attempt.transport_failure(e) from None
+            refused = attempt.too_large(e, req)
+            if refused is None:
+                raise attempt.transport_failure(e) from None
+            return refused
 
     def stream(self, req: Json) -> Iterator[Json]:
         attempt = _Attempt("stream")
@@ -133,7 +148,10 @@ class HttpCarrier:
                             return
                 raise attempt.failure("stream_incomplete", "the stream ended without an answer")
         except httpx.RequestError as e:
-            raise attempt.transport_failure(e) from None
+            refused = attempt.too_large(e, req) if attempt.status is None or attempt.status >= 300 else None
+            if refused is None:
+                raise attempt.transport_failure(e) from None
+            yield refused
 
     def machines(self) -> Json:
         attempt = _Attempt("machines")
@@ -163,7 +181,10 @@ class AsyncHttpCarrier:
                 await res.aread()
                 return _answer(res, attempt)
         except httpx.RequestError as e:
-            raise attempt.transport_failure(e) from None
+            refused = attempt.too_large(e, req)
+            if refused is None:
+                raise attempt.transport_failure(e) from None
+            return refused
 
     async def stream(self, req: Json) -> AsyncIterator[Json]:
         attempt = _Attempt("stream")
@@ -182,7 +203,10 @@ class AsyncHttpCarrier:
                             return
                 raise attempt.failure("stream_incomplete", "the stream ended without an answer")
         except httpx.RequestError as e:
-            raise attempt.transport_failure(e) from None
+            refused = attempt.too_large(e, req) if attempt.status is None or attempt.status >= 300 else None
+            if refused is None:
+                raise attempt.transport_failure(e) from None
+            yield refused
 
     async def machines(self) -> Json:
         attempt = _Attempt("machines")

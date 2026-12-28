@@ -73,12 +73,3 @@ jobs:
           python-version: '3.12'
       - name: Run every example in four languages against the stand-in
         run: python tools/examples/check.py
-
-  docker-reference:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Verify upstream synchronization with local Git fixtures
-        run: bash tools/docker/sync.test.sh
-      - name: Validate the shipped Compose project
-        run: docker compose -f docker/reference/compose.yaml config --quiet

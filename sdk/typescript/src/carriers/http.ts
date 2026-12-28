@@ -2,7 +2,7 @@
  * Observe response identity before reading its body. Do not add fields
  * to wire answers or automatically log request/response contents.
  */
-import type { Answer, StreamLine } from "../generated/call.gen.ts";
+import { LIMITS, type Answer, type StreamLine } from "../generated/call.gen.ts";
 import { CarrierError, type CallOptions, type Carrier, type MachineRow } from "./carrier.ts";
 import { HttpAttempt, type DiagnosticReason } from "./diagnostics.ts";
 import { readNdjson } from "./ndjson.ts";
@@ -27,6 +27,19 @@ function isRow(v: unknown): v is MachineRow {
 
 function fail(attempt: HttpAttempt, reason: DiagnosticReason, message: string): CarrierError {
   return new CarrierError("http", message, attempt.receipt(reason));
+}
+
+/**
+ * A server that refuses a call for its size may close the connection while the call is still being sent, and then
+ * `fetch` loses the answer. The call is always sent, so a server that takes more is not held back; but when the connection
+ * ends and the call was above the contract's limit, that is the reason to name.
+ */
+function orTooLarge(e: unknown, attempt: HttpAttempt, req: unknown): Answer {
+  if (!(e instanceof CarrierError) || e.diagnostic?.reason !== "transport_failed") throw e;
+  const size = new TextEncoder().encode(JSON.stringify(req)).length;
+  if (size <= LIMITS.envelopeMaxBytes) throw e;
+  const message = `the connection ended while a call of ${size} bytes was sent; one call may hold ${LIMITS.envelopeMaxBytes} bytes`;
+  return attempt.answer<Answer>({ error: { code: "too_large", message } });
 }
 
 export function httpCarrier(opts: HttpOptions): Carrier {
@@ -77,13 +90,23 @@ export function httpCarrier(opts: HttpOptions): Carrier {
     name: "http",
     async call(req, o) {
       const attempt = new HttpAttempt("call");
-      return answerOf(await request(attempt, "POST", "/api/v1/call", req, o), attempt, o);
+      try {
+        return await answerOf(await request(attempt, "POST", "/api/v1/call", req, o), attempt, o);
+      } catch (e) {
+        return orTooLarge(e, attempt, req);
+      }
     },
     async *stream(req, o) {
       const attempt = new HttpAttempt("stream");
-      const res = await request(attempt, "POST", "/api/v1/call/stream", req, o);
-      if (!res.ok || !res.body) {
-        yield await answerOf(res, attempt, o);
+      let res: Response;
+      try {
+        res = await request(attempt, "POST", "/api/v1/call/stream", req, o);
+        if (!res.ok || !res.body) {
+          yield await answerOf(res, attempt, o);
+          return;
+        }
+      } catch (e) {
+        yield orTooLarge(e, attempt, req);
         return;
       }
       const lines: StreamLine[] = [];
