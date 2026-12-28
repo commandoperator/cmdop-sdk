@@ -2,7 +2,7 @@
 
 List your computers and read what CMDOP knows about each before enabling command execution.
 
-**In short:** Install `@cmdop/sdk` or `cmdop` (or use curl), set `CMDOP_URL` and `CMDOP_TOKEN`, then call `machines()` and `info()`.
+**In short:** Install the package of your language (or use curl), set `CMDOP_URL` and `CMDOP_TOKEN`, then call `machines()` and `info()`.
 
 ## Before you start
 

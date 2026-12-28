@@ -52,6 +52,7 @@ Each tool on the [tools reference](https://docs.cmdop.ai/reference/tools) is a m
 const file = await box.fs_read({ path: "/tmp/notes.txt" });
 const task = await box.task_start({ command: "npm run dev" });
 const out = await box.task_output({ task: task.task });
+const info = await box.sys.info();                      // a tool that needs no argument
 await cmdop.call("sys_info", {}, { machine: "box" });   // by name
 ```
 
@@ -74,7 +75,7 @@ Ask an AI agent program on a machine ([guide](https://docs.cmdop.ai/guides/ask-a
 
 ```ts
 const box = cmdop.machine("laptop");
-console.log((await box.agent.list({})).agents.map((a) => a.id));
+console.log((await box.agent.list()).agents.map((a) => a.id));
 const answer = await box.agent.prompt({ prompt: "Find the weakest point in this plan: ..." });
 const follow = await box.agent.prompt({ prompt: "And how would you fix it?", session: answer.session });
 ```

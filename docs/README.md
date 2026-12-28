@@ -1,21 +1,36 @@
 # SDK
 
-The machine tools as a library for your own program: the same tools an agent calls through MCP, under
-the same grant and ceiling, each call recorded under the agent whose token the program holds.
+Run commands, move files and leave work on your own computers, from your own program. The computer connects out to your page, so it
+needs no open port. The program calls the same tools as an AI agent over MCP, may do what its token allows, and every call is recorded.
 
-**In short:** `npm install @cmdop/sdk` or `pip install cmdop`; set `CMDOP_TOKEN` (an agent token) and `CMDOP_URL`
-(your page's address); `connect().machine("box").run("uptime")`.
+**In short:** install the package of your language; set `CMDOP_TOKEN` (an agent token) and `CMDOP_URL` (your page's address);
+`connect().machine("box").run("uptime")`.
 
 | Language | Package | Page |
 |---|---|---|
 | TypeScript, Node 20+ | npm [`@cmdop/sdk`](https://www.npmjs.com/package/@cmdop/sdk) | [TypeScript](typescript.md) |
 | Python 3.10+ | PyPI [`cmdop`](https://pypi.org/project/cmdop/) | [Python](python.md) |
-| Go 1.26+, beta | Go module [`github.com/commandoperator/cmdop-sdk/go`](https://pkg.go.dev/github.com/commandoperator/cmdop-sdk/go) | [Go](go.md) |
+| Go 1.26+, beta | Go module [`github.com/commandoperator/cmdop-sdk/sdk/go`](https://pkg.go.dev/github.com/commandoperator/cmdop-sdk/sdk/go) | [Go](go.md) |
 | Rust 1.88+, beta | crates.io [`cmdop`](https://docs.rs/cmdop) | [Rust](rust.md) |
 
 The current version is the one the registry shows; what changed in each: [changelog](https://docs.cmdop.ai/help/changelog).
 
 Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperator/cmdop-sdk). License: MIT.
+
+## What it does
+
+| To | In TypeScript | Risk class |
+|---|---|---|
+| Run a command | `box.run("make test")` | `exec` |
+| See its output as it comes | `box.stream("make test")` | `exec` |
+| Leave work there and come back | `box.task.start({ command: "make release" })` | `exec`, `read` |
+| Find a file | `box.fs.search({ root: "Documents", name: "*.pdf" })` | `read` |
+| Copy a file there | `uploadFile(box, "report.pdf", "/srv/report.pdf")` | `write` |
+| See the screen | `box.screenshot()` | `screen` |
+| Ask the person there | `box.person.ask({ question, options })` | `read` |
+| Ask the AI agent installed there | `box.agent.prompt({ prompt })` | `agent` |
+
+The other languages have the same calls, written their way.
 
 ## Start here
 
@@ -29,7 +44,7 @@ Source: [github.com/commandoperator/cmdop-sdk](https://github.com/commandoperato
 - [Errors and cancellation](errors-and-cancellation.md): deadlines, codes and safe recovery.
 - [Examples](examples/catalog.md): 15 programs, each in all four languages, with what they print.
 - [Versions and support](versions-and-support.md): compatibility and reproducible issues.
-- [Docker](docker.md): run the local MCP report example and check machine image availability.
+- [Docker](docker.md): an application in a container that joins your computers.
 
 ## Shared capabilities
 
@@ -77,4 +92,4 @@ program answers a tool it does not have yet with `unknown_tool`.
 ---
 
 Documentation snapshot from the [CMDOP documentation](https://docs.cmdop.ai/reference/sdk).
-Source revision: ce96817275f55b2aa5f57714d5f55ec90cf75c9b. The live site may contain newer changes.
+Source revision: d3fd460630948822eb1f4caa94f888da5ca57b2d. The live site may contain newer changes.

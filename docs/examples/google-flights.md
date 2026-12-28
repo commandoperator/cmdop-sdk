@@ -35,7 +35,7 @@ TG432  16:15  to Suvarnabhumi Airport  171 USD
 3 cheapest nonstop flights on 2027-02-15
 ```
 
-The program sends a [small helper](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/shared/search_flights.py) as standard input and starts it there with `uvx` and
+The program sends a [small helper](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/examples/python/data/search_flights.py) as standard input and starts it there with `uvx` and
 `flights[mcp]==0.11.1`. The first run downloads these packages into the cache of uv; nothing else is installed.
 If `uvx` is not found, run `command -v uvx` on that computer and give the full path as the third argument.
 

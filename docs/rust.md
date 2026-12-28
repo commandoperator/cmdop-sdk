@@ -75,19 +75,21 @@ Dropping a call or a run before its end stops the command. After `run.cancel()` 
 ## Any tool
 
 Each tool on the [tools reference](https://docs.cmdop.ai/reference/tools) is a method with the same arguments, also under its group: `server.fs_read` and
-`server.fs().read` are the same call. What is required stands in `new`, the rest has setters.
+`server.fs().read` are the same call. What is required stands in `new`, the path first; the rest has setters.
 
 ```rust
-use cmdop::types::{FsReadArgs, TaskStartArgs};
+use cmdop::types::{ExecRunArgs, FsReadArgs, FsWriteArgs, TaskStartArgs};
 
 let text = server.fs_read(FsReadArgs::new("/tmp/notes.txt")).await?;
 let task = server.task().start_with(TaskStartArgs::new().command("npm run dev").cwd("/srv/app")).await?;
+server.fs_write(FsWriteArgs::new("/tmp/new.txt", "one line\n")).await?;
+server.exec_run_with(ExecRunArgs::new().argv(["git", "status"]).cwd("/srv/app")).await?;
 let raw = client.call("sys_info", Some("box"), serde_json::json!({})).await?;
 ```
 
 `server.info().await?` gives [everything about one computer](machines-and-tools.md#everything-about-one-computer) in one call.
 `client.call` reaches any tool by name and returns its result as JSON; `json!` comes from `cargo add serde_json`.
-`server.screenshot()` returns the picture decoded: `image.bytes`, `image.mime` and `geometry`. `client.machines_list()`, `tasks_list()`,
+`server.screenshot()` returns the picture decoded: `image.bytes`, `image.mime` and `geometry`; `screenshot_with` takes a display, a window or a region. `client.machines_list()`, `tasks_list()`,
 `history_search()` and `docs_read()` are about the whole workspace, so they stand on the client.
 
 ## Upload a file
@@ -119,12 +121,13 @@ match server.run("long-job").deadline(Duration::from_secs(30)).await {
 
 `Error::Refused` has one of the [error codes](https://docs.cmdop.ai/reference/errors). `Error::Carrier` means that no answer came: it is not known whether the
 call ran, so do not simply repeat one that changes something. A word that your version does not know yet arrives as `Unrecognized`.
+An error that leaves `main` prints as a sentence with the server's name for the request.
 
 ## Whole programs
 
-[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/006245ae833154f96d82caba5db782524cd8dee2/examples) are written in Rust too, with the output you will see:
-[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/long-command.md),
-[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/build-elsewhere.md) and more.
+[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/8861643f851b5590ab635fc26476b4044ac2afab/examples) are written in Rust too, with the output you will see:
+[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/long-command.md),
+[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/build-elsewhere.md) and more.
 [Set them up once](examples/run.md).
 
 ## Related

@@ -9,7 +9,7 @@ TypeScript and Python share a version, Go and Rust in beta have their own; the m
 ```bash
 npm list @cmdop/sdk
 python -m pip show cmdop
-go list -m github.com/commandoperator/cmdop-sdk/go
+go list -m github.com/commandoperator/cmdop-sdk/sdk/go
 cargo tree --package cmdop --depth 0
 ```
 

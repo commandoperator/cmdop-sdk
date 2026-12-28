@@ -2,7 +2,7 @@
 
 `cmdop` for Go 1.26 and later: your machines' tools as typed methods, with the standard library only.
 
-**In short:** `go get github.com/commandoperator/cmdop-sdk/go`, then `client.Machine("box").Run(ctx, "uptime")`.
+**In short:** `go get github.com/commandoperator/cmdop-sdk/sdk/go`, then `client.Machine("box").Run(ctx, "uptime")`.
 `CMDOP_TOKEN` and `CMDOP_URL` come from the environment.
 
 **Beta.** Every call here works, but names may still change before the first stable version. Go has a version of its own,
@@ -11,7 +11,7 @@ separate from TypeScript and Python. Your computers need CMDOP 0.1.66 or newer.
 ## Install
 
 ```bash
-go get github.com/commandoperator/cmdop-sdk/go
+go get github.com/commandoperator/cmdop-sdk/sdk/go
 ```
 
 ## First program
@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"log"
 
-	cmdop "github.com/commandoperator/cmdop-sdk/go"
+	cmdop "github.com/commandoperator/cmdop-sdk/sdk/go"
 )
 
 func main() {
@@ -52,7 +52,7 @@ func main() {
 ```
 
 ```bash
-go mod init hello && go get github.com/commandoperator/cmdop-sdk/go && go run .
+go mod init hello && go get github.com/commandoperator/cmdop-sdk/sdk/go && go run .
 ```
 
 It prints the name, state, OS and architecture of each of your computers, an offline one too, for example:
@@ -92,7 +92,12 @@ for piece, err := range run.Pieces() {
 	fmt.Print(piece.Data)
 }
 result, err := run.Result()
+if err == nil && !result.Succeeded() {
+	fmt.Println("the tests failed")
+}
 ```
+
+A command that ran and failed is a result, not an error: `Succeeded()` is true only when it ended by itself with exit code 0.
 
 Leaving the loop early, or cancelling the context, stops the command; `Result` then returns the code `cancelled`.
 
@@ -109,8 +114,8 @@ raw, err := client.Call(ctx, "sys_info", map[string]any{}, cmdop.CallOptions{Mac
 
 `box.Info(ctx)` gives [everything about one computer](machines-and-tools.md#everything-about-one-computer) in one call.
 `client.Call` reaches any tool by name and returns its result as JSON. `box.Screenshot(ctx)` returns the picture decoded:
-`Image.Bytes`, `Image.MIME` and `Geometry`. `client.MachinesList`, `TasksList`, `HistorySearch` and `DocsRead` are about the whole workspace,
-so they stand on the client.
+`Image.Bytes`, `Image.MIME` and `Geometry`. `client.Machines` lists your computers, and
+`client.MachinesList` gives the same rows as a tool. `TasksList`, `HistorySearch` and `DocsRead` are about the whole workspace, so they stand on the client too.
 
 ## Upload a file
 
@@ -143,9 +148,9 @@ whether the call ran, so do not simply repeat one that changes something.
 
 ## Whole programs
 
-[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/006245ae833154f96d82caba5db782524cd8dee2/examples) are written in Go too, with the output you will see:
-[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/long-command.md),
-[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/006245ae833154f96d82caba5db782524cd8dee2/examples/scenarios/build-elsewhere.md) and more.
+[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/8861643f851b5590ab635fc26476b4044ac2afab/examples) are written in Go too, with the output you will see:
+[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/long-command.md),
+[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/build-elsewhere.md) and more.
 [Set them up once](examples/run.md).
 
 ## Related
