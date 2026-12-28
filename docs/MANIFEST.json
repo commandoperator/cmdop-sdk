@@ -2,16 +2,16 @@
   "schema": 1,
   "source": {
     "repository": "cmdop_web",
-    "revision": "d3fd460630948822eb1f4caa94f888da5ca57b2d",
+    "revision": "f0dec979d5c52686ddd678d3530483b45e2f1d1b",
     "dirty": false,
     "inputs": {
       "content/reference/sdk/agents.mdx": "d80bf30718e51bb5ca80d3ee9fbacb32b28d6fcd52606e926d3ab9b6a74d5b31",
       "content/reference/sdk/authentication.mdx": "f4403de6930645c5f50d4c301cf554b2afa3a02c1692679b0d06ac652eeb1120",
       "content/reference/sdk/commands-and-tasks.mdx": "a82e3ad5a51dcdd0fc588d996d1eb341150943d689084b77f6f57afddfc5a88b",
       "content/reference/sdk/docker/call.mdx": "25924494d0eec76811eda070ade3516a0420fd0c9a2f19a86d65b320796b0b93",
-      "content/reference/sdk/docker/connect.mdx": "27f33a34d49dccc2f4b9f13aaa22ddbbe1b756d1a58b5a9c692109cb2f5230e1",
-      "content/reference/sdk/docker/index.mdx": "037bb22404953a6b97221de0c187bc9bb6d9d4160f9ac77b434f74fead3e0757",
-      "content/reference/sdk/docker/updates.mdx": "f971d78e0e9ba836093cc71070fb8f7893808e6b8a4451cde455358af929ba3e",
+      "content/reference/sdk/docker/connect.mdx": "669f308339737e072856776e20526d0cee144874130bf32db1e61a4f15933450",
+      "content/reference/sdk/docker/index.mdx": "443d5eaeb020274c51b281a8a800e56491cd372205f5ef4fa2a84043b1a05d56",
+      "content/reference/sdk/docker/updates.mdx": "1f536095bb0e737f22ca46713dfd50507a7b20df0d6c1a1cade8ce3aa02b7d99",
       "content/reference/sdk/errors-and-cancellation.mdx": "c450b5ebcb2dd8cd4c9e94b04f97e50408c9edfbca1e79fa75ceb7c3d64bcfdd",
       "content/reference/sdk/examples/catalog.mdx": "de79f999da91d828c2298a69d2a897c722f057bd4eee2dee5e6fe354138cd602",
       "content/reference/sdk/examples/claude-code.mdx": "2905a825542eddb11305f692eab7b197464694e0898ae8f8f4be8206bafff2c7",
@@ -28,7 +28,7 @@
       "content/reference/sdk/quickstart.mdx": "a146d6471604972d1a0db8335ae26cdcd06cf7ce68ae4e46395e126530c8e7da",
       "content/reference/sdk/rust.mdx": "558b46e921be6250cde8e0b3aaa735f1ee9d0143d49fb32f81f8845260256b71",
       "content/reference/sdk/typescript.mdx": "d6921f02aac3167f9ba17e26c0a7c4bbae91192b99fa8ac831b0926667d92f76",
-      "content/reference/sdk/versions-and-support.mdx": "04bac49f7bba784bd686a3840ad9eb561aa5ddd03e8a3c268773822669f9fec1"
+      "content/reference/sdk/versions-and-support.mdx": "9308eb961481010a0584bfa6dc4bb9a3238f41beb1097da586104b7badcdd3cb"
     }
   },
   "exporter": {
@@ -49,10 +49,10 @@
     "agents.md": "f5457fdbab5326b64fc624a4128d8bd0365cb495b81bfbec2dd30e8d62e68ef9",
     "authentication.md": "4ae63bd240dba6c653cbcb9a0132f96de0220f4263beb3f5734bb131d5ee710b",
     "commands-and-tasks.md": "d54614a9528145622e32e7f3e29d25097571573bc053775c9fc9a7f3fad599d8",
-    "docker.md": "c27d42942f1684917ab569acb30ba14e2f451a1315f5fedd708ef2ecd0bac9b4",
+    "docker.md": "f5a29b03485268df73815dd196077e83ed4d4421e245d47c23450e5a2f4985a9",
     "docker/call.md": "31c858fcd97eb982ccddb92f6b5676901af628745c024b2f5610123fa8e8bc15",
-    "docker/connect.md": "c20e5e28f22efc3a618a0ba7923a9cbb765f37804fe179866cfc1bfe80bcddc7",
-    "docker/updates.md": "ee02a80e8c7cb6ddcadfeeeb51d3c4c206f957939c7e054af7753b7bb685ff7c",
+    "docker/connect.md": "877bd41dc6f9b8c3a8daa35ef04438a8563401e60249acd3ea32774eb231a955",
+    "docker/updates.md": "4213e4708214654c0da2205a35301fedb41e5b5ee6eee027974bd9080aa91946",
     "errors-and-cancellation.md": "d322f8e8cdcc0547077a3d5a507a62b3cc3b9212868d913cd907161cef2ab40c",
     "examples.md": "75829af29905d4491a6faa4b3805d65df0745e2b854c26f4824381e1aaf81180",
     "examples/catalog.md": "3748fee3683219fd9570ac16cbbc6867876a90d3a83ad9809db9c0384ecd0d94",
@@ -66,9 +66,9 @@
     "machines-and-tools.md": "ea6245a240539f5a4ea1b69994e17ecde69e8cf565f09fe3d1d0bcc101f8376a",
     "python.md": "34e35d5b9a08ada98914d624f3e5382735593d3bdcce2596bfcc67c5f9049871",
     "quickstart.md": "d3a3e17242eb05f52d94def61eefcb2afd0714b0660a0d22b81535a849d3523a",
-    "README.md": "fb5e2bc1703e4b085587990079c0eb0e176b31caac53e69cabd2ce106ed1c145",
+    "README.md": "8d1a0d5b8fbe6aee9279d22bc518090874e7c2def130ef7c675929a8c0c5eee7",
     "rust.md": "54cc3bcb29ab120f239c48cf1fac5f31ca46075be240e47a95b478c6705f82a9",
     "typescript.md": "6ab022f3178afa7de450d23382684e62623bdae028ce87e616666054ec515855",
-    "versions-and-support.md": "9af7e272c65b77ca26c71a59f20559038063e93d2fefab0cc797a5e6baf2b15a"
+    "versions-and-support.md": "0adc66550eae6d704fb4a0b64f2dac82d7326b8c705b20afe7dedd4803fb05a2"
   }
 }

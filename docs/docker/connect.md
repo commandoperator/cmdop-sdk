@@ -21,7 +21,7 @@ again, run `docker compose stop report-app && ./connect --sign-in`. The home
 volume retains its identity. If the workspace has reached its machine limit,
 review the limit in the dashboard.
 
-The image builds on Linux amd64 and arm64. It is distributed as source: you build it yourself. A ready image to
-pull is planned.
+This sample is distributed as source, for Linux on amd64 and arm64: you build it yourself. For a container without the sample,
+start [the ready image](../docker.md#start-a-container).
 
 [Read the report from the connected container](call.md).

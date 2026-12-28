@@ -46,8 +46,8 @@ An answer may hold a word that your SDK does not know yet: give a `match` or `sw
 
 ## Docker
 
-A container can be one of your computers: [build the image and connect it](docker/connect.md)
-with two commands, on Linux amd64 and arm64. A ready image to pull is planned.
+A container can be one of your computers: [start the ready image](docker.md)
+with one command, on Linux amd64 and arm64.
 
 ## Public source
 

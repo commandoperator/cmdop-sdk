@@ -2,6 +2,15 @@
 
 **In short:** Rebuild the reference image to pick up the latest stable CMDOP release and recreate the container with its existing machine-home volume.
 
+## Upgrade a container from the ready image
+
+```sh
+docker pull ghcr.io/commandoperator/cmdop && docker rm -f cmdop
+```
+
+Then [start it again](../docker.md#start-a-container) with the same volume: the same computer comes online without
+another sign-in.
+
 ## Upgrade the reference application
 
 From the checkout you enrolled from, open the same Compose directory and rebuild the application:
