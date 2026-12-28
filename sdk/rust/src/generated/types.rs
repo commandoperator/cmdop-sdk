@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 
 //! Every argument and result of every tool.
 //!
@@ -79,16 +79,16 @@ impl AccessReduceArgs {
     /// Classes to give up, as `access_get` names them in `grants`. Not `read`. Give at least one
     /// class or one machine.
     #[must_use]
-    pub fn grants(mut self, grants: Vec<String>) -> Self {
-        self.grants = Some(grants);
+    pub fn grants(mut self, grants: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.grants = Some(grants.into_iter().map(Into::into).collect());
         self
     }
 
     /// Machines (name or id) to stop reaching. If you reach every machine, you then keep today's
     /// others and do not reach ones added later.
     #[must_use]
-    pub fn machines(mut self, machines: Vec<String>) -> Self {
-        self.machines = Some(machines);
+    pub fn machines(mut self, machines: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.machines = Some(machines.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -1094,8 +1094,8 @@ impl DiskCleanArgs {
 
     /// As in `disk_usage`: `agent:<id>`, `cache:<id>` or `worktrees:<id>`. Absent: every one known.
     #[must_use]
-    pub fn targets(mut self, targets: Vec<String>) -> Self {
-        self.targets = Some(targets);
+    pub fn targets(mut self, targets: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.targets = Some(targets.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -1196,8 +1196,8 @@ impl DiskUsageArgs {
     /// cache no agent owns (`cache:cargo`, `cache:npm`, `cache:pnpm`), `worktrees:<id>` for the git
     /// worktrees an agent left in its projects (`worktrees:claude-code`). Absent: every one known.
     #[must_use]
-    pub fn targets(mut self, targets: Vec<String>) -> Self {
-        self.targets = Some(targets);
+    pub fn targets(mut self, targets: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.targets = Some(targets.into_iter().map(Into::into).collect());
         self
     }
 }
@@ -1563,8 +1563,8 @@ impl ExecRunArgs {
 
     /// Program and arguments, run directly without a shell. Give this or `command`.
     #[must_use]
-    pub fn argv(mut self, argv: Vec<String>) -> Self {
-        self.argv = Some(argv);
+    pub fn argv(mut self, argv: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.argv = Some(argv.into_iter().map(Into::into).collect());
         self
     }
 
@@ -1712,7 +1712,7 @@ pub struct FeedbackSendArgs {
 
 impl FeedbackSendArgs {
     /// With what it must have; the rest has setters.
-    pub fn new(area: Area, body: impl Into<String>, kind: Kind, title: impl Into<String>) -> Self {
+    pub fn new(kind: Kind, area: Area, title: impl Into<String>, body: impl Into<String>) -> Self {
         Self {
             area,
             body: body.into(),
@@ -1820,7 +1820,7 @@ pub struct FsEditArgs {
 
 impl FsEditArgs {
     /// With what it must have; the rest has setters.
-    pub fn new(new: impl Into<String>, old: impl Into<String>, path: impl Into<String>) -> Self {
+    pub fn new(path: impl Into<String>, old: impl Into<String>, new: impl Into<String>) -> Self {
         Self {
             expect_sha256: None,
             new: new.into(),
@@ -1949,12 +1949,16 @@ pub struct FsReadOut {
     pub data: String,
     /// `utf8` when `data` is the text itself, `base64` when the bytes are not valid UTF-8.
     pub encoding: Encoding,
+    /// With `truncated`: the `offset` that reads on, with no gap and no repeat. Absent from an older
+    /// machine.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_offset: Option<u64>,
     pub offset: u64,
     /// The file, resolved to an absolute path.
     pub path: String,
     /// The file's whole size in bytes.
     pub size: u64,
-    /// The file goes on after what was returned; read again with a larger offset.
+    /// The file goes on after what was returned; read on from `next_offset`.
     pub truncated: bool,
 }
 
@@ -2235,10 +2239,10 @@ pub struct FsUploadBeginArgs {
 impl FsUploadBeginArgs {
     /// With what it must have; the rest has setters.
     pub fn new(
-        path: impl Into<String>,
-        sha256: impl Into<String>,
-        size: u64,
         transfer: impl Into<String>,
+        path: impl Into<String>,
+        size: u64,
+        sha256: impl Into<String>,
     ) -> Self {
         Self {
             mkdirs: None,
@@ -2307,10 +2311,10 @@ pub struct FsUploadChunkArgs {
 impl FsUploadChunkArgs {
     /// With what it must have; the rest has setters.
     pub fn new(
-        data: impl Into<String>,
-        offset: u64,
-        sha256: impl Into<String>,
         transfer: impl Into<String>,
+        offset: u64,
+        data: impl Into<String>,
+        sha256: impl Into<String>,
     ) -> Self {
         Self {
             data: data.into(),
@@ -2479,7 +2483,7 @@ pub struct FsWriteArgs {
 
 impl FsWriteArgs {
     /// With what it must have; the rest has setters.
-    pub fn new(data: impl Into<String>, path: impl Into<String>) -> Self {
+    pub fn new(path: impl Into<String>, data: impl Into<String>) -> Self {
         Self {
             create_only: None,
             data: data.into(),
@@ -2685,8 +2689,8 @@ impl HistorySearchArgs {
 
     /// What to return. Default: tasks, sessions and calls.
     #[must_use]
-    pub fn kind(mut self, kind: Vec<HistoryKind>) -> Self {
-        self.kind = Some(kind);
+    pub fn kind(mut self, kind: impl IntoIterator<Item = HistoryKind>) -> Self {
+        self.kind = Some(kind.into_iter().collect());
         self
     }
 
@@ -2958,8 +2962,8 @@ impl KeyPressArgs {
 
     /// Sets `modifiers`.
     #[must_use]
-    pub fn modifiers(mut self, modifiers: Vec<Modifier>) -> Self {
-        self.modifiers = Some(modifiers);
+    pub fn modifiers(mut self, modifiers: impl IntoIterator<Item = Modifier>) -> Self {
+        self.modifiers = Some(modifiers.into_iter().collect());
         self
     }
 
@@ -3074,11 +3078,11 @@ impl std::fmt::Display for Kind {
 #[non_exhaustive]
 pub enum Lifetime {
     #[serde(rename = "1h")]
-    V1h,
+    OneHour,
     #[serde(rename = "1d")]
-    V1d,
+    OneDay,
     #[serde(rename = "7d")]
-    V7d,
+    SevenDays,
     /// A word this version does not know, as the server sent it.
     #[serde(untagged)]
     Unrecognized(String),
@@ -3088,9 +3092,9 @@ impl Lifetime {
     /// The word as it is sent.
     pub fn as_str(&self) -> &str {
         match self {
-            Self::V1h => "1h",
-            Self::V1d => "1d",
-            Self::V7d => "7d",
+            Self::OneHour => "1h",
+            Self::OneDay => "1d",
+            Self::SevenDays => "7d",
             Self::Unrecognized(w) => w,
         }
     }
@@ -3763,8 +3767,8 @@ impl PersonAskArgs {
 
     /// The answers to pick from, 2 to 4, shown as buttons in this order. Needs `question`.
     #[must_use]
-    pub fn options(mut self, options: Vec<PersonOption>) -> Self {
-        self.options = Some(options);
+    pub fn options(mut self, options: impl IntoIterator<Item = PersonOption>) -> Self {
+        self.options = Some(options.into_iter().collect());
         self
     }
 
@@ -4027,8 +4031,8 @@ impl PointerClickArgs {
 
     /// Keys held during the click.
     #[must_use]
-    pub fn modifiers(mut self, modifiers: Vec<Modifier>) -> Self {
-        self.modifiers = Some(modifiers);
+    pub fn modifiers(mut self, modifiers: impl IntoIterator<Item = Modifier>) -> Self {
+        self.modifiers = Some(modifiers.into_iter().collect());
         self
     }
 
@@ -4146,8 +4150,8 @@ impl PointerDragArgs {
 
     /// Sets `modifiers`.
     #[must_use]
-    pub fn modifiers(mut self, modifiers: Vec<Modifier>) -> Self {
-        self.modifiers = Some(modifiers);
+    pub fn modifiers(mut self, modifiers: impl IntoIterator<Item = Modifier>) -> Self {
+        self.modifiers = Some(modifiers.into_iter().collect());
         self
     }
 
@@ -4161,8 +4165,8 @@ impl PointerDragArgs {
     /// Points to follow, in image pixels, at least two. The button goes down at the first and
     /// up at the last.
     #[must_use]
-    pub fn path(mut self, path: Vec<Point>) -> Self {
-        self.path = Some(path);
+    pub fn path(mut self, path: impl IntoIterator<Item = Point>) -> Self {
+        self.path = Some(path.into_iter().collect());
         self
     }
 
@@ -4805,7 +4809,7 @@ pub struct Region {
 
 impl Region {
     /// With what it must have; the rest has setters.
-    pub fn new(h: u32, w: u32, x: i32, y: i32) -> Self {
+    pub fn new(x: i32, y: i32, w: u32, h: u32) -> Self {
         Self { h, w, x, y }
     }
 }
@@ -5376,18 +5380,34 @@ pub struct TaskOutputArgs {
     pub lines: Option<u32>,
     /// Task id, as `task_start` or `tasks_list` returned it.
     pub task: u64,
+    /// Wait for the task's end before the answer, 0 to 45 seconds (default 0; more counts as 45). An
+    /// end sooner answers at once; a sealed call does not wait.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wait_secs: Option<u64>,
 }
 
 impl TaskOutputArgs {
     /// With what it must have; the rest has setters.
     pub fn new(task: u64) -> Self {
-        Self { lines: None, task }
+        Self {
+            lines: None,
+            task,
+            wait_secs: None,
+        }
     }
 
     /// Return only the last this many lines (default 200, 0 for all the machine keeps).
     #[must_use]
     pub fn lines(mut self, lines: u32) -> Self {
         self.lines = Some(lines);
+        self
+    }
+
+    /// Wait for the task's end before the answer, 0 to 45 seconds (default 0; more counts as 45). An
+    /// end sooner answers at once; a sealed call does not wait.
+    #[must_use]
+    pub fn wait_secs(mut self, wait_secs: u64) -> Self {
+        self.wait_secs = Some(wait_secs);
         self
     }
 }
@@ -5427,7 +5447,7 @@ pub struct TaskStartArgs {
     /// A shell command line, run as `/bin/sh -c <command>` in the terminal. Give this or `argv`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
-    /// Working folder. Default: the machine program's folder.
+    /// Working folder. Default: the user's home folder.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
     /// Terminal height (default 40).
@@ -5455,8 +5475,8 @@ impl TaskStartArgs {
 
     /// Program and arguments, run directly without a shell. Give this or `command`.
     #[must_use]
-    pub fn argv(mut self, argv: Vec<String>) -> Self {
-        self.argv = Some(argv);
+    pub fn argv(mut self, argv: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.argv = Some(argv.into_iter().map(Into::into).collect());
         self
     }
 
@@ -5474,7 +5494,7 @@ impl TaskStartArgs {
         self
     }
 
-    /// Working folder. Default: the machine program's folder.
+    /// Working folder. Default: the user's home folder.
     #[must_use]
     pub fn cwd(mut self, cwd: impl Into<String>) -> Self {
         self.cwd = Some(cwd.into());
@@ -5669,7 +5689,7 @@ pub struct TextTypeOut {
 /// How far a prompted agent may act on the machine, lowest first. The ceiling's `agents.tier` is
 /// the most; a call may ask for less.
 ///
-/// There is no tier that writes or runs commands (owner, 2026-11-25: "No, text only"): a shell
+/// There is no tier that writes or runs commands: a shell
 /// can read the agent's own sign-in, and a written file in a project (`.claude/settings.json`,
 /// `.git/hooks`, `.mcp.json`) runs code in the owner's next session of their own.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -5767,7 +5787,7 @@ pub struct UiActArgs {
 
 impl UiActArgs {
     /// With what it must have; the rest has setters.
-    pub fn new(action: UiAction, element: impl Into<String>) -> Self {
+    pub fn new(element: impl Into<String>, action: UiAction) -> Self {
         Self {
             action,
             element: element.into(),

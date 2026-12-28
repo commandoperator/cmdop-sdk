@@ -484,10 +484,10 @@ async fn upload(u: Upload) -> Result<FsWriteOut, Error> {
     w.saw(u.destination.clone(), 0, None);
 
     let begin = FsUploadBeginArgs::new(
-        u.destination,
-        w.sha256.as_str(),
-        w.size,
         w.transfer.as_str(),
+        u.destination,
+        w.size,
+        w.sha256.as_str(),
     )
     .mkdirs(u.mkdirs);
     let mut seen = w.step(Step::Begin(begin)).await?;
@@ -501,7 +501,7 @@ async fn upload(u: Upload) -> Result<FsWriteOut, Error> {
         let (data, sum) = read.await.map_err(|e| w.local(&e))?;
         seen = w
             .step(Step::Chunk(
-                FsUploadChunkArgs::new(data, at, sum, w.transfer.as_str()),
+                FsUploadChunkArgs::new(w.transfer.as_str(), at, data, sum),
                 at + len,
             ))
             .await?;

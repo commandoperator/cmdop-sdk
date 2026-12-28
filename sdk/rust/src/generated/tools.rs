@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 
 //! Every tool as a method, the groups, and the short forms.
 
@@ -68,7 +68,12 @@ impl Machine {
 
     /// `screen_capture` with the picture decoded. Needs the `screen` grant and `screen` in the machine's ceiling.
     pub fn screenshot(&self) -> Call<crate::Screenshot> {
-        self.call("screen_capture", &types::ScreenCaptureArgs::new())
+        self.screenshot_with(types::ScreenCaptureArgs::new())
+    }
+
+    /// `screenshot` with every argument of `screen_capture`.
+    pub fn screenshot_with(&self, args: types::ScreenCaptureArgs) -> Call<crate::Screenshot> {
+        self.call("screen_capture", &args)
             .then(crate::Screenshot::read)
     }
 
@@ -165,7 +170,7 @@ impl Machine {
         self.call("fs_list", &args)
     }
 
-    /// Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. `truncated` means there is more: read on with offset. Paths holding keys and credentials are refused.
+    /// Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. When `truncated`, read on from next_offset. Paths holding keys and credentials are refused.
     pub fn fs_read(&self, args: types::FsReadArgs) -> Call<types::FsReadOut> {
         self.call("fs_read", &args)
     }
@@ -333,7 +338,7 @@ impl Machine {
         self.call("sys_metrics", &types::SysMetricsArgs::new())
     }
 
-    /// A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search.
+    /// A task's screen as text, whether it runs; wait_secs awaits its end. The last 200 lines by default; the machine keeps 1000 of its last 50 tasks until it restarts. What ran: journal_search.
     pub fn task_output(&self, args: types::TaskOutputArgs) -> Call<types::TaskOutputOut> {
         self.call("task_output", &args)
     }

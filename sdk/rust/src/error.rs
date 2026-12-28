@@ -5,7 +5,9 @@ use serde_json::Value;
 use crate::ErrorCode;
 
 /// Why there is no result.
-#[derive(Debug)]
+///
+/// Returned from `main` it reads as a sentence: the message, and the server's name for the request when there is one.
+/// `{:#?}` shows everything it holds.
 #[non_exhaustive]
 pub enum Error {
     /// The server or the computer refused, or the call failed there. Decide by its code, never by its message.
@@ -36,6 +38,30 @@ impl Error {
             details: None,
             diagnostic: None,
         }))
+    }
+}
+
+impl fmt::Debug for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if f.alternate() {
+            return match self {
+                Self::Refused(e) => f.debug_tuple("Refused").field(e).finish(),
+                Self::Carrier(e) => f.debug_tuple("Carrier").field(e).finish(),
+                Self::Upload(e) => f.debug_tuple("Upload").field(e).finish(),
+                Self::Decode(e) => f.debug_tuple("Decode").field(e).finish(),
+                Self::Config(e) => f.debug_tuple("Config").field(e).finish(),
+            };
+        }
+        let diagnostic = match self {
+            Self::Refused(e) => e.diagnostic.as_ref(),
+            Self::Carrier(e) => e.diagnostic.as_ref(),
+            _ => None,
+        };
+        write!(f, "{self}")?;
+        match diagnostic.and_then(|d| d.request_id.as_ref()) {
+            Some(id) => write!(f, " (request {id})"),
+            None => Ok(()),
+        }
     }
 }
 
@@ -129,4 +155,31 @@ pub struct Diagnostic {
     /// The server's name for the request.
     pub request_id: Option<String>,
     pub http_status: Option<u16>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_error_out_of_main_is_a_sentence() {
+        let mut error = Error::refused(ErrorCode::Denied, "this token may not read there");
+        assert_eq!(
+            format!("{error:?}"),
+            "denied: this token may not read there"
+        );
+        if let Error::Refused(refusal) = &mut error {
+            refusal.diagnostic = Some(Diagnostic {
+                operation: "call",
+                reason: "contract_error",
+                request_id: Some("r1".into()),
+                http_status: Some(403),
+            });
+        }
+        assert_eq!(
+            format!("{error:?}"),
+            "denied: this token may not read there (request r1)"
+        );
+        assert!(format!("{error:#?}").contains("http_status"));
+    }
 }
