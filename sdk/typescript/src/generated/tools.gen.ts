@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `agent_cancel`. */
 export type AgentCancelArgs = {
@@ -330,12 +330,17 @@ export type FsReadOut = {
   data: string;
   /** `utf8` when `data` is the text itself, `base64` when the bytes are not valid UTF-8. */
   encoding: Encoding;
+  /**
+   * With `truncated`: the `offset` that reads on, with no gap and no repeat. Absent from an older
+   * machine.
+   */
+  next_offset?: number | null;
   offset: number;
   /** The file, resolved to an absolute path. */
   path: string;
   /** The file's whole size in bytes. */
   size: number;
-  /** The file goes on after what was returned; read again with a larger offset. */
+  /** The file goes on after what was returned; read on from `next_offset`. */
   truncated: boolean;
 };
 
@@ -996,6 +1001,11 @@ export type TaskOutputArgs = {
   lines?: number | null;
   /** Task id, as `task_start` or `tasks_list` returned it. */
   task: number;
+  /**
+   * Wait for the task's end before the answer, 0 to 45 seconds (default 0; more counts as 45). An
+   * end sooner answers at once; a sealed call does not wait.
+   */
+  wait_secs?: number | null;
 };
 
 /** What `task_output` returns. */
@@ -1026,7 +1036,7 @@ export type TaskStartArgs = {
   cols?: number | null;
   /** A shell command line, run as `/bin/sh -c <command>` in the terminal. Give this or `argv`. */
   command?: string | null;
-  /** Working folder. Default: the machine program's folder. */
+  /** Working folder. Default: the user's home folder. */
   cwd?: string | null;
   /** Terminal height (default 40). */
   rows?: number | null;
@@ -1406,7 +1416,7 @@ export type SearchMatch = {
  * How far a prompted agent may act on the machine, lowest first. The ceiling's `agents.tier` is
  * the most; a call may ask for less.
  * 
- * There is no tier that writes or runs commands (owner, 2026-11-25: "No, text only"): a shell
+ * There is no tier that writes or runs commands: a shell
  * can read the agent's own sign-in, and a written file in a project (`.claude/settings.json`,
  * `.git/hooks`, `.mcp.json`) runs code in the owner's next session of their own.
  */
@@ -1525,7 +1535,7 @@ export const TOOLS = {
   fs_delete: { risk: "destructive", added: "0.0.1", timeoutSecs: 120, description: "Move a file or folder to the user's trash, where the owner can restore it; a non-empty one needs recursive=true. permanent=true cannot be undone. Home, the roots and credential paths are refused." },
   fs_edit: { risk: "write", added: "0.0.1", timeoutSecs: 60, description: "Replace exact text in a text file (up to 4 MiB), atomically: `old` must occur once, or set replace_all. Otherwise nothing changes and the error says how many times it occurs." },
   fs_list: { risk: "read", added: "0.0.1", timeoutSecs: 15, description: "List a folder: name, kind, size and change time of each entry, sorted by name. Hidden names only with hidden=true. Paths holding keys and credentials are refused." },
-  fs_read: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. `truncated` means there is more: read on with offset. Paths holding keys and credentials are refused." },
+  fs_read: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. When `truncated`, read on from next_offset. Paths holding keys and credentials are refused." },
   fs_search: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Find files under a folder by name pattern (`*`, `?`) and/or plain text inside them: paths, and with content the first matching line. Bounded by depth, match count and 20 s." },
   fs_stat: { risk: "read", added: "0.0.1", timeoutSecs: 30, description: "Facts about a file or folder without reading it: kind, size, times, mode, writable, symlink target. hash=true adds its SHA-256 for expect_sha256. Paths holding keys and credentials are refused." },
   fs_upload_abort: { risk: "write", added: "0.1.18", timeoutSecs: 60, description: "Stop your unfinished upload and clean its temporary bytes. A completed upload returns its receipt and keeps the destination file." },
@@ -1547,7 +1557,7 @@ export const TOOLS = {
   screen_info: { risk: "screen", added: "0.0.2", timeoutSecs: 10, description: "Displays with size and scale, the frontmost app, the cursor, screen lock, whether capture and input are granted and whether control is paused. Call it first in a session." },
   sys_info: { risk: "read", added: "0.0.1", timeoutSecs: 15, description: "What the machine is: host name, OS and version, architecture, CPUs, memory, disks with free space, uptime, the user cmdop runs as and its home folder. Call it before choosing commands for a machine." },
   sys_metrics: { risk: "read", added: "0.1.18", timeoutSecs: 10, description: "CPU and RAM sample on Linux/macOS. System values are not container limits; cgroup quota and memory headroom are separate. Missing fields are unavailable." },
-  task_output: { risk: "read", added: "0.0.1", timeoutSecs: 10, description: "A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search." },
+  task_output: { risk: "read", added: "0.0.1", timeoutSecs: 10, description: "A task's screen as text, whether it runs; wait_secs awaits its end. The last 200 lines by default; the machine keeps 1000 of its last 50 tasks until it restarts. What ran: journal_search." },
   task_start: { risk: "exec", added: "0.0.1", timeoutSecs: 10, description: "Start a command on the machine; it keeps running after the call and the conversation end. It takes no input. Read it, and its exit code, with task_output; end it with task_stop." },
   task_stop: { risk: "exec", added: "0.0.1", timeoutSecs: 10, description: "Stop a task: SIGTERM to its process group, SIGKILL after 5 seconds. The ending shows in tasks_list and history_search a moment later." },
   text_type: { risk: "control", added: "0.0.2", timeoutSecs: 30, description: "Type text into the focused field. `method: keys` sends key events; `paste` goes through the clipboard (restored after) and is the choice for non-ASCII text. Click or `ui_act focus` the field first." },

@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Every tool under its group (`box.fs.read` is `fs_read`), and the short forms of `gen/forms.json`. */
 
@@ -32,10 +32,15 @@ export type GroupName = keyof typeof GROUPS;
 
 type ToolOf<G extends GroupName, M extends keyof (typeof GROUPS)[G]> = (typeof GROUPS)[G][M] & ToolName;
 
+/** One tool as a method. A tool that must have no argument is called without any: `box.sys.info()`. */
+export type Method<N extends ToolName, O> = {} extends ToolMap[N]["args"]
+  ? (args?: ToolMap[N]["args"], opts?: O) => Promise<ToolMap[N]["out"]>
+  : (args: ToolMap[N]["args"], opts?: O) => Promise<ToolMap[N]["out"]>;
+
 /** The methods of every group; `O` is the per-call options type. */
 export type Groups<O> = {
   readonly [G in GroupName]: {
-    readonly [M in keyof (typeof GROUPS)[G]]: (args: ToolMap[ToolOf<G, M>]["args"], opts?: O) => Promise<ToolMap[ToolOf<G, M>]["out"]>;
+    readonly [M in keyof (typeof GROUPS)[G]]: Method<ToolOf<G, M>, O>;
   };
 };
 

@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -705,6 +705,11 @@ class TaskOutputArgs(TypedDict):
     """
     Task id, as `task_start` or `tasks_list` returned it.
     """
+    wait_secs: NotRequired[int | None]
+    """
+    Wait for the task's end before the answer, 0 to 45 seconds (default 0; more counts as 45). An
+    end sooner answers at once; a sealed call does not wait.
+    """
 
 
 class TaskStartArgs(TypedDict):
@@ -722,7 +727,7 @@ class TaskStartArgs(TypedDict):
     """
     cwd: NotRequired[str | None]
     """
-    Working folder. Default: the machine program's folder.
+    Working folder. Default: the user's home folder.
     """
     rows: NotRequired[int | None]
     """

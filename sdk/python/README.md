@@ -40,6 +40,12 @@ async def main():
 asyncio.run(main())
 ```
 
+## Examples
+
+[Fifteen whole programs](https://github.com/commandoperator/cmdop-sdk/tree/main/examples), each with the output you will see:
+[a search on all your computers at once](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/files.md), [a long command you come back to](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/long-command.md),
+[a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/build-elsewhere.md), [a question to the person there](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/ask-person.md) and more.
+
 ## Commands and streaming
 
 Inside the connected client's `with` block, with `exec` allowed for the agent and machine:

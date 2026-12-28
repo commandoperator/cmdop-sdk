@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 """Every machine tool as a method, on `Machine` and `AsyncMachine`. The clients implement `_tool`."""
 
 from __future__ import annotations
@@ -857,7 +857,7 @@ class Tools:
         return self._tool("fs_list", dict(args), m.FsListOut, deadline)
 
     def fs_read(self, *, deadline: float | None = None, **args: Unpack[a.FsReadArgs]) -> m.FsReadOut:
-        """Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. `truncated` means there is more: read on with offset. Paths holding keys and credentials are refused.
+        """Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. When `truncated`, read on from next_offset. Paths holding keys and credentials are refused.
 
         Risk: read. Waits up to 30 s."""
         return self._tool("fs_read", dict(args), m.FsReadOut, deadline)
@@ -989,7 +989,7 @@ class Tools:
         return self._tool("sys_metrics", dict(args), m.SysMetricsOut, deadline)
 
     def task_output(self, *, deadline: float | None = None, **args: Unpack[a.TaskOutputArgs]) -> m.TaskOutputOut:
-        """A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search.
+        """A task's screen as text, whether it runs; wait_secs awaits its end. The last 200 lines by default; the machine keeps 1000 of its last 50 tasks until it restarts. What ran: journal_search.
 
         Risk: read. Waits up to 10 s."""
         return self._tool("task_output", dict(args), m.TaskOutputOut, deadline)
@@ -1221,7 +1221,7 @@ class AsyncTools:
         return await self._tool("fs_list", dict(args), m.FsListOut, deadline)
 
     async def fs_read(self, *, deadline: float | None = None, **args: Unpack[a.FsReadArgs]) -> m.FsReadOut:
-        """Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. `truncated` means there is more: read on with offset. Paths holding keys and credentials are refused.
+        """Read a file as stored: text as text, other bytes as base64, 256 KiB per call by default. When `truncated`, read on from next_offset. Paths holding keys and credentials are refused.
 
         Risk: read. Waits up to 30 s."""
         return await self._tool("fs_read", dict(args), m.FsReadOut, deadline)
@@ -1353,7 +1353,7 @@ class AsyncTools:
         return await self._tool("sys_metrics", dict(args), m.SysMetricsOut, deadline)
 
     async def task_output(self, *, deadline: float | None = None, **args: Unpack[a.TaskOutputArgs]) -> m.TaskOutputOut:
-        """A task's screen as text, whether it runs. The last 200 lines by default; the machine keeps 1000 lines of its last 50 tasks until it restarts. What ran: journal_search.
+        """A task's screen as text, whether it runs; wait_secs awaits its end. The last 200 lines by default; the machine keeps 1000 of its last 50 tasks until it restarts. What ran: journal_search.
 
         Risk: read. Waits up to 10 s."""
         return await self._tool("task_output", dict(args), m.TaskOutputOut, deadline)

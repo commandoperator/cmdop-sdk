@@ -19,7 +19,7 @@
 
 import type { Answer, CallRequest, ErrorCode, OutputChunk, StreamLine } from "./generated/call.gen.ts";
 import { SERVER_FORMS, SERVER_TOOL_NAMES, type ServerMethods, type ServerToolMap, type ServerToolName } from "./generated/server.gen.ts";
-import { FORMS, GROUPS, MACHINE_FORMS, type Forms, type Groups } from "./generated/surface.gen.ts";
+import { FORMS, GROUPS, MACHINE_FORMS, type Forms, type Groups, type Method } from "./generated/surface.gen.ts";
 import { TOOL_NAMES, type ExecRunOut, type ToolMap, type ToolName } from "./generated/tools.gen.ts";
 import { CarrierError, type Carrier, type MachineRow } from "./carriers/carrier.ts";
 import { httpCarrier } from "./carriers/http.ts";
@@ -97,7 +97,7 @@ export interface Run<T = ExecRunOut> extends AsyncIterable<Piece> {
 }
 
 type ToolMethods = {
-  [N in ToolName]: (args: ToolMap[N]["args"], opts?: Omit<CallOpts, "machine">) => Promise<ToolMap[N]["out"]>;
+  [N in ToolName]: Method<N, Omit<CallOpts, "machine">>;
 };
 
 /**
@@ -309,7 +309,7 @@ export function connect(opts: ConnectOptions = {}): Client {
   function machine(name?: string): Machine {
     const at = (o?: Omit<CallOpts, "machine">): CallOpts => ({ ...o, ...(name === undefined ? {} : { machine: name }) });
     const out: Record<string, unknown> = {};
-    for (const tool of TOOL_NAMES) out[tool] = (args: never, o?: Omit<CallOpts, "machine">) => call(tool, args, at(o));
+    for (const tool of TOOL_NAMES) out[tool] = (args?: never, o?: Omit<CallOpts, "machine">) => call(tool, args ?? ({} as never), at(o));
     for (const [group, methods] of Object.entries(GROUPS)) {
       out[group] = Object.fromEntries(Object.entries(methods).map(([method, tool]) => [method, out[tool]]));
     }

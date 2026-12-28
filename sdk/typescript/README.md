@@ -30,6 +30,12 @@ The program prints the name, state, operating system and architecture of each of
 `info` also has the kind of computer, its link and its `system`: memory, disks, uptime. What it cannot tell is named in
 `info.missing`; the internet address `ip` needs `exec` and `network` for the agent and the machine.
 
+## Examples
+
+[Fifteen whole programs](https://github.com/commandoperator/cmdop-sdk/tree/main/examples), each with the output you will see:
+[a search on all your computers at once](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/files.md), [a long command you come back to](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/long-command.md),
+[a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/build-elsewhere.md), [a question to the person there](https://github.com/commandoperator/cmdop-sdk/blob/main/docs/scenarios/ask-person.md) and more.
+
 ## Commands and streaming
 
 Inside the connected client's `try` block, with `exec` allowed for the agent and machine:

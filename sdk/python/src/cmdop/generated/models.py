@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 deffaef9c4a928c4, cmdop 0.1.72) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.77) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -355,6 +355,11 @@ class FsReadOut(BaseModel):
     """
     `utf8` when `data` is the text itself, `base64` when the bytes are not valid UTF-8.
     """
+    next_offset: int | None = Field(None, ge=0)
+    """
+    With `truncated`: the `offset` that reads on, with no gap and no repeat. Absent from an older
+    machine.
+    """
     offset: int = Field(..., ge=0)
     path: str
     """
@@ -366,7 +371,7 @@ class FsReadOut(BaseModel):
     """
     truncated: bool
     """
-    The file goes on after what was returned; read again with a larger offset.
+    The file goes on after what was returned; read on from `next_offset`.
     """
 
 
