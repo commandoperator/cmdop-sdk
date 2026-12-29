@@ -1,7 +1,8 @@
 [project]
 name = "cmdop"
-version = "4.3.1"
-description = "Your machines' tools from a program: the same tools agents use through MCP, typed from Rust."
+version = "4.3.2"
+description = "Run commands, move files and leave work on your own computers, from Python. The tools AI agents use through MCP, typed."
+keywords = ["cmdop", "remote", "ssh", "automation", "devops", "homelab", "ai-agents", "mcp", "model-context-protocol"]
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

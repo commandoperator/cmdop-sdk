@@ -1,7 +1,18 @@
 {
   "name": "@cmdop/sdk",
-  "version": "4.3.1",
-  "description": "Your machines' tools from a program: the same tools agents use through MCP, typed from Rust.",
+  "version": "4.3.2",
+  "description": "Run commands, move files and leave work on your own computers, from TypeScript. The tools AI agents use through MCP, typed.",
+  "keywords": [
+    "cmdop",
+    "remote",
+    "ssh",
+    "automation",
+    "devops",
+    "homelab",
+    "ai-agents",
+    "mcp",
+    "model-context-protocol"
+  ],
   "license": "MIT",
   "type": "module",
   "exports": {
