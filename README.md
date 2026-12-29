@@ -134,6 +134,8 @@ ChatGPT, Claude Code and Codex are tried over MCP. The computer can run **macOS 
 [feature status](https://docs.cmdop.ai/help/feature-status). You bring your own AI account and your own computers. The core of CMDOP is free;
 [plans and limits](https://cmdop.ai/pricing).
 
+CMDOP runs the server for you. You can also [run your own](https://github.com/commandoperator/cmdop-server), on a Linux machine of yours.
+
 ## What is in this repository
 
 | Folder | What you find |
