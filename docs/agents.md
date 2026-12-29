@@ -45,7 +45,7 @@ The answer contains a state, task id and, when available, text and a session.
 A `running` state means the answer is not finished: use `task.output` to follow it and
 `agent.cancel` to stop it. Do not print an absent `text` as a successful final answer.
 
-The whole program in four languages: [Ask the AI agent on that computer](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/agents.md).
+The whole program in four languages: [Ask the AI agent on that computer](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/agents.md).
 
 ## Find an existing session
 

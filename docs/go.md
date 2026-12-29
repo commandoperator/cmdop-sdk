@@ -148,9 +148,9 @@ whether the call ran, so do not simply repeat one that changes something.
 
 ## Whole programs
 
-[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/8861643f851b5590ab635fc26476b4044ac2afab/examples) are written in Go too, with the output you will see:
-[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/long-command.md),
-[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/build-elsewhere.md) and more.
+[Fifteen examples](https://github.com/commandoperator/cmdop-sdk/tree/73b9cabcff7b7c3894378fe247677c572d3a821c/examples) are written in Go too, with the output you will see:
+[a command watched live](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/command.md), [work you come back to](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/long-command.md),
+[a search on all computers at once](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/files.md), [a build on the strong computer](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/build-elsewhere.md) and more.
 [Set them up once](examples/run.md).
 
 ## Related

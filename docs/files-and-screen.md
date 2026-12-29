@@ -25,7 +25,7 @@ print(file.encoding, file.truncated, file.data)
 `next_offset` as the next `offset` until it is absent; do not treat a partial read as the complete file. The [fs_read](https://docs.cmdop.ai/reference/tools/fs_read)
 reference owns limits and argument details. Reads of credential paths can be refused.
 
-To find a file first, on one computer or on all of them: [Which computer has that file?](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/files.md).
+To find a file first, on one computer or on all of them: [Which computer has that file?](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/files.md).
 
 ## Change a file
 
@@ -51,13 +51,13 @@ print(shared.url, shared.name, shared.size, shared.expires_at)
 
 The link lasts `1h`, `1d` (default) or `7d` and asks the owner to sign in, so give it to them as it is.
 Folders are refused. The [fs_share](https://docs.cmdop.ai/reference/tools/fs_share) reference owns the limits; the
-example [One page about all your computers, as a link](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/fleet.md) runs it end to end in four languages.
+example [One page about all your computers, as a link](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/fleet.md) runs it end to end in four languages.
 
 ## Upload a local file
 
 Use `cmdop.upload_file` in Python, `uploadFile` in TypeScript, `box.UploadFile` in [Go](go.md#upload-a-file)
 or `upload_file` in [Rust](rust.md#upload-a-file) to create a file up to **256 MiB** on one named machine.
-The shortest whole program in four languages: [Put one file on several computers](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/send-file.md).
+The shortest whole program in four languages: [Put one file on several computers](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/send-file.md).
 What follows is for large files, which must survive a broken connection.
 
 The TypeScript helper requires **Node.js**; it reads a local
@@ -224,7 +224,7 @@ Requires `screen` access and the machine's OS screen-capture permission.
 TypeScript `await box.screenshot()` returns decoded `image.bytes` and `image.mime`;
 Python `box.screenshot()` returns `image.data` and `image.mime`; [Go](go.md#any-tool) and
 [Rust](rust.md#any-tool) have it too. All include geometry.
-The whole program in four languages: [All your screens on one page](https://github.com/commandoperator/cmdop-sdk/blob/8861643f851b5590ab635fc26476b4044ac2afab/docs/scenarios/screen-wall.md).
+The whole program in four languages: [All your screens on one page](https://github.com/commandoperator/cmdop-sdk/blob/73b9cabcff7b7c3894378fe247677c572d3a821c/docs/scenarios/screen-wall.md).
 See [screen_capture](https://docs.cmdop.ai/reference/tools/screen_capture) for the requested capture region.
 
 Screenshots may contain private information. On
