@@ -1,6 +1,10 @@
 //! A capability that takes minutes, as one call with one answer. No proxy keeps a silent request open that long, so the
 //! server is asked to hand the call over after 45 seconds, and is then asked for its result until it ends. Nothing is
 //! started twice: only the look for a result is repeated.
+//!
+//! A capability that its owner declared `long` runs as a task without a time limit. Past the deadline it goes on, so the
+//! answer is then the server's `{"state": "running", "call": …, "task": …}` and no error; `capability_result` looks
+//! again. A caller that drops the call still stops it.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -22,6 +26,11 @@ fn request(tool: &str, args: Value, deadline: Duration) -> CallRequest {
     CallRequest::new(tool)
         .args(args)
         .deadline_ms(millis(deadline))
+}
+
+/// Whether a run that goes on is a task: its answer names it.
+fn is_task(answer: &Answer) -> bool {
+    matches!(answer, Answer::Ok { value, .. } if value.get("task").is_some_and(Value::is_i64))
 }
 
 /// Tells the server that nobody waits any more, when the caller drops the call. Best effort: it ends at its deadline anyway.
@@ -93,6 +102,9 @@ pub(crate) async fn run(
         if secs == 0 {
             // The server stops it at the same deadline.
             guard.id = None;
+            if is_task(&reply.answer) {
+                return Ok(reply);
+            }
             return Err(late());
         }
         let look = Duration::from_secs(secs).saturating_add(SLACK);

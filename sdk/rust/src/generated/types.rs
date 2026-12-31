@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.79) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 87494f6d6f734a2c, cmdop 0.1.87) by exports/sdk/gen/gen.ts. Do not edit.
 
 //! Every argument and result of every tool.
 //!
@@ -790,11 +790,16 @@ pub struct CapabilityDescribeOut {
     pub description: String,
     /// JSON schema of its arguments.
     pub input: serde_json::Value,
+    /// It runs as a task without a time limit: the call answers `running`, and
+    /// `capability_result` how it ended. Absent: it does not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub long: Option<bool>,
     /// The machine's name.
     pub machine: String,
     pub machine_id: String,
     pub name: String,
-    /// JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`.
+    /// JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`, or, when
+    /// `long`, `{state, task, exit_code, signal, text}`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<serde_json::Value>,
     /// The risk its owner declared: a label, not a gate.
@@ -803,6 +808,9 @@ pub struct CapabilityDescribeOut {
     /// machine; the owner has to confirm it before it runs again.
     pub state: String,
     pub timeout_secs: u64,
+    /// A short line for a person; absent when its owner gave none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 /// `capability_result`'s arguments.
@@ -858,6 +866,9 @@ pub struct CapabilityRow {
     /// `ready`: it runs. `changed`: its definition is not the one granted, or it changed on the
     /// machine; the owner has to confirm it before it runs again.
     pub state: String,
+    /// A short line for a person; absent when its owner gave none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 /// Why a link is `fair` or `poor`.

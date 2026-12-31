@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.79) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 87494f6d6f734a2c, cmdop 0.1.87) by exports/sdk/gen/gen.ts. Do not edit.
 
 //! Every tool as a method, the groups, and the short forms.
 
@@ -879,7 +879,7 @@ impl Window<'_> {
 
 /// The tools the server answers itself.
 impl Client {
-    /// Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. Name a machine with `on` only when it is granted on more than one. `deadline` says how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped.
+    /// Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. Name a machine with `on` only when it is granted on more than one. `deadline` says how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped. A function its owner declared `long` is a task without a time limit: past `deadline` it goes on, the answer says `running` with its `call`, and `capability_result` looks again.
     pub fn capability(
         &self,
         name: impl Into<String>,
