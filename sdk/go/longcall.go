@@ -3,6 +3,7 @@ package cmdop
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -11,6 +12,10 @@ import (
 // A capability that takes minutes is one call with one answer. No proxy keeps a silent request open that long, so the
 // server is asked to hand the call over after 45 seconds and is then asked for its result until it ends. Nothing is
 // started twice: only the look for a result is repeated.
+//
+// A capability that its owner declared long runs as a task without a time limit. Past the deadline it goes on, so the
+// answer is then the server's {"state": "running", "call": …, "task": …} and no error; CapabilityResult looks again. A
+// context that is cancelled still stops it.
 const (
 	longDeadline = 10 * time.Minute
 	longWait     = 45 * time.Second
@@ -66,6 +71,9 @@ func (c *Client) longCall(ctx context.Context, tool string, args map[string]any)
 	}
 	for lost := 0; a.Running != ""; {
 		id, secs := a.Running, wait()
+		if secs == 0 && a.isTask() {
+			return a, nil
+		}
 		if secs == 0 {
 			return Answer{}, &Error{Code: ErrorCodeTimedOut, Message: "no result before the deadline", cause: context.DeadlineExceeded}
 		}
@@ -80,6 +88,9 @@ func (c *Client) longCall(ctx context.Context, tool string, args map[string]any)
 			a, lost = next, 0
 			continue
 		}
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) && a.isTask() {
+			return a, nil
+		}
 		if ctx.Err() != nil {
 			c.stopLong(id)
 			return Answer{}, err
@@ -93,6 +104,14 @@ func (c *Client) longCall(ctx context.Context, tool string, args map[string]any)
 		}
 	}
 	return a, nil
+}
+
+// isTask says whether a run that goes on is a task: its answer names it.
+func (a *Answer) isTask() bool {
+	var run struct {
+		Task *int64 `json:"task"`
+	}
+	return json.Unmarshal(a.OK, &run) == nil && run.Task != nil
 }
 
 // stopLong tells the server that nobody waits any more. Best effort: the call ends at its deadline anyway.
