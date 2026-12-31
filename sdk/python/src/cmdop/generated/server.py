@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.81) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 87494f6d6f734a2c, cmdop 0.1.87) by exports/sdk/gen/gen.ts. Do not edit.
 """The tools the server answers itself, as methods of `Client` and `AsyncClient`. No machine, never sealed.
 `capability_call` goes on to a machine, so a client that seals refuses it."""
 
@@ -112,7 +112,7 @@ class ServerTools:
     def capability(
         self, name: str, args: Mapping[str, Any] | None = None, *, machine: str | None = None, deadline: float | None = None
     ) -> Any:
-        """Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped."""
+        """Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped. A function its owner declared `long` is a task without a time limit: past `deadline` it goes on, the answer says `running` with its `call`, and `capability_result` looks again."""
         call: dict[str, Any] = {"name": name, "args": dict(args or {})}
         if machine is not None:
             call["machine"] = machine
@@ -197,7 +197,7 @@ class AsyncServerTools:
     async def capability(
         self, name: str, args: Mapping[str, Any] | None = None, *, machine: str | None = None, deadline: float | None = None
     ) -> Any:
-        """Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped."""
+        """Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped. A function its owner declared `long` is a task without a time limit: past `deadline` it goes on, the answer says `running` with its `call`, and `capability_result` looks again."""
         call: dict[str, Any] = {"name": name, "args": dict(args or {})}
         if machine is not None:
             call["machine"] = machine

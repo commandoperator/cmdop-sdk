@@ -1,4 +1,4 @@
-# Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.81) by exports/sdk/gen/gen.ts. Do not edit.
+# Generated from cmdop/crates/tools/tools.schema.json (sha256 87494f6d6f734a2c, cmdop 0.1.87) by exports/sdk/gen/gen.ts. Do not edit.
 # Types by datamodel-code-generator==0.30.2.
 
 from __future__ import annotations
@@ -98,6 +98,10 @@ class CapabilityRow(BaseModel):
     `ready`: it runs. `changed`: its definition is not the one granted, or it changed on the
     machine; the owner has to confirm it before it runs again.
     """
+    title: str | None = None
+    """
+    A short line for a person; absent when its owner gave none.
+    """
 
 
 class CapabilityDescribeOut(BaseModel):
@@ -110,6 +114,11 @@ class CapabilityDescribeOut(BaseModel):
     """
     JSON schema of its arguments.
     """
+    long: bool | None = None
+    """
+    It runs as a task without a time limit: the call answers `running`, and
+    `capability_result` how it ended. Absent: it does not.
+    """
     machine: str
     """
     The machine's name.
@@ -118,7 +127,8 @@ class CapabilityDescribeOut(BaseModel):
     name: str
     output: Any | None = None
     """
-    JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`.
+    JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`, or, when
+    `long`, `{state, task, exit_code, signal, text}`.
     """
     risk: str
     """
@@ -130,6 +140,10 @@ class CapabilityDescribeOut(BaseModel):
     machine; the owner has to confirm it before it runs again.
     """
     timeout_secs: int = Field(..., ge=0)
+    title: str | None = None
+    """
+    A short line for a person; absent when its owner gave none.
+    """
 
 
 class FeedbackSendOut(BaseModel):

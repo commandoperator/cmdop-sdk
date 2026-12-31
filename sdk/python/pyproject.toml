@@ -1,6 +1,6 @@
 [project]
 name = "cmdop"
-version = "4.3.2"
+version = "4.4.0"
 description = "Run commands, move files and leave work on your own computers, from Python. The tools AI agents use through MCP, typed."
 keywords = ["cmdop", "remote", "ssh", "automation", "devops", "homelab", "ai-agents", "mcp", "model-context-protocol"]
 readme = "README.md"

@@ -2,6 +2,9 @@
 long, so the server is asked to hand the call over after 45 seconds (`wait_secs`), and `capability_result` is asked for
 its result until it ends. Nothing is started twice: only the look for a result is repeated.
 
+A capability that its owner declared `long` runs as a task without a time limit. Past the deadline it goes on, so the
+answer is then the server's `{"state": "running", "call": …, "task": …}` and no error; `capability_result` looks again.
+
 `LongCall` says what to send next; the sync and the async client only carry it.
 """
 
@@ -9,7 +12,7 @@ from __future__ import annotations
 
 import math
 import time
-from typing import Any
+from typing import Any, cast
 
 from .carriers import Json
 
@@ -71,6 +74,10 @@ class LongCall:
             return
         self._call = running
         if time.monotonic() >= self._end:
+            ok = answer.get("ok")
+            if isinstance(ok, dict) and isinstance(cast("Json", ok).get("task"), int):
+                self.answer = answer
+                return
             self.answer = {"error": {"code": "timed_out", "message": f"no result within {self._deadline:g} s"}}
 
     def again(self) -> bool:

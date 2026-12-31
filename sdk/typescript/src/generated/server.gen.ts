@@ -1,4 +1,4 @@
-// Generated from cmdop/crates/tools/tools.schema.json (sha256 f7345132ed5adad8, cmdop 0.1.81) by exports/sdk/gen/gen.ts. Do not edit.
+// Generated from cmdop/crates/tools/tools.schema.json (sha256 87494f6d6f734a2c, cmdop 0.1.87) by exports/sdk/gen/gen.ts. Do not edit.
 
 /** Arguments of `access_get`. No arguments. */
 export type AccessGetArgs = Record<string, never>;
@@ -95,11 +95,19 @@ export type CapabilityDescribeOut = {
   description: string;
   /** JSON schema of its arguments. */
   input: unknown;
+  /**
+   * It runs as a task without a time limit: the call answers `running`, and
+   * `capability_result` how it ended. Absent: it does not.
+   */
+  long?: boolean;
   /** The machine's name. */
   machine: string;
   machine_id: string;
   name: string;
-  /** JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`. */
+  /**
+   * JSON schema of its result; null for one that answers `{stdout, stderr, exit_code}`, or, when
+   * `long`, `{state, task, exit_code, signal, text}`.
+   */
   output?: unknown;
   /** The risk its owner declared: a label, not a gate. */
   risk: string;
@@ -109,6 +117,8 @@ export type CapabilityDescribeOut = {
    */
   state: string;
   timeout_secs: number;
+  /** A short line for a person; absent when its owner gave none. */
+  title?: string | null;
 };
 
 /** Arguments of `capability_result`. `capability_result`'s arguments. */
@@ -400,6 +410,8 @@ export type CapabilityRow = {
    * machine; the owner has to confirm it before it runs again.
    */
   state: string;
+  /** A short line for a person; absent when its owner gave none. */
+  title?: string | null;
 };
 
 /** What `history_search` returns. */
@@ -954,6 +966,6 @@ export interface ServerMethods<O> {
   showtime_guide(args?: ShowtimeGuideArgs, opts?: O): Promise<ShowtimeGuideOut>;
   /** Running work by author: `tasks` started through cmdop, `outside` other processes per machine (agent:claude-code, agent:codex, user). Ended: history_search. */
   tasks_list(args?: TasksListArgs, opts?: O): Promise<TasksListOut>;
-  /** Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped. */
+  /** Runs a function the owner of a machine declared and granted to this token; its answer as JSON, also when it takes minutes. `machine`: only when granted on more than one. `deadline`: how long to wait, ten minutes by default; past it, or when you stop waiting, the call is stopped. A function its owner declared `long` is a task without a time limit: past `deadline` it goes on, the answer says `running` with its `call`, and `capability_result` looks again. */
   capability(name: string, args?: Record<string, unknown>, opts?: O & { machine?: string }): Promise<CapabilityCallOut>;
 }

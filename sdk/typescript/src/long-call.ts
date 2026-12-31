@@ -2,6 +2,9 @@
  * A capability that takes minutes, as one call with one answer. No proxy and few clients keep a silent request open that
  * long, so the server is asked to hand the call over after 45 seconds (`wait_secs`), and `capability_result` is asked
  * for its result until it ends. Nothing is started twice: only the look for a result is repeated.
+ *
+ * A capability that its owner declared `long` runs as a task without a time limit. Past the deadline it goes on, so the
+ * answer is then the server's `{ state: "running", call, task, … }` and no error; `capability_result` looks again.
  */
 
 import type { Carrier } from "./carriers/carrier.ts";
@@ -26,6 +29,9 @@ export interface LongCallOptions {
 /** A server from before the hand-over refuses the argument by this text, before it runs anything. */
 const isOlder = (a: Answer): boolean => "error" in a && a.error.code === "bad_args" && a.error.message.includes("unknown field `wait_secs`");
 
+/** The answer of a run that is a task: it names the task. */
+const isTask = (a: Answer): boolean => "ok" in a && typeof (a.ok as { task?: unknown } | null)?.task === "number";
+
 const pause = (ms: number, signal: AbortSignal | undefined): Promise<void> =>
   new Promise((resolve) => {
     const done = () => {
@@ -49,6 +55,7 @@ export async function longCall(carrier: Carrier, tool: ServerToolName, args: Rec
   let lost = 0;
   while ("ok" in a && a.running) {
     const call = a.running;
+    if (Date.now() >= end && isTask(a)) return a;
     if (Date.now() >= end) return { error: { code: "timed_out", message: `no result within ${deadline} ms` } };
     const wait_secs = wait();
     try {

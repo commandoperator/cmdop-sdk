@@ -1,6 +1,6 @@
 {
   "name": "@cmdop/sdk",
-  "version": "4.3.2",
+  "version": "4.4.0",
   "description": "Run commands, move files and leave work on your own computers, from TypeScript. The tools AI agents use through MCP, typed.",
   "keywords": [
     "cmdop",
